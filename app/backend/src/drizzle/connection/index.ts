@@ -2,14 +2,33 @@ import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { createLogger } from "../../logique/logging/logger";
+import fs from "node:fs";
+import { resolveDatabaseConnectionString } from "../database/resolve-database-url";
 
 const log = createLogger("db");
 
+const connectionString = resolveDatabaseConnectionString();
+const caPath = process.env.DATABASE_CA_PATH ;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is missing in environment variables");
+}
+
+if (!caPath || !fs.existsSync(caPath)) {
+  throw new Error(`Database CA certificate not found at path: ${caPath}`);
+}
+
+const caCert = fs.readFileSync(caPath);
+
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
   max: 10,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 2000,
+  ssl: {
+    rejectUnauthorized: true,
+    ca: caCert,
+  },
 });
 
 pool.on("error", (err: Error & { code?: string }) => {
@@ -23,11 +42,9 @@ pool
     client.release();
   })
   .catch((err: unknown) => {
-    if (err instanceof Error) {
-      log.error("DB connection FAIL", { message: err.message });
-    } else {
-      log.error("DB connection FAIL", { message: String(err) });
-    }
+    const message = err instanceof Error ? err.message : String(err);
+    log.error("DB connection FAIL", { message });
+    process.exit(1);
   });
 
 export const db = drizzle(pool);

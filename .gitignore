@@ -29,9 +29,4 @@ test/
 local/
 .tanstack/
 .vscode
-.output
-.nitro
-.opencode
-.opencode.json
-.wrangler
-.agent/
+cert/
