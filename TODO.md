@@ -9,6 +9,11 @@
 
 ---
 
+[] Rendre fonctionnel le magic link
+[] Bosser sur la containisation docker du backend
+
+---
+
 ## Audit — réactivité et qualité (26/11)
 
 **Invariant premium :** aucune attente artificielle ne doit retarder une
@@ -45,7 +50,7 @@ restent courtes, non bloquantes et ne pilotent jamais la mutation.
   retarder artificiellement l’accès au tableau. **Conserver** l’attente réelle
   du `PATCH /setting`, nécessaire pour enregistrer le choix. Corrigé :
   redirection immédiate après la tentative de sauvegarde.
-- [ ] **Transitions des contrôles**
+- [x] **Transitions des contrôles**
   (`app/web-frontend/global.css:18-23`) : la règle globale force
   `transition-duration: 0ms` et neutralise les transitions déclarées par les
   composants. Vérifier l’intention avant de la changer ; si du feedback est
@@ -82,13 +87,6 @@ restent courtes, non bloquantes et ne pilotent jamais la mutation.
 - [x] Ajouter au workflow Forgejo
   (`.forgejo/workflows/deploy-frontend.yaml`) un typecheck et les tests
   frontend/backend avant le déploiement. Ajouté avant l'étape de déploiement.
-- [ ] Ajouter quelques tests de routes backend pour les contrats prioritaires :
-  authentification, ownership (autre utilisateur → 404), validation des entrées
-  et opérations transactionnelles d’archivage/restauration. Les tests backend
-  présents couvrent surtout des helpers, pas les contrôleurs HTTP.
-- Vérification du lot immédiat : typechecks frontend/backend OK, frontend
-  **66/66** et backend **20/20**, build Vite OK. Le build garde son avertissement
-  de taille sur le chunk lazy `md-editor` (~585 kB non compressé).
 
 ---
 

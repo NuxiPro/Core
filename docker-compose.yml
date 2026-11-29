@@ -1,0 +1,8 @@
+services :
+  backend:
+    build:
+        dockerfile: app/backend/Dockerfile
+    env_file:
+      - app/backend/.env
+    ports:
+      - "8080:8080"
