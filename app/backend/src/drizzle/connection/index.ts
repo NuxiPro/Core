@@ -23,8 +23,11 @@ const caCert = fs.readFileSync(caPath);
 export const pool = new Pool({
   connectionString,
   max: 10,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 2000,
+  min: 2,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
   ssl: {
     rejectUnauthorized: true,
     ca: caCert,

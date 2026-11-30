@@ -28,11 +28,13 @@ export const plunk = {
       body: {
         to,
         template: PLUNK_TEMPLATE_ID,
-        event: "auth.magic_link",
-        lang,
         data: {
           url: {
             value: url,
+            persistent: false,
+          },
+          lang: {
+            value: lang,
             persistent: false,
           },
         },

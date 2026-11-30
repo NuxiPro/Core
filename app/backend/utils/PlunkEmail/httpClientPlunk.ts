@@ -10,10 +10,8 @@ interface RequestOptions {
 
 export interface TransactionalEmailEvent {
   to: string;
-  event: string;
   template: string;
   subscribed?: boolean;
-  lang: string;
   data?: Record<string, unknown>;
 }
 
