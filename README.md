@@ -86,7 +86,7 @@ docker compose -f docker-compose.dev.yml up -d
 Fill in `app/backend/.env` (minimum to run):
 
 ```bash
-DATABASE_URL=postgresql://dev:dev@localhost:5432/dev
+DATABASE_URL=postgresql://dev:dev@localhost:5432/nuxipro
 BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 ```
 
