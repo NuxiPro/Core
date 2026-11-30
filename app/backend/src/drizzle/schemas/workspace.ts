@@ -82,15 +82,8 @@ export const cardsTable = pgTable(
   },
   (table) => [
     index("cards_projectId_idx").on(table.projectId),
-    index("cards_userId_id_idx").on(table.userId, table.id),
-    uniqueIndex("cards_userId_projectId_position_uniq").on(
-      table.userId,
+    index("cards_project_quadrant_pos_idx").on(
       table.projectId,
-      table.quadrant,
-      table.positionString,
-    ),
-    index("cards_user_quadrant_pos").on(
-      table.userId,
       table.quadrant,
       table.positionString,
     ),
