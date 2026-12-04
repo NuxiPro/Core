@@ -164,4 +164,9 @@ réellement disponible.
 
 ## Frontend — Settings — Sauvegarde de l’e-mail du profil
 
-- [ ] Implémenter la sauvegarde réelle de l’adresse e-mail dans `app/web-frontend/src/features/settings/hooks/useSettings.ts`.
+- [ ] Implémenter la sauvegarde réelle de l’adresse e-mail dans
+  `app/web-frontend/src/features/settings/hooks/useSettings.ts` : appeler
+  l’API d’authentification appropriée, ne confirmer la sauvegarde qu’après
+  succès et gérer la vérification de la nouvelle adresse si nécessaire.
+  Actuellement, `handleSaveProfile` n’envoie aucune requête et le message
+  `PATCH_PENDING_MSG` est remplacé par le `showSuccess` de `useAsyncHandler`.

@@ -14,11 +14,14 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is missing in environment variables");
 }
 
-if (!caPath || !fs.existsSync(caPath)) {
-  throw new Error(`Database CA certificate not found at path: ${caPath}`);
-}
+let caCert = null
 
-const caCert = fs.readFileSync(caPath);
+if (process.env.NODE_ENV === 'production') {
+  if (!caPath || !fs.existsSync(caPath)) {
+    throw new Error(`Database CA certificate not found at path: ${caPath}`)
+  }
+  caCert = fs.readFileSync(caPath)
+}
 
 export const pool = new Pool({
   connectionString,
@@ -26,12 +29,14 @@ export const pool = new Pool({
   min: 2,
   keepAlive: true,
   keepAliveInitialDelayMillis: 10000,
-  idleTimeoutMillis: 30000,
+  idleTimeoutMillis: 60000,
   connectionTimeoutMillis: 5000,
-  ssl: {
-    rejectUnauthorized: true,
-    ca: caCert,
-  },
+  ...(caCert && {
+    ssl: {
+      rejectUnauthorized: true,
+      ca: caCert,
+    },
+  }),
 });
 
 pool.on("error", (err: Error & { code?: string }) => {

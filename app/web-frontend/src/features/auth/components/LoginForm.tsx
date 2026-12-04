@@ -19,15 +19,16 @@ import { requestMagicLink } from "../api/auth";
 import { MagicLinkSent } from "./MagicLinkSent";
 
 const SOCIAL_BUTTON =
-  "w-full h-12 bg-card text-base text-card-foreground hover:bg-accent border border-border font-medium relative active:scale-[0.98] transition-[background-color,transform] duration-200 ease-out";
+  "h-10 rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
 
 const INPUT =
-  "h-12 text-base bg-surface-root border border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-transparent transition-[border-color,box-shadow] duration-200";
+  "h-10 rounded-lg bg-card border-border pl-3 pr-24 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
 
 export default function LoginForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const [showSent, setShowSent] = useState(false);
+  const [sentEmail, setSentEmail] = useState("");
   // Last used entry method (google, github, email) or null on first visit.
   const [lastUsed] = useState(() => authClient.getLastUsedLoginMethod());
   const {
@@ -57,50 +58,79 @@ export default function LoginForm() {
       setError("root", { message: t("errors.incorrectEmail") });
       return;
     }
+    setSentEmail(data.email);
     setShowSent(true);
   };
 
   return (
-    <div className="dark relative h-full w-full bg-background font-sans text-foreground selection:bg-primary/30">
+    <div className="dark relative flex h-full w-full flex-col bg-background font-sans text-foreground selection:bg-primary/30">
       {isSubmitting && (
         <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-border">
           <div className="auth-loading-bar h-full w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
         </div>
       )}
 
-      <div className="flex items-center justify-center h-full px-4">
-        <div className="w-full max-w-[400px] space-y-7">
-          <BrandLogo className="justify-start [&>img]:size-12" />
-
-          <div className="space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              {t("auth.welcomeTo")} {t("brand.name")}
+      <main className="flex flex-1 items-center justify-center px-4 py-8">
+        <div className="w-full max-w-[340px]">
+          <header className="mb-6 flex flex-col items-center gap-4 text-center">
+            <BrandLogo />
+            <h1 className="text-xl font-medium tracking-tight text-foreground">
+              {t("auth.loginTitle", { name: t("brand.name") })}
             </h1>
-            <p className="text-base text-muted-foreground">
-              {t("auth.logInOrCreateHint")}
-            </p>
-          </div>
+          </header>
 
-          <div className="space-y-4">
-            {showSent ? (
-              <MagicLinkSent />
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <RateLimitBanner />
-                <label
-                  htmlFor="email"
-                  className="block text-base font-medium text-foreground"
+          {showSent ? (
+            <MagicLinkSent email={sentEmail} />
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={SOCIAL_BUTTON}
+                  aria-label={t("auth.continueWithGoogle")}
+                  onClick={() => handleSocial("google")}
                 >
-                  {t("auth.emailAddress")}
-                </label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoFocus
-                  placeholder={t("auth.emailPlaceholder")}
-                  className={INPUT}
-                  {...register("email")}
-                />
+                  <GoogleIcon className="size-[18px]" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={SOCIAL_BUTTON}
+                  aria-label={t("auth.continueWithGitHub")}
+                  onClick={() => handleSocial("github")}
+                >
+                  <GitHubIcon className="size-[18px]" />
+                </Button>
+              </div>
+
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-border" />
+                <span className="text-xs text-muted-foreground">
+                  {t("auth.or")}
+                </span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+                <RateLimitBanner />
+                <div className="relative">
+                  <Input
+                    id="email"
+                    type="email"
+                    autoFocus
+                    aria-label={t("auth.emailAddress")}
+                    placeholder={t("auth.emailPlaceholder")}
+                    autoComplete="email"
+                    className={INPUT}
+                    {...register("email")}
+                  />
+                  {lastUsed &&
+                    lastUsed !== "google" &&
+                    lastUsed !== "github" && (
+                      <LastUsedBadge label={t("auth.lastUsed")} />
+                    )}
+                </div>
                 {errors.email && (
                   <p className="text-sm font-medium text-destructive">
                     {errors.email.message}
@@ -113,66 +143,36 @@ export default function LoginForm() {
                 )}
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-primary text-base text-primary-foreground hover:bg-primary-hover border-0 font-medium relative active:scale-[0.98] transition-[background-color,transform] duration-200 ease-out"
+                  className="h-10 w-full rounded-lg bg-[#FAFAFA] text-sm font-medium text-background hover:bg-white active:scale-[0.98]"
                   disabled={isSubmitting}
                 >
-                  {t("auth.continueWithEmail")}
-                  {lastUsed &&
-                    lastUsed !== "google" &&
-                    lastUsed !== "github" && (
-                      <LastUsedBadge label={t("auth.lastUsed")} />
-                    )}
+                  {isSubmitting
+                    ? t("auth.sendingMagicLink")
+                    : t("auth.sendMagicLink")}
                 </Button>
               </form>
-            )}
-
-            <div className="relative py-2">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="bg-background px-2 text-muted-foreground">
-                  {t("auth.or")}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                className={SOCIAL_BUTTON}
-                onClick={() => handleSocial("google")}
-              >
-                <GoogleIcon className="size-4" />
-                Google
-                {lastUsed === "google" && (
-                  <LastUsedBadge label={t("auth.lastUsed")} />
-                )}
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                className={SOCIAL_BUTTON}
-                onClick={() => handleSocial("github")}
-              >
-                <GitHubIcon className="size-4" />
-                GitHub
-                {lastUsed === "github" && (
-                  <LastUsedBadge label={t("auth.lastUsed")} />
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {!showSent && (
-            <p className="text-base text-muted-foreground">
-              {t("auth.magicLinkHint")}
-            </p>
+            </>
           )}
         </div>
-      </div>
+      </main>
+
+      <footer className="px-4 pb-6 text-center text-xs text-muted-foreground">
+        {t("auth.legalPrefix")}{" "}
+        <a
+          href="https://nuxipro.com/legal-center/cgu"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          {t("auth.terms")}
+        </a>{" "}
+        {t("auth.legalConjunction")}{" "}
+        <a
+          href="https://nuxipro.com/legal-center/privacy"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          {t("auth.privacyPolicy")}
+        </a>
+        .
+      </footer>
     </div>
   );
 }

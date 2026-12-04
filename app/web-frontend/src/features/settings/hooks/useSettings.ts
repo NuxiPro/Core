@@ -123,7 +123,7 @@ export function useSettings(open: boolean) {
     return !!providerId && providerId !== "credential";
   }, []);
 
-  // TODO: migration vers la route authClient (updateUser) — cf. doc 06 section 07
+  // TODO: migration vers la route authClient (updateUser)
   const handleSaveProfile = () =>
     handle(async () => {
       setSaveMessage(PATCH_PENDING_MSG);
