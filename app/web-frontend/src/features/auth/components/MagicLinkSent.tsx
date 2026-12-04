@@ -1,52 +1,26 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon } from "@/src/layout/components/ui/auth-icons";
 
 export function MagicLinkSent({ email }: { email?: string }) {
   const { t } = useTranslation();
-  // Staged entrance: mount then reveal with Apple Pay-like staggered ease.
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  const step = () =>
-    `transition-all duration-500 ease-out ${
-      shown
-        ? "opacity-100 translate-y-0 scale-100"
-        : "opacity-0 translate-y-2 scale-75"
-    }`;
 
   return (
-    <div className="space-y-3 text-center py-4">
-      <div
-        className={`mx-auto size-12 rounded-full bg-primary/15 flex items-center justify-center shadow-[0_0_24px_rgba(138,208,238,0.2)] ${step()}`}
-        style={{ transitionDelay: "0ms" }}
-      >
+    <div className="rounded-lg border border-border bg-card px-4 py-5 text-center">
+      <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-primary/15">
         <CheckIcon
           className="text-primary"
           title={t("auth.magicLinkSent")}
           titleId="magic-link-title"
         />
       </div>
-      <p
-        className={`text-sm text-foreground font-medium ${step()}`}
-        style={{ transitionDelay: "120ms" }}
-      >
+      <p className="text-sm font-medium text-foreground">
         {t("auth.magicLinkSent")}
       </p>
-      <p
-        className={`text-xs text-muted-foreground ${step()}`}
-        style={{ transitionDelay: "240ms" }}
-      >
+      <p className="mt-1 text-xs text-muted-foreground">
         {t("auth.checkInbox")}
       </p>
       {email && (
-        <p
-          className={`text-sm font-medium text-foreground bg-card border border-border rounded-lg px-3 py-2 inline-block ${step()}`}
-          style={{ transitionDelay: "360ms" }}
-        >
+        <p className="mt-3 break-all text-sm font-medium text-foreground">
           {email}
         </p>
       )}

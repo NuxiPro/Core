@@ -1,10 +1,5 @@
 # NuxiPro
 
-> **⚠️ Read-Only Mirror**
-> This repository is an automated public mirror of **NuxiPro Cloud**. 
-> The official source of truth, active development, issues, and merge requests are hosted on [Codeberg](https://codeberg.org/NuxiPro/Core). Contributions and pull requests on GitHub are not monitored.
-
----
 
 ## Why I Built NuxiPro:
 
@@ -30,6 +25,7 @@ Core/
 │   └── global-doc/       # docs (frontend/ + backend/)
 ├── packages/shared/      # shared types, config, logger
 │
+├── open_NuxiPro_dev.sh          ← one-command dev launcher (see Run locally)
 ├── LICENSE                      ← AGPL v3 License
 ├── CLA.md                        ← Contributor License Agreement
 └── CONTRIBUTING.md               ← contribution guidelines
@@ -56,6 +52,41 @@ The frontend was built using AI ("vibe coding"). This deliberate choice allows m
 ## Run locally
 
 Requirements: Bun + Docker (for the local DB).
+
+### Quick start (recommended)
+
+Want to test NuxiPro right away? Docker must be installed and running. Everything else is handled for you by the launcher script.
+
+```bash
+git clone https://github.com/Babas974/NuxiPro.git
+cd NuxiPro/Core
+
+# make the script executable (only needed once)
+chmod +x open_NuxiPro_dev.sh
+
+# run it
+./open_NuxiPro_dev.sh
+```
+
+The script does the whole setup for you:
+
+1. Checks that Docker is installed, and installs Bun if it is missing.
+2. Runs `bun install`.
+3. Creates the `.env` files from the templates and generates `BETTER_AUTH_SECRET` automatically (`DATABASE_URL` and the frontend URLs are filled in from your env values).
+4. Starts the local PostgreSQL with Docker and waits until it is ready.
+5. Opens the backend and the frontend, each in its own window of your default terminal.
+
+When both windows are running, open `http://localhost:8787`, create an account (or request a magic link). **In local dev no email is sent: copy the magic-link URL directly from the backend terminal logs** (`[dev] magic link for <email>: <url>`) and open it in the browser.
+
+Good to know:
+
+* You can run the script again at any time: existing `.env` files and values are never overwritten.
+* If no terminal is detected, set one yourself, for example `export TERMINAL=kitty`, then run the script again.
+* If the script cannot find the project, set `NUXIPRO_DIR` to the path of the `Core` folder.
+
+### Manual setup
+
+Prefer to do it step by step? Follow the steps below. This is exactly what the script automates.
 
 ### Step one
 
