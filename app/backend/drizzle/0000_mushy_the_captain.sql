@@ -137,9 +137,9 @@ CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("ident
 CREATE INDEX "archived_cards_userId_archivedAt_idx" ON "archived_cards" USING btree ("user_id","archived_at");--> statement-breakpoint
 CREATE INDEX "archived_cards_projectId_archivedAt_idx" ON "archived_cards" USING btree ("project_id","archived_at");--> statement-breakpoint
 CREATE INDEX "cards_projectId_idx" ON "cards" USING btree ("project_id");--> statement-breakpoint
-CREATE INDEX "cards_userId_id_idx" ON "cards" USING btree ("user_id","id");--> statement-breakpoint
-CREATE UNIQUE INDEX "cards_userId_projectId_position_uniq" ON "cards" USING btree ("user_id","project_id","quadrant","task_position");--> statement-breakpoint
-CREATE INDEX "cards_user_quadrant_pos" ON "cards" USING btree ("user_id","quadrant","task_position");--> statement-breakpoint
+CREATE INDEX "cards_project_quadrant_pos_idx" ON "cards" USING btree ("project_id","quadrant","task_position");--> statement-breakpoint
 CREATE INDEX "projects_workspaceId_idx" ON "projects" USING btree ("workspace_id");--> statement-breakpoint
 CREATE INDEX "projects_userId_updatedAt_idx" ON "projects" USING btree ("user_id","updated_at");--> statement-breakpoint
-CREATE UNIQUE INDEX "projects_userId_slug_uniq" ON "projects" USING btree ("user_id","slug");
+CREATE UNIQUE INDEX "projects_userId_slug_uniq" ON "projects" USING btree ("user_id","slug");--> statement-breakpoint
+CREATE INDEX "user_consent_userId_idx" ON "user_consent" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "user_setting_userId_idx" ON "user_setting" USING btree ("user_id");

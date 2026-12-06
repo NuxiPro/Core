@@ -23,6 +23,7 @@ import {
   SidebarContent,
   SidebarHeader,
 } from "@/src/layout/components/ui/sidebar";
+import { Skeleton } from "@/src/layout/components/ui/skeleton";
 import { useAuth } from "@/src/shared/hooks/useAuth";
 import { findProjectBySlug } from "@/src/shared/utils/utils";
 import { NavProjects } from "./nav-projects";
@@ -36,6 +37,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
   const { projects, isLoading, isError: projectsError } = useProjects();
   const {
     workspaces,
+    workspacesLoading,
     workspacesError,
     currentWorkspace,
     selectWorkspace: setCurrentWorkspace,
@@ -87,11 +89,21 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex w-full cursor-pointer items-center gap-2 rounded-md p-2 text-left transition-colors hover:bg-sidebar-accent"
+                disabled={workspacesLoading}
+                aria-busy={workspacesLoading}
+                aria-label={
+                  workspacesLoading
+                    ? t("common.loading")
+                    : (currentWorkspace?.name ?? t("sidebar.noWorkspace"))
+                }
+                className="flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg border border-border-subtle bg-sidebar px-3 text-left transition-colors hover:border-primary/40 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
               >
-                <BuildingIcon className="size-4 shrink-0 text-sidebar-foreground" />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-sidebar-foreground">
-                  {currentWorkspace?.name ?? t("sidebar.noWorkspace")}
+                  {workspacesLoading ? (
+                    <Skeleton className="h-3.5 w-24 rounded-sm motion-reduce:animate-none" />
+                  ) : (
+                    (currentWorkspace?.name ?? t("sidebar.noWorkspace"))
+                  )}
                 </span>
                 <ChevronDown className="size-3.5 shrink-0 text-sidebar-foreground" />
               </button>

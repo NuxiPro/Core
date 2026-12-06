@@ -46,7 +46,7 @@ describe("settings API", () => {
     expect(getSettingsRequest).toHaveBeenCalledOnce();
     expect(handleResponseMock).toHaveBeenCalledWith(
       response,
-      "Impossible de récupérer les réglages",
+      "Failed to load settings",
       "setting/get",
       expect.anything(),
     );

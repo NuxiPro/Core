@@ -14,7 +14,7 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is missing in environment variables");
 }
 
-let caCert = null
+let caCert: Buffer | null = null;
 
 if (process.env.NODE_ENV === 'production') {
   if (!caPath || !fs.existsSync(caPath)) {

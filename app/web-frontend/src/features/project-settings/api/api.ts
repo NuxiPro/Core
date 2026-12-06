@@ -14,7 +14,7 @@ export async function getProject(projectId: Project["id"]): Promise<Project> {
 
   return handleResponse<Project>(
     response,
-    "Impossible de charger le projet",
+    "Failed to load project",
     "projects/settings/get",
   );
 }
@@ -30,7 +30,7 @@ export async function updateProject(
 
   return handleResponse<Project>(
     response,
-    "Impossible de mettre à jour le projet",
+    "Failed to update project",
     "projects/settings/update",
   );
 }
@@ -42,7 +42,7 @@ export async function deleteProject(projectId: Project["id"]): Promise<void> {
 
   await handleResponse<{ success: boolean }>(
     response,
-    "Impossible de supprimer le projet",
+    "Failed to delete project",
     "projects/settings/delete",
   );
 }

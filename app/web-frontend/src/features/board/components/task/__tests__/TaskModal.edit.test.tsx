@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import type { Task } from "@packages/shared/types/task/task";
+import type { Task, TaskSummary } from "@packages/shared/types/task/task";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const {
@@ -141,8 +141,13 @@ describe("TaskModal - mode édition", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("le bouton fermer déclenche onClose", async () => {
-    mockHandleSave.mockResolvedValue(undefined);
+  it("ferme avec son animation sans attendre la réponse de sauvegarde", async () => {
+    let finishSave = () => {};
+    mockHandleSave.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishSave = resolve;
+      }),
+    );
     const onClose = vi.fn();
     const onUpdate = vi.fn();
 
@@ -155,11 +160,35 @@ describe("TaskModal - mode édition", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    const closeButton = screen.getByRole("button", { name: /close/i });
+    closeButton.focus();
+    fireEvent.click(closeButton);
 
-    await waitFor(() => {
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
+    expect(mockHandleSave).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    finishSave();
+  });
+
+  it("affiche un squelette immédiatement pendant le chargement du détail", () => {
+    const task = {
+      id: "task-42",
+      title: "Titre initial",
+      projectId: "project-1",
+      colId: "In_Progress",
+      positionString: "a0",
+      createdAt: "2026-06-01T10:00:00Z",
+    } as TaskSummary;
+    render(
+      <TaskModal
+        mode="edit"
+        task={task}
+        onClose={vi.fn()}
+        onUpdate={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
   it("ne déclenche rien si task est null (raccourci clavier ignoré)", () => {

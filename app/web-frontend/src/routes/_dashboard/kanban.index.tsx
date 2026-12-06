@@ -10,6 +10,7 @@ import { FolderPlusIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useProjects } from "@/src/features/board/hooks/useProjects";
+import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 import { useWorkspaceSelection } from "@/src/features/board/WorkspaceSelectionProvider";
 import { NewProjectDialog } from "@/src/layout/sidebar/new-project-dialog";
 
@@ -43,11 +44,7 @@ function KanbanIndex() {
   }, [workspaceProjects, isLoading, workspacesLoading, navigate]);
 
   if (isLoading || workspacesLoading) {
-    return (
-      <div className="h-full min-h-0 w-full flex items-center justify-center">
-        <div className="text-sm text-text-muted">Loading...</div>
-      </div>
-    );
+    return <KanbanSkeleton />;
   }
 
   if (isError || workspacesError) return null;

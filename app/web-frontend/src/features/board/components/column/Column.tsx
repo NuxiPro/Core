@@ -1,13 +1,16 @@
 import { useDroppable } from "@dnd-kit/core";
 import type { TaskColumnProps } from "@packages/shared/types/components/index";
 import { Plus } from "lucide-react";
-import { memo, useCallback, useState } from "react";
+import { lazy, memo, Suspense, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import TaskModal from "@/src/features/board/components/task/modals/TaskModal";
 import { useTaskDetail } from "@/src/features/board/hooks/useTasks";
 import ColumnHeader from "./ColumnHeader";
 import { TaskList } from "./TaskList";
 import { useSelectedTask } from "./useSelectedTask";
+
+const TaskModal = lazy(
+  () => import("@/src/features/board/components/task/modals/TaskModal"),
+);
 
 // Stable default so memoized children never see a fresh empty array.
 const EMPTY_ARCHIVING: readonly string[] = [];
@@ -89,27 +92,31 @@ function ColumnInner({
       )}
 
       {isFormOpen && (
-        <TaskModal
-          mode="create"
-          colId={colId}
-          columnTitle={cfg.title}
-          prefix={prefix}
-          onAdd={handleFormAdd}
-          open
-          onOpenChange={setIsFormOpen}
-        />
+        <Suspense fallback={null}>
+          <TaskModal
+            mode="create"
+            colId={colId}
+            columnTitle={cfg.title}
+            prefix={prefix}
+            onAdd={handleFormAdd}
+            open
+            onOpenChange={setIsFormOpen}
+          />
+        </Suspense>
       )}
 
       {selectedTaskId && (
-        <TaskModal
-          key={`${selectedTaskId}-${selectedTask ? "full" : "summary"}`}
-          mode="edit"
-          task={
-            selectedTask ?? tasks.find((t) => t.id === selectedTaskId) ?? null
-          }
-          onClose={clearSelectedTask}
-          onUpdate={onUpdate}
-        />
+        <Suspense fallback={null}>
+          <TaskModal
+            key={selectedTaskId}
+            mode="edit"
+            task={
+              selectedTask ?? tasks.find((t) => t.id === selectedTaskId) ?? null
+            }
+            onClose={clearSelectedTask}
+            onUpdate={onUpdate}
+          />
+        </Suspense>
       )}
     </div>
   );

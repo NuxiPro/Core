@@ -5,6 +5,7 @@ import type { TaskSummary } from "@packages/shared/types/task/task";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BoardScrollContainer } from "@/src/features/board/components/BoardScrollContainer";
+import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 import Column from "@/src/features/board/components/column/Column";
 import TaskCardView from "@/src/features/board/components/task/card/TaskCardView";
 import { useProjects } from "@/src/features/board/hooks/useProjects";
@@ -75,11 +76,7 @@ export function KanbanBoard() {
   }, [isLoadingProjects, projects, matchedProject, navigate]);
 
   if (isLoadingProjects) {
-    return (
-      <div className="h-full min-h-0 w-full flex items-center justify-center">
-        <div className="text-sm text-text-label">{t("common.loading")}</div>
-      </div>
-    );
+    return <KanbanSkeleton />;
   }
 
   if (!projectId) return null;

@@ -9,6 +9,7 @@ export function useOptimisticMutation<TData, TVars>(
   optimisticUpdate: (v: TVars, old: BoardData, ctx: Ctx) => BoardData,
   opts?: {
     onSuccess?: (data: TData, vars: TVars, ctx: Ctx) => void;
+    onError?: (error: unknown, vars: TVars, ctx: Ctx | undefined) => void;
     contextExtra?: (v: TVars) => Record<string, unknown>;
     invalidateOnSettled?: boolean;
   },
@@ -34,9 +35,10 @@ export function useOptimisticMutation<TData, TVars>(
       qc.cancelQueries({ queryKey: key }).catch(() => {});
       return ctx;
     },
-    onError: (_e, _v, ctx) => {
+    onError: (error, vars, ctx) => {
       if ((ctx as Ctx | undefined)?.previous)
         qc.setQueryData(key, (ctx as Ctx).previous);
+      opts?.onError?.(error, vars, ctx as Ctx | undefined);
     },
     ...(opts?.onSuccess
       ? {

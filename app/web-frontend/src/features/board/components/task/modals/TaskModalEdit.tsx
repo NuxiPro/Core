@@ -2,9 +2,8 @@ import type { TaskModalEditProps } from "@packages/shared/types/components";
 import type { PriorityLabel } from "@packages/shared/types/task/priority-level";
 import type { Task } from "@packages/shared/types/task/task";
 import { FileText } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader } from "@/src/layout/components/animation/loading/Loader";
 import { DatePicker } from "@/src/layout/components/ui/date-picker";
 import { DialogTitle } from "@/src/layout/components/ui/dialog";
 import { CONTENT_MAX, TITLE_MAX } from "@/src/shared/lib/constants";
@@ -21,6 +20,33 @@ const toUTCNoonISO = (d: Date | undefined): string | null => {
     Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12),
   ).toISOString();
 };
+
+function TaskDetailsSkeleton({ label }: { label: string }) {
+  const bar = "animate-pulse rounded bg-skeleton";
+
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label={label}
+      className="space-y-4 px-5 pt-4 pb-5"
+    >
+      <div className={`${bar} h-11 w-full rounded-xl`} />
+      <div className="flex gap-2">
+        <div className={`${bar} h-8 w-20`} />
+        <div className={`${bar} h-8 w-28`} />
+      </div>
+      <div className="min-h-[200px] overflow-hidden rounded-lg border border-border bg-card">
+        <div className={`${bar} h-10 rounded-none border-b border-border`} />
+        <div className="space-y-3 px-4 py-4">
+          <div className={`${bar} h-3 w-11/12`} />
+          <div className={`${bar} h-3 w-4/5`} />
+          <div className={`${bar} h-3 w-3/5`} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function DescriptionField({
   description,
@@ -90,10 +116,21 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
     error,
   } = useTaskForm(task, handleUpdate);
 
-  const handleClose = useCallback(async () => {
-    await handleSave();
-    onClose();
-  }, [handleSave, onClose]);
+  const [isOpen, setIsOpen] = useState(true);
+  const isClosing = useRef(false);
+  const handleClose = useCallback(() => {
+    if (isClosing.current) return;
+    isClosing.current = true;
+    void handleSave();
+    setIsOpen(false);
+  }, [handleSave]);
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) handleClose();
+    },
+    [handleClose],
+  );
+  const finishClose = useCallback(() => onClose(), [onClose]);
   const colTitle = task ? t(`column.title.${task.colId}`) : "";
 
   useEffect(() => {
@@ -121,33 +158,28 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
   if (task && !("description" in task)) {
     return (
       <TaskDialogShell
-        open
-        onOpenChange={(o) => !o && onClose()}
+        open={isOpen}
+        onOpenChange={handleOpenChange}
         maxW="max-w-[640px] sm:max-w-[720px]"
         badge={badge}
         closeLabel={t("task.close")}
+        onCloseAutoFocus={finishClose}
         className="flex flex-col max-h-[85vh]"
       >
         <DialogTitle className="sr-only">{task.title}</DialogTitle>
-        {/* Délai de grâce : si le détail arrive vite, ce bloc disparaît
-            avant d'être visible — pas de flash de chargement. */}
-        <div className="px-5 py-8 flex flex-col items-center gap-3 animate-[fadeIn_0.3s_ease_0.2s_both]">
-          <p className="text-[15px] font-medium text-foreground text-center">
-            {task.title}
-          </p>
-          <Loader />
-        </div>
+        <TaskDetailsSkeleton label={t("common.loading")} />
       </TaskDialogShell>
     );
   }
 
   return (
     <TaskDialogShell
-      open={!!task}
-      onOpenChange={(o) => !o && handleClose()}
+      open={isOpen}
+      onOpenChange={handleOpenChange}
       maxW="max-w-[640px] sm:max-w-[720px]"
       badge={badge}
       closeLabel={t("task.close")}
+      onCloseAutoFocus={finishClose}
       className="flex flex-col max-h-[85vh]"
     >
       <DialogTitle className="sr-only">

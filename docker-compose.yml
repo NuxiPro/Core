@@ -1,8 +1,14 @@
-services :
+services:
   backend:
     build:
-        dockerfile: app/backend/Dockerfile
+      dockerfile: app/backend/Dockerfile
+    container_name: backend
     env_file:
       - app/backend/.env
-    ports:
-      - "8080:8080"
+    restart: unless-stopped
+    networks:
+      - internal-net
+
+networks:
+  internal-net:
+    driver: bridge

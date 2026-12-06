@@ -7,7 +7,7 @@
 
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
-import { KanbanSkeleton } from "../../layout/components/kanban-skeleton";
+import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 
 const KanbanBoard = lazy(() =>
   import("../../features/board/components/KanbanBoard").then((m) => ({

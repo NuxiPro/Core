@@ -10,7 +10,7 @@ import { createLogger } from "../src/logique/logging/logger";
 const log = createLogger("migrate");
 
 // Same connection resolution as the backend
-const { connectionString, logConfig } = resolveDatabaseConfig();
+const { connectionString } = resolveDatabaseConfig();
 const caPath = process.env.DATABASE_CA_PATH;
 
 if (!caPath || !fs.existsSync(caPath)) {

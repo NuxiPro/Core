@@ -87,6 +87,15 @@ export const auth = betterAuth({
   account: {
     encryptOAuthTokens: true,
   },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+    cookieCache: {
+      enabled: true,
+      maxAge: 10 * 60,
+      strategy: "jwe",
+    }
+  },
   plugins: [
     magicLink({
       // Magic links are valid 15 minutes only.
@@ -139,8 +148,9 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    useSecureCookies: true,
     ipAddress: {
-      ipAddressHeaders: [],
+      ipAddressHeaders: ["x-forwarded-for"],
       trustedProxies: [],
     },
   },

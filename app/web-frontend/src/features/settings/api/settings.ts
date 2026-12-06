@@ -1,27 +1,15 @@
 import { z } from "zod";
 import { handleResponse } from "@/src/shared/api/handleResponse";
 import { client } from "@/src/shared/lib/client";
+import {
+  ARCHIVE_MODES,
+  LANGUAGES,
+  THEMES,
+  type UserSettings,
+  type UserSettingsPatch,
+} from "../types";
 
-/** Langues supportées — miroir de `GetSetting` backend. */
-export const LANGUAGES = ["fr", "en"] as const;
-export type Language = (typeof LANGUAGES)[number];
-
-/** Modes d'archivage — miroir de `user_setting.archive_mode` backend. */
-export const ARCHIVE_MODES = ["instant", "time"] as const;
-export type ArchiveMode = (typeof ARCHIVE_MODES)[number];
-
-/**
- * Réglages utilisateur — miroir de `GetSetting` (setting.shemas.ts backend).
- * Type explicite (pas de dérivation depuis getSettings : circularité TS).
- */
-export type UserSettings = {
-  theme: "light" | "dark" | "system";
-  emailNotifications: boolean;
-  language: Language;
-  archiveMode: ArchiveMode;
-  // Only meaningful in "time" mode (null = instant mode / not set).
-  archiveDelayDays: number | null;
-};
+export * from "../types";
 
 /** Défauts de dernier recours si le serveur est indisponible. Le serveur reste prioritaire via useSyncLanguage. */
 const DEFAULT_SETTINGS: UserSettings = {
@@ -38,7 +26,7 @@ export const getSettings = async (): Promise<UserSettings> => {
   // Body vide éventuel → UserSettings | null (null = benin, pas de log)
   const parsed = await handleResponse<UserSettings | null>(
     res,
-    "Impossible de récupérer les réglages",
+    "Failed to load settings",
     "setting/get",
     SettingsSchema,
   );
@@ -56,20 +44,10 @@ export const patchSettings = async (
   // par invalidation (un seul GET dans le sillage du PATCH).
   return handleResponse<null>(
     res,
-    "Impossible de mettre à jour les réglages",
+    "Failed to update settings",
     "setting/patch",
   );
 };
-
-/** Garde de type pour restreindre une chaîne non typée (DOM, i18n) à `Language`. */
-export const isLanguage = (v: string): v is Language =>
-  LANGUAGES.includes(v as Language);
-
-/** Thèmes supportés — miroir de `GetSetting` backend ("system" suit l'OS). */
-export const THEMES = ["light", "dark", "system"] as const;
-export type Theme = (typeof THEMES)[number];
-export const isTheme = (v: string): v is Theme => THEMES.includes(v as Theme);
-export type UserSettingsPatch = Partial<UserSettings>;
 
 /**
  * Schémas de la frontière réseau — les enums dérivent de LANGUAGES/THEMES
