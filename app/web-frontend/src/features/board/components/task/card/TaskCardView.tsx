@@ -66,6 +66,7 @@ function cardClassName(
   isOverlay: boolean,
   glowClass: string,
   isArchiving: boolean,
+  isPending: boolean,
 ): string {
   return cn(
     "task-card group/card relative w-full rounded-xl px-3.5 pt-4 pb-3.5 select-none outline-none",
@@ -85,7 +86,9 @@ function cardClassName(
       "border-primary shadow-[0_0_0_2px_rgba(0,103,127,0.20),0_4px_16px_0_rgba(0,103,127,0.12)] dark:shadow-[0_0_0_2px_rgba(138,208,238,0.30),0_4px_16px_0_rgba(0,0,0,0.5)]",
     isOverlay
       ? "cursor-grabbing rotate-3 scale-[1.02] shadow-[0_20px_40px_-12px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.07)] dark:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.08)]"
-      : "cursor-pointer active:scale-[0.985] active:duration-150",
+      : isPending
+        ? "cursor-wait"
+        : "cursor-pointer active:scale-[0.985] active:duration-150",
     !isOverlay &&
       "hover:shadow-[0_2px_8px_0_rgba(17,19,24,0.04),0_12px_32px_0_rgba(17,19,24,0.07),0_0_0_1px_rgba(17,19,24,0.04)] dark:hover:shadow-[0_2px_8px_0_rgba(0,0,0,0.4),0_12px_32px_0_rgba(0,0,0,0.35)]",
   );
@@ -100,16 +103,18 @@ const TaskCardView = memo(function TaskCardView({
   activeTaskId = null,
   isArchiving = false,
 }: ExtendedTaskCardProps) {
+  const isPending = task.id.startsWith("temp-");
   const { handleCardClick, handleDelete } = useTaskCardActions({
     task,
     onDelete,
-    onOpenDetail,
+    onOpenDetail: isPending ? undefined : onOpenDetail,
   });
   const { over } = useDndContext();
   const isOver = !isOverlay && over?.id === task.id;
   const { attributes, listeners, setNodeRef, transform } = useSortable({
     id: task.id,
     data: { type: "task", task },
+    disabled: isPending,
   });
 
   const isDragging = task.id === activeTaskId;
@@ -134,7 +139,7 @@ const TaskCardView = memo(function TaskCardView({
   const glowClass = PRIORITY_GLOW[priorityKey];
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (isOverlay) return;
+      if (isOverlay || isPending) return;
       if (
         event.key === "Enter" ||
         event.key === " " ||
@@ -144,7 +149,7 @@ const TaskCardView = memo(function TaskCardView({
         handleCardClick();
       }
     },
-    [isOverlay, handleCardClick],
+    [isOverlay, isPending, handleCardClick],
   );
 
   const overlay = overlayProps(isOverlay, setNodeRef, attributes, listeners);
@@ -157,10 +162,11 @@ const TaskCardView = memo(function TaskCardView({
       data-task-card={!isOverlay}
       data-task-card-overlay={isOverlay}
       {...overlay.spread}
-      onClick={handleCardClick}
+      onClick={isPending ? undefined : handleCardClick}
       onKeyDown={handleKeyDown}
       role="button"
-      tabIndex={isOverlay ? -1 : 0}
+      tabIndex={isOverlay || isPending ? -1 : 0}
+      aria-disabled={isPending || undefined}
       aria-dropeffect={isOver ? "move" : undefined}
       className={cardClassName(
         isOver,
@@ -168,6 +174,7 @@ const TaskCardView = memo(function TaskCardView({
         isOverlay,
         glowClass,
         isArchiving,
+        isPending,
       )}
     >
       <div>
@@ -178,10 +185,12 @@ const TaskCardView = memo(function TaskCardView({
           />
         )}
         <div className="flex items-start gap-2">
-          <h3 className="text-sm font-semibold tracking-tight text-foreground transition-colors duration-[300ms] ease-spring line-clamp-2 leading-snug flex-1 min-w-0 cursor-grab">
+          <h3
+            className={`text-sm font-semibold tracking-tight text-foreground transition-colors duration-[300ms] ease-spring line-clamp-2 leading-snug flex-1 min-w-0 ${isPending ? "cursor-wait" : "cursor-grab"}`}
+          >
             {task.title || "Untitled"}
           </h3>
-          {!isOverlay && (
+          {!isOverlay && !isPending && (
             <Button
               variant="ghost"
               size="icon-xs"

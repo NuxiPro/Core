@@ -20,7 +20,7 @@ export async function getBoard(projectId: string): Promise<{
   });
   return await handleResponse(
     response,
-    "Impossible de charger le projet",
+    "Failed to load project",
     "projects/get-board",
   );
 }
@@ -31,7 +31,7 @@ export async function getTaskById(id: string): Promise<Task> {
   });
   return await handleResponse(
     response,
-    "Tâche non trouvée",
+    "Task not found",
     "kanban/get-task-by-id",
   );
 }
@@ -48,7 +48,7 @@ export async function createTask(data: {
   });
   return await handleResponse(
     response,
-    "Impossible de créer la tâche",
+    "Failed to create task",
     "kanban/create-task",
   );
 }
@@ -63,7 +63,7 @@ export async function updateTask(
   });
   const body = await handleResponse<{ success: boolean; data: Task }>(
     response,
-    "Impossible de mettre à jour la tâche",
+    "Failed to update task",
     "kanban/update-task",
   );
   return body.data;
@@ -75,7 +75,7 @@ export async function deleteTask(taskId: Task["id"]): Promise<void> {
   });
   await handleResponse(
     response,
-    "Impossible de supprimer la tâche",
+    "Failed to delete task",
     "kanban/delete-task",
   );
 }
@@ -97,10 +97,10 @@ export async function moveTask(
   const { signal, ...rest } = options;
   // Validation client — bloque le payload malveillant avant le réseau
   if (!(COLUMN_IDS as readonly string[]).includes(rest.colId)) {
-    throw new Error("colId invalide");
+    throw new Error("Invalid column ID");
   }
   if (rest.overTaskId !== null && !UUID_V7_RE.test(rest.overTaskId)) {
-    throw new Error("overTaskId invalide");
+    throw new Error("Invalid neighboring task ID");
   }
   // le client propose, le serveur valide et calcule
   const json = {
@@ -118,7 +118,7 @@ export async function moveTask(
     success: boolean;
     archived: boolean;
     newPosition?: string | undefined;
-  }>(response, "Impossible de déplacer la tâche", "kanban/move-task");
+  }>(response, "Failed to move task", "kanban/move-task");
 
   return {
     success: body.success,

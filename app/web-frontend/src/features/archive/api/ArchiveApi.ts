@@ -16,7 +16,7 @@ export async function getArchivedTasks(
   });
   return handleResponse<ArchivedTaskSummary[]>(
     response,
-    "Erreur chargement archives",
+    "Failed to load archived tasks",
     "archive/list",
   );
 }
@@ -32,7 +32,7 @@ export async function archiveTask(
   });
   return handleResponse<ArchivedTask>(
     response,
-    "Impossible d'archiver la tâche",
+    "Failed to archive task",
     "archive/create",
   );
 }
@@ -45,7 +45,7 @@ export async function getArchivedTask(id: string): Promise<ArchivedTask> {
   });
   return handleResponse<ArchivedTask>(
     response,
-    "Tâche archivée introuvable",
+    "Archived task not found",
     "archive/detail",
   );
 }
@@ -66,7 +66,7 @@ export async function updateArchivedTask(
   });
   return handleResponse<ArchivedTask>(
     response,
-    "Impossible d'enregistrer la tâche",
+    "Failed to update archived task",
     "archive/update",
   );
 }
@@ -78,7 +78,7 @@ export async function restoreTask(archiveId: string): Promise<void> {
   });
   await handleResponse<{ success: boolean }>(
     response,
-    "Erreur restauration tâche",
+    "Failed to restore task",
     "archive/restore",
   );
 }
@@ -90,7 +90,7 @@ export async function deleteArchivedTask(archiveId: string): Promise<void> {
   });
   await handleResponse<{ success: boolean }>(
     response,
-    "Impossible de supprimer la tâche",
+    "Failed to delete archived task",
     "archive/delete",
   );
 }

@@ -38,7 +38,7 @@ function ArchiveRoute() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Same slug → id resolution as KanbanBoard: the archive API speaks UUIDs.
-  const { projects } = useProjects();
+  const { projects, isLoading: isLoadingProjects } = useProjects();
   const projectId = useMemo(
     () => findProjectBySlug(projects, projectSlug)?.id ?? null,
     [projects, projectSlug],
@@ -54,7 +54,10 @@ function ArchiveRoute() {
   // sheet opens after a task was archived, the list was invalidated while
   // this route was unmounted — the stale cache must refresh here, or the
   // user sees the old list until a full page reload.
-  const { data: tasks = [] } = useQuery({
+  const {
+    data: tasks = [],
+    isLoading: isLoadingArchivedTasks,
+  } = useQuery({
     queryKey: ["archived", projectId],
     queryFn: () => getArchivedTasks(requireProjectId()),
     enabled: !!projectId,
@@ -88,6 +91,7 @@ function ArchiveRoute() {
         open
         onOpenChange={(o) => !o && close()}
         tasks={tasks}
+        isLoading={isLoadingProjects || isLoadingArchivedTasks}
         // Opening a task must NOT close the archive (close = navigate away).
         closeOnOpen={false}
         onOpenTask={setSelectedId}

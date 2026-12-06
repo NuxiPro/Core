@@ -1,5 +1,5 @@
 {
-  "id": "7d878da3-de61-4aa1-a8fa-bce37f6f5226",
+  "id": "20cdd96b-0152-43a4-880c-4d7605df137c",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -705,65 +705,11 @@
           "method": "btree",
           "with": {}
         },
-        "cards_userId_id_idx": {
-          "name": "cards_userId_id_idx",
+        "cards_project_quadrant_pos_idx": {
+          "name": "cards_project_quadrant_pos_idx",
           "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "cards_userId_projectId_position_uniq": {
-          "name": "cards_userId_projectId_position_uniq",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
             {
               "expression": "project_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "quadrant",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "task_position",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "cards_user_quadrant_pos": {
-          "name": "cards_user_quadrant_pos",
-          "columns": [
-            {
-              "expression": "user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -999,7 +945,23 @@
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "user_consent_userId_idx": {
+          "name": "user_consent_userId_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "user_consent_user_id_user_id_fk": {
           "name": "user_consent_user_id_user_id_fk",
@@ -1090,7 +1052,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "user_setting_userId_idx": {
+          "name": "user_setting_userId_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "user_setting_user_id_user_id_fk": {
           "name": "user_setting_user_id_user_id_fk",

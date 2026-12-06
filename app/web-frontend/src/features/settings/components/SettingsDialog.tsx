@@ -37,7 +37,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
       <DialogContent
         showCloseButton={false}
         overlayClassName="bg-black/60 backdrop-blur-sm"
-        className="dark:[color-scheme:dark] [--dialog-bg:var(--surface-root)] [--dialog-border:var(--border)] w-[calc(100%-2rem)] max-w-[840px] max-h-[85vh] p-0 bg-[var(--surface-root)] border border-[var(--border)] rounded-xl shadow-2xl flex overflow-hidden"
+        className="dark:[color-scheme:dark] [--dialog-bg:var(--surface-root)] [--dialog-border:var(--border)] h-[min(560px,90dvh)] max-h-[90dvh] w-[calc(100%-2rem)] max-w-[840px] p-0 bg-[var(--surface-root)] border border-[var(--border)] rounded-xl shadow-2xl flex overflow-hidden"
       >
         {/* Sidebar de navigation (220px) */}
         <SettingsNavigation activeTab={activeTab} onTabChange={setActiveTab} />

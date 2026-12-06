@@ -18,6 +18,21 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "editor-vendor",
+              test: /node_modules.*(?:tiptap|prosemirror|marked|linkifyjs)/,
+              maxSize: 350 * 1024,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     host: "::",
     port: 8787,

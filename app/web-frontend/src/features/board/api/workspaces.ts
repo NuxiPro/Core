@@ -13,7 +13,7 @@ export async function getWorkspaces(): Promise<Workspace[]> {
 
   return await handleResponse<Workspace[]>(
     response,
-    "Impossible de charger les workspaces",
+    "Failed to load workspaces",
     "workspaces/list",
   );
 }
@@ -27,7 +27,7 @@ export async function createWorkspace(
 
   return await handleResponse<Workspace>(
     response,
-    "Impossible de créer le workspace",
+    "Failed to create workspace",
     "workspaces/create",
   );
 }

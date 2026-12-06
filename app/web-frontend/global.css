@@ -620,6 +620,12 @@ input:-webkit-autofill:active {
   animation: loading-bar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .task-list-fade {
+    transition: opacity 200ms ease-out !important;
+  }
+}
+
 /* ── Fade-in-up entrance ── */
 @keyframes fade-in-up {
   from {

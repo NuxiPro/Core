@@ -14,7 +14,7 @@ function RouteComponent() {
   const email = search?.email ?? "";
 
   return (
-    <div className="dark w-full h-full flex flex-col items-center justify-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 overflow-y-auto">
+    <div className="dark w-full h-full min-h-dvh flex flex-col items-center justify-start sm:justify-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 py-8 overflow-y-auto">
       <div className="w-full max-w-sm space-y-8">
         {/* Brand + Icône */}
         <div className="text-center animate-fade-in-up space-y-4">
@@ -33,7 +33,7 @@ function RouteComponent() {
             {t("auth.verifyEmailDescription")}
           </p>
           {email && (
-            <p className="text-sm font-medium text-foreground bg-card border border-border rounded-lg px-3 py-2 inline-block">
+            <p className="max-w-full break-all text-sm font-medium text-foreground bg-card border border-border rounded-lg px-3 py-2 inline-block">
               {email}
             </p>
           )}
@@ -50,7 +50,7 @@ function RouteComponent() {
         <div className="space-y-3 text-center animate-fade-in-up animate-delay-200">
           <Link
             to="/login"
-            className="text-sm text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors duration-300"
+            className="inline-flex min-h-11 items-center justify-center px-3 text-sm text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors duration-300"
           >
             {t("auth.verifyEmailGoToLogin")}
           </Link>
@@ -58,7 +58,7 @@ function RouteComponent() {
       </div>
 
       {/* Footer */}
-      <div className="mt-8 text-xs text-text-muted-hard">
+      <div className="mt-8 pb-2 text-center text-xs text-text-muted-hard">
         &copy; {CURRENT_YEAR} {t("brand.name")}. {t("brand.tagline")}
       </div>
     </div>

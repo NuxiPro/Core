@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { isTheme, type Theme } from "@/src/features/settings/api/settings";
-import { useUpdateSettings } from "@/src/features/settings/hooks/useSettingsApi";
+import { isTheme, type Theme } from "@/src/features/settings/types";
+import { queryClient } from "@/src/shared/lib/queryClient";
 
 const STORAGE_KEY = "theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -84,7 +84,6 @@ function withThemeTransition(update: () => void): void {
  * - stays synchronized between hook instances and browser tabs.
  */
 export function useTheme() {
-  const updateSettings = useUpdateSettings();
   const theme = useSyncExternalStore(
     subscribe,
     getTheme,
@@ -106,11 +105,12 @@ export function useTheme() {
       const previousTheme = theme;
       withThemeTransition(() => setStoredTheme(value));
 
-      void updateSettings.mutateAsync({ theme: value }).catch(() => {
-        withThemeTransition(() => setStoredTheme(previousTheme));
-      });
+      void import("@/src/features/settings/api/settings")
+        .then(({ patchSettings }) => patchSettings({ theme: value }))
+        .then(() => queryClient.invalidateQueries({ queryKey: ["settings"] }))
+        .catch(() => withThemeTransition(() => setStoredTheme(previousTheme)));
     },
-    [theme, updateSettings],
+    [theme],
   );
 
   const toggle = useCallback(() => {

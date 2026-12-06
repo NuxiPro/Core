@@ -11,6 +11,7 @@ interface TaskDialogShellProps {
   extraActions?: React.ReactNode;
   children: React.ReactNode;
   closeLabel: string;
+  onCloseAutoFocus?: React.ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function TaskDialogShell({
   extraActions,
   children,
   closeLabel,
+  onCloseAutoFocus,
   className,
 }: TaskDialogShellProps) {
   return (
@@ -36,6 +38,7 @@ export function TaskDialogShell({
         overlayClassName="bg-[rgba(17,19,24,0.16)] dark:bg-[rgba(0,0,0,0.48)] backdrop-blur-[2px]"
         showCloseButton={false}
         onPointerDownOutside={preventOutside}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         <div className="flex items-center justify-between px-5 pt-4 shrink-0">
           {badge}

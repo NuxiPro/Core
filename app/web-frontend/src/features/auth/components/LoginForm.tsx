@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noConsole: Social sign-in failures are reported only during development.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { RateLimitBanner } from "@/src/layout/components/animation/rate-limit-banner";
@@ -12,21 +12,30 @@ import { Input } from "@/src/layout/components/ui/input";
 import { LastUsedBadge } from "@/src/layout/components/ui/last-used-badge";
 import { authClient } from "@/src/shared/lib/client";
 import {
+  createLoginSchema,
   type LoginFields,
-  LoginSchema,
 } from "@/src/shared/lib/schemas/auth-schemas";
 import { requestMagicLink } from "../api/auth";
 import { MagicLinkSent } from "./MagicLinkSent";
 
 const SOCIAL_BUTTON =
-  "h-10 rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
+  "h-11 rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
 
 const INPUT =
-  "h-10 rounded-lg bg-card border-border pl-3 pr-24 text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
+  "h-11 rounded-lg bg-card border-border pl-3 pr-24 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
 
 export default function LoginForm() {
   const { t } = useTranslation();
   const router = useRouter();
+  const loginSchema = useMemo(
+    () =>
+      createLoginSchema({
+        emailRequired: t("errors.emailRequired"),
+        emailInvalid: t("errors.emailInvalid"),
+        emailTooLong: t("errors.emailTooLong"),
+      }),
+    [t],
+  );
   const [showSent, setShowSent] = useState(false);
   const [sentEmail, setSentEmail] = useState("");
   // Last used entry method (google, github, email) or null on first visit.
@@ -35,35 +44,56 @@ export default function LoginForm() {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
-  } = useForm<LoginFields>({ resolver: zodResolver(LoginSchema) });
+  } = useForm<LoginFields>({ resolver: zodResolver(loginSchema) });
 
   const handleSocial = async (provider: "google" | "github") => {
-    const { error } = await authClient.signIn.social({
-      provider,
-      callbackURL: `${window.location.origin}/onboarding`,
-    });
-    if (error && import.meta.env.DEV) {
-      console.error(`Social sign-in failed: ${provider}`);
+    clearErrors("root");
+    try {
+      const { error } = await authClient.signIn.social({
+        provider,
+        callbackURL: `${window.location.origin}/onboarding`,
+      });
+      if (error) {
+        setError("root", { message: t("errors.socialSignInFailed") });
+        if (import.meta.env.DEV) {
+          console.error(`Social sign-in failed: ${provider}`);
+        }
+      }
+    } catch {
+      setError("root", { message: t("errors.socialSignInFailed") });
+      if (import.meta.env.DEV) {
+        console.error(`Social sign-in failed: ${provider}`);
+      }
     }
   };
 
   const onSubmit = async (data: LoginFields) => {
-    const { error } = await requestMagicLink(data.email);
-    if (error) {
-      if ("code" in error && error.code === "EMAIL_NOT_VERIFIED") {
-        router.navigate({ to: "/verify-email", search: { email: data.email } });
+    clearErrors("root");
+    try {
+      const { error } = await requestMagicLink(data.email);
+      if (error) {
+        if ("code" in error && error.code === "EMAIL_NOT_VERIFIED") {
+          router.navigate({
+            to: "/verify-email",
+            search: { email: data.email },
+          });
+          return;
+        }
+        setError("root", { message: t("errors.magicLinkRequestFailed") });
         return;
       }
-      setError("root", { message: t("errors.incorrectEmail") });
-      return;
+
+      setSentEmail(data.email);
+      setShowSent(true);
+    } catch {
+      setError("root", { message: t("errors.magicLinkRequestFailed") });
     }
-    setSentEmail(data.email);
-    setShowSent(true);
   };
 
   return (
-    <div className="dark relative flex h-full w-full flex-col bg-background font-sans text-foreground selection:bg-primary/30">
+    <div className="dark relative flex h-full min-h-dvh w-full flex-col overflow-y-auto bg-background font-sans text-foreground selection:bg-primary/30">
       {isSubmitting && (
         <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-border">
           <div className="auth-loading-bar h-full w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
@@ -143,7 +173,7 @@ export default function LoginForm() {
                 )}
                 <Button
                   type="submit"
-                  className="h-10 w-full rounded-lg bg-[#FAFAFA] text-sm font-medium text-background hover:bg-white active:scale-[0.98]"
+                  className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover active:scale-[0.98]"
                   disabled={isSubmitting}
                 >
                   {isSubmitting
@@ -156,7 +186,7 @@ export default function LoginForm() {
         </div>
       </main>
 
-      <footer className="px-4 pb-6 text-center text-xs text-muted-foreground">
+      <footer className="px-4 pb-6 pt-3 text-center text-xs text-muted-foreground">
         {t("auth.legalPrefix")}{" "}
         <a
           href="https://nuxipro.com/legal-center/cgu"

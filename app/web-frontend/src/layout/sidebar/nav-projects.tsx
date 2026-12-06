@@ -7,6 +7,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/src/layout/components/ui/sidebar";
+import { Skeleton } from "@/src/layout/components/ui/skeleton";
 import { slugify } from "@/src/shared/utils/utils";
 
 // Précharge la page de settings (lazy) dès le survol du bouton,
@@ -14,6 +15,8 @@ import { slugify } from "@/src/shared/utils/utils";
 const preloadProjectSettings = () => {
   void import("@/src/features/project-settings/ProjectSettingsPage");
 };
+
+const PROJECT_SKELETON_WIDTHS = ["w-16", "w-24", "w-20"] as const;
 
 type Project = {
   id: string;
@@ -39,16 +42,28 @@ export function NavProjects({
 
   return (
     <SidebarGroup className="p-0">
-      <SidebarMenu>
+      <SidebarMenu aria-busy={isLoading && items.length === 0}>
         {isLoading && items.length === 0 && (
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              disabled
-              className="text-muted-foreground disabled:opacity-100"
-            >
-              <span className="text-[11px]">{t("common.loading")}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          <>
+            <SidebarMenuItem role="status" className="sr-only">
+              {t("common.loading")}
+            </SidebarMenuItem>
+            {PROJECT_SKELETON_WIDTHS.map((width) => (
+              <SidebarMenuItem
+                key={width}
+                aria-hidden="true"
+                className="my-0.5"
+              >
+                <div className="flex h-9 items-center gap-2.5 rounded-md px-2.5">
+                  <Skeleton className="size-2.5 shrink-0 rounded-full motion-reduce:animate-none" />
+                  <Skeleton
+                    className={`h-3 ${width} rounded-sm motion-reduce:animate-none`}
+                  />
+                  <Skeleton className="ml-auto size-4 rounded-sm opacity-40 motion-reduce:animate-none" />
+                </div>
+              </SidebarMenuItem>
+            ))}
+          </>
         )}
 
         {!isLoading && !isError && items.length === 0 && (

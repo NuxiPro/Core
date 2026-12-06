@@ -13,7 +13,7 @@ export async function getProjects(): Promise<Project[]> {
 
   return await handleResponse<Project[]>(
     response,
-    "Impossible de charger les projets",
+    "Failed to load projects",
     "projects/list",
   );
 }
@@ -27,7 +27,7 @@ export async function createProject(
 
   return await handleResponse<Project>(
     response,
-    "Impossible de créer le projet",
+    "Failed to create project",
     "projects/create-project",
   );
 }

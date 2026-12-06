@@ -52,28 +52,39 @@ describe("useReorderTask", () => {
     const task = makeTask("task-1", "todo");
     queryClient.setQueryData(["board", projectId], makeBoard([task]));
     queryClient.setQueryData(["archived", projectId], []);
-    moveTaskMock.mockResolvedValue({ success: true, archived: true });
+    let resolveMove!: (result: { success: boolean; archived: boolean }) => void;
+    moveTaskMock.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMove = resolve;
+      }),
+    );
 
     const { result } = renderHook(() => useReorderTask(projectId), {
       wrapper: Wrapper,
     });
 
-    await result.current.moveTask({
+    const movePromise = result.current.moveTask({
       taskId: task.id,
       colId: "Done",
       overTaskId: null,
       insertBefore: false,
     });
 
-    // The card must stay on the board first — it plays its "filed away"
-    // animation before the cache drops it.
+    // Archive feedback starts immediately while the server request is pending.
     await waitFor(() => {
       expect(result.current.archivingIds).toContain(task.id);
     });
     const during = queryClient.getQueryData<BoardData>(["board", projectId]);
-    expect(during?.tasks?.some((t) => t.id === task.id)).toBe(true);
-    // The archive button pulses so the user sees where the task went.
-    expect(result.current.isArchivePulsing).toBe(true);
+    expect(during?.tasks?.find((t) => t.id === task.id)?.colId).toBe("Done");
+    expect(moveTaskMock).toHaveBeenCalledOnce();
+
+    resolveMove({ success: true, archived: true });
+    await movePromise;
+
+    // The archive button pulse confirms the server accepted the archive.
+    await waitFor(() => {
+      expect(result.current.isArchivePulsing).toBe(true);
+    });
 
     // Removal is delayed on purpose (750ms) — give the timer room to run.
     await waitFor(
@@ -86,7 +97,62 @@ describe("useReorderTask", () => {
     expect(result.current.archivingIds).not.toContain(task.id);
     expect(
       queryClient.getQueryState(["archived", projectId])?.isInvalidated,
-    ).toBe(true);
+      ).toBe(true);
+  });
+
+  it("does not optimistically archive when the user's mode is time-based", async () => {
+    const task = makeTask("task-1", "todo");
+    queryClient.setQueryData(["board", projectId], makeBoard([task]));
+    queryClient.setQueryData(["settings"], { archiveMode: "time" });
+    moveTaskMock.mockResolvedValue({
+      success: true,
+      archived: false,
+      newPosition: "a1",
+    });
+
+    const { result } = renderHook(() => useReorderTask(projectId), {
+      wrapper: Wrapper,
+    });
+
+    await result.current.moveTask({
+      taskId: task.id,
+      colId: "Done",
+      overTaskId: null,
+      insertBefore: false,
+    });
+
+    expect(result.current.archivingIds).not.toContain(task.id);
+    expect(
+      queryClient
+        .getQueryData<BoardData>(["board", projectId])
+        ?.tasks?.find((item) => item.id === task.id)?.colId,
+    ).toBe("Done");
+  });
+
+  it("rolls back the immediate archive animation if the server rejects the move", async () => {
+    const task = makeTask("task-1", "todo");
+    queryClient.setQueryData(["board", projectId], makeBoard([task]));
+    moveTaskMock.mockRejectedValue(new Error("network error"));
+
+    const { result } = renderHook(() => useReorderTask(projectId), {
+      wrapper: Wrapper,
+    });
+
+    await expect(
+      result.current.moveTask({
+        taskId: task.id,
+        colId: "Done",
+        overTaskId: null,
+        insertBefore: false,
+      }),
+    ).rejects.toThrow("network error");
+
+    expect(result.current.archivingIds).not.toContain(task.id);
+    expect(
+      queryClient
+        .getQueryData<BoardData>(["board", projectId])
+        ?.tasks?.find((item) => item.id === task.id)?.colId,
+    ).toBe("todo");
   });
 
   it("keeps the task and applies the server position when it was only moved", async () => {

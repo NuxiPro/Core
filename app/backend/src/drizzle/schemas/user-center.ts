@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -14,7 +15,7 @@ export const themeEnum = pgEnum("theme", ["light", "dark", "system"]);
 export const archiveModeEnum = pgEnum("archive_mode", ["instant", "time"]);
 
 export const userSetting = pgTable("user_setting", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: uuid("id").defaultRandom().primaryKey().notNull(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
@@ -35,10 +36,14 @@ export const userSetting = pgTable("user_setting", {
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
-});
+},
+(table) => [
+    index("user_setting_userId_idx").on(table.userId),
+  ]
+);
 
 export const userConsent = pgTable("user_consent", {
-  id: uuid("id").defaultRandom().primaryKey(),
+  id: uuid("id").defaultRandom().primaryKey().notNull(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
@@ -46,4 +51,8 @@ export const userConsent = pgTable("user_consent", {
     withTimezone: true,
   }).notNull(),
   termsVersion: text("terms_version").notNull(),
-});
+},
+(table) => [
+    index("user_consent_userId_idx").on(table.userId),
+  ]
+);

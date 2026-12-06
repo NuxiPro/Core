@@ -34,19 +34,17 @@ export function useTaskForm(
     },
   });
 
-  // Sync local state when the selected task changes (by ID only —
-  // using `task` would re-fire on every parent render).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional — task?.id is the only meaningful dep
+  // Sync once the selected task detail arrives; do not reset edits on ordinary renders.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only ID/detail readiness should reset the form.
   useEffect(() => {
-    if (task) {
+    if (task && "description" in task) {
       setTitle(task.title);
-      setDescription("description" in task ? (task.description ?? "") : "");
-      // The light summary has no priority/dueDate: default them.
-      setPriority("priority" in task ? (task.priority ?? "none") : "none");
-      setDueDate("dueDate" in task ? (task.dueDate ?? null) : null);
+      setDescription(task.description ?? "");
+      setPriority(task.priority ?? "none");
+      setDueDate(task.dueDate ?? null);
       setError(null);
     }
-  }, [task?.id]);
+  }, [task?.id, task && "description" in task]);
 
   const handleSave = () => {
     if (!task || !onUpdate || !("description" in task)) return;

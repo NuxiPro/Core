@@ -42,7 +42,7 @@ describe("projects API", () => {
     expect(getProjectsRequest).toHaveBeenCalledOnce();
     expect(handleResponseMock).toHaveBeenCalledWith(
       response,
-      "Impossible de charger les projets",
+      "Failed to load projects",
       "projects/list",
     );
   });
@@ -63,7 +63,7 @@ describe("projects API", () => {
     expect(createProjectRequest).toHaveBeenCalledWith({ json: input });
     expect(handleResponseMock).toHaveBeenCalledWith(
       response,
-      "Impossible de créer le projet",
+      "Failed to create project",
       "projects/create-project",
     );
   });

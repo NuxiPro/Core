@@ -74,7 +74,7 @@ function reportMoveError(err: unknown) {
   if (is409) {
     // simple feedback sans dépendance toast : alert DEV only, sinon silencieux + rollback déjà fait
     if (typeof window !== "undefined" && !import.meta.env.PROD)
-      window.alert("Position impossible, réessayez");
+      window.alert("That position is unavailable. Try again.");
   }
 }
 
@@ -156,6 +156,12 @@ export function useKanbanDnd({
   const handleDragEnd = async (e: DragEndEvent) => {
     const activeId = e.active.id as string;
     const overId = e.over?.id as string | undefined;
+
+    // Optimistic creations have temporary IDs that the API cannot accept yet.
+    if (activeId.startsWith("temp-")) {
+      setActiveTask(null);
+      return;
+    }
 
     if (!overId || activeId === overId) {
       setActiveTask(null);
