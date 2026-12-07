@@ -58,8 +58,8 @@ Requirements: Bun + Docker (for the local DB).
 Want to test NuxiPro right away? Docker must be installed and running. Everything else is handled for you by the launcher script.
 
 ```bash
-git clone https://github.com/Babas974/NuxiPro.git
-cd NuxiPro/Core
+git clone https://codeberg.org/NuxiPro/Core.git
+cd Core
 
 # make the script executable (only needed once)
 chmod +x open_NuxiPro_dev.sh
@@ -99,7 +99,7 @@ source ~/.bash_profile
 ### Step two
 
 ```bash
-git clone https://github.com/Babas974/NuxiPro.git
+git clone https://codeberg.org/NuxiPro/Core.git
 cd NuxiPro/Core
 bun install
 
