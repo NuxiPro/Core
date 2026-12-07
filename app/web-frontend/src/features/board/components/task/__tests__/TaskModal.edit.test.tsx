@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import "@testing-library/jest-dom/vitest";
 import type { Task, TaskSummary } from "@packages/shared/types/task/task";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

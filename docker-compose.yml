@@ -1,6 +1,7 @@
 services:
   backend:
     build:
+      context: .
       dockerfile: app/backend/Dockerfile
     container_name: backend
     env_file:
@@ -9,6 +10,26 @@ services:
     networks:
       - internal-net
 
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./app/caddy/conf:/etc/caddy
+      - ./site:/srv
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal-net
+
 networks:
   internal-net:
     driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

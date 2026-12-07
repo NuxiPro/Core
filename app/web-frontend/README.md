@@ -1,6 +1,6 @@
 # Web Frontend
 
-React + Vite + TanStack Router + TanStack Query + Hono RPC client. Details in `../global-doc/frontend/`.
+React + Vite+ + TanStack Router + TanStack Query + Hono RPC client. Details in `../global-doc/frontend/`.
 
 ## Run
 
@@ -10,9 +10,10 @@ bun run dev          # https://localhost:8787, /api proxied to the backend
 bun run build
 bun run typecheck
 bun run lint
-bun run test:run     # vitest, single pass
+bun run test:run     # Vitest through Vite+, single pass
 ```
 
-Env comes from `app/web-frontend/.env` (own folder only, never the parent dir): `BACKEND_API_URL`, `BACKEND_AUTH_URL`.
+Local dev URLs come from `app/web-frontend/.env.development`; production builds must
+receive their public `BACKEND_API_URL` and `BACKEND_AUTH_URL` separately.
 
 Entry: `main.tsx` → `src/routes/` (file-based routing).

@@ -2,7 +2,7 @@ import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import type { ColumnId } from "@packages/shared/config";
 import type { TaskSummary } from "@packages/shared/types/task/task";
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { useKanbanDnd } from "../useKanbanDnd";
 
 describe("useKanbanDnd", () => {

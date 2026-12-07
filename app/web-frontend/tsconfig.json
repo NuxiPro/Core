@@ -17,7 +17,7 @@
     },
 
     // On ajoute "bun" pour que les commandes Bun soient reconnues
-    "types": ["vite/client", "bun", "vitest/globals"],
+    "types": ["vite-plus/client", "bun", "vite-plus/test/globals"],
 
     "allowImportingTsExtensions": true,
 

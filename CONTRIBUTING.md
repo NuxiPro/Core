@@ -8,7 +8,8 @@ Before submitting any contribution, please read this document carefully.
 ## Contributor License Agreement (CLA)
 
 Before contributing, you must read and accept the [Contributor License Agreement](./CLA.md).
-PRs cannot be merged without an explicit CLA signature (checkbox + signature comment, see [CLA.md](./CLA.md#how-to-sign)).
+The `CLA check` workflow verifies the checkbox and signature comment described in [CLA.md](./CLA.md#how-to-sign).
+The repository must require this check before merging pull requests.
 
 ---
 
@@ -37,7 +38,7 @@ Open an issue tagged `enhancement` with:
 5. Open a Pull Request with a clear description of what you changed and why
 6. Sign the CLA: check the CLA box in the PR template and post exactly this comment on your PR: `I have read the CLA Document and I hereby sign the CLA`
 
-> PRs cannot be merged without an explicit CLA signature (checkbox + signature comment).
+> The `CLA check` must pass before the PR is merged.
 
 ---
 

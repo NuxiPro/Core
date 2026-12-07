@@ -1,0 +1,69 @@
+name: CLA check
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+jobs:
+  cla-check:
+    name: CLA check
+    if: ${{ forgejo.event_name != 'issue_comment' || forgejo.event.issue.pull_request }}
+    runs-on: docker
+    steps:
+      - name: Verify CLA acceptance and signature
+        env:
+          API_URL: ${{ forgejo.server_url }}
+          REPOSITORY: ${{ forgejo.event.repository.full_name }}
+          PR_NUMBER: ${{ forgejo.event.pull_request.number || forgejo.event.issue.number }}
+          FORGEJO_TOKEN: ${{ forgejo.token }}
+          SIGNATURE: I have read the CLA Document and I hereby sign the CLA
+        run: |
+          set -eu
+
+          api_url="${API_URL%/}"
+          pr_url="$api_url/api/v1/repos/$REPOSITORY/pulls/$PR_NUMBER"
+          comments_url="$api_url/api/v1/repos/$REPOSITORY/issues/$PR_NUMBER/comments"
+          auth_header="Authorization: Bearer $FORGEJO_TOKEN"
+
+          pr="$(curl --fail --silent --show-error \
+            -H "$auth_header" \
+            "$pr_url")"
+          author="$(printf '%s' "$pr" | jq -r '.user.login')"
+          body="$(printf '%s' "$pr" | jq -r '.body // ""')"
+
+          if ! printf '%s' "$body" | jq -R -e \
+            'test("(?im)^\\s*-\\s*\\[x\\]\\s*I have read and agree to the CLA\\s*$")' \
+            >/dev/null; then
+            echo "::error::The PR author must check the CLA box in the PR description."
+            exit 1
+          fi
+
+          page=1
+          signed=false
+          while :; do
+            comments="$(curl --fail --silent --show-error \
+              -H "$auth_header" \
+              "$comments_url?page=$page&limit=50")"
+
+            if printf '%s' "$comments" | jq -e \
+              --arg author "$author" \
+              --arg signature "$SIGNATURE" \
+              'any(.[]; .user.login == $author and .body == $signature)' \
+              >/dev/null; then
+              signed=true
+              break
+            fi
+
+            count="$(printf '%s' "$comments" | jq 'length')"
+            [ "$count" -lt 50 ] && break
+            page=$((page + 1))
+          done
+
+          if [ "$signed" != true ]; then
+            echo "::error::The PR author must post the exact CLA signature comment."
+            exit 1
+          fi
+
+          echo "CLA accepted by $author."

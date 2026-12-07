@@ -1,6 +1,6 @@
 import type { Task, TaskSummary } from "@packages/shared/types/task/task";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { useTaskForm } from "../hooks/useTaskForm";
 
 const summary: TaskSummary = {
