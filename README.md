@@ -100,7 +100,7 @@ source ~/.bash_profile
 
 ```bash
 git clone https://codeberg.org/NuxiPro/Core.git
-cd NuxiPro/Core
+cd Core
 bun install
 
 # 1a. backend env (parent dir + backend dir)
