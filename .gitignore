@@ -24,6 +24,8 @@ coverage
 *.sw?
 .env-local
 .env
+.env.development
+.env.production
 waiting
 test/
 local/

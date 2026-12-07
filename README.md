@@ -98,23 +98,32 @@ source ~/.bash_profile
 
 ### Step two
 
+To automate the local setup, run this from the repository root:
+
+```bash
+./open_NuxiPro_dev.sh
+```
+
+It prepares local environment files, starts PostgreSQL, and opens the backend and
+frontend development servers. For manual setup, use the steps below.
+
 ```bash
 git clone https://codeberg.org/NuxiPro/Core.git
 cd Core
 bun install
 
-# 1a. backend env (parent dir + backend dir)
+# 1a. backend env (shared local env + backend development env)
 cp app/web-frontend/.env.exemple app/.env
-cp app/backend/.env.example app/backend/.env
+cp app/backend/.env.example app/backend/.env.development
 
-# 1b. frontend env (own folder only, never the parent dir)
-# put BACKEND_API_URL + BACKEND_AUTH_URL in app/web-frontend/.env
+# 1b. frontend dev env (Vite loads this only in development mode)
+cp app/web-frontend/.env.exemple app/web-frontend/.env.development
 
 # 2. local DB (PostgreSQL 17, localhost only)
-docker compose -f docker-compose.dev.yml up -d
+docker compose --env-file app/backend/.env.development -f docker-compose.dev.yml up -d
 ```
 
-Fill in `app/backend/.env` (minimum to run):
+Fill in `app/backend/.env.development` (minimum to run):
 
 ```bash
 DATABASE_URL=postgresql://dev:dev@localhost:5432/nuxipro
@@ -122,6 +131,12 @@ BETTER_AUTH_SECRET=$(openssl rand -base64 32)
 ```
 
 Defaults already in the templates work for local: backend `:8080`, frontend `:8787`.
+
+Local development runs the Bun backend and Vite+ frontend directly on the host over
+HTTP; `docker-compose.dev.yml` starts only PostgreSQL. Production uses
+`app/backend/.env` for the backend container; `docker-compose.yml` keeps the backend
+port unpublished and Caddy as its public entry point. Keep local `localhost` URLs
+out of production frontend builds.
 
 ```bash
 # 3. backend (terminal 1)

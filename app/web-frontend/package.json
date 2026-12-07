@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "test": "vitest",
-    "test:run": "vitest run",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "vp build",
+    "test": "vp test watch",
+    "test:run": "vp test run",
+    "preview": "vp preview",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
@@ -81,8 +81,11 @@
     "jsdom": "^31.0.1",
     "sass-embedded": "^1.108.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "overrides": {
     "minimatch": "^10.0.1",

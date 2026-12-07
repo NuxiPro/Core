@@ -1,7 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   envDir: import.meta.dirname,
@@ -36,6 +36,7 @@ export default defineConfig({
   server: {
     host: "::",
     port: 8787,
+    strictPort: true,
     proxy: {
       "/api": {
         target: "http://localhost:8080",
@@ -43,5 +44,9 @@ export default defineConfig({
         secure: false,
       },
     },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test-setup.ts"],
   },
 });

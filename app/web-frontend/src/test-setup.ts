@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach } from "vite-plus/test";
 import "./features/i18n";
 
 // Radix renders dialogs in a portal. Ensure every test starts with a clean DOM.

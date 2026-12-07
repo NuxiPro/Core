@@ -3,20 +3,30 @@
 # NuxiPro - Dev environment launcher
 # 1. Check Docker, install Bun if it is missing
 # 2. Install dependencies
-# 3. Copy the .env templates and edit a few values inside the copies
+# 3. Create/update ignored .env.development files, leaving container .env untouched
 # 4. Start PostgreSQL (Docker) and wait until it is ready
 # 5. Open backend and frontend in the default terminal
 # Run once: chmod +x open_NuxiPro_dev.sh   then: ./open_NuxiPro_dev.sh
 # =============================================================================
 
-set -e
+set -Eeuo pipefail
 
 # The script lives in Core/, next to docker-compose.dev.yml
 CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$CORE_DIR/app"
 BACKEND_DIR="$CORE_DIR/app/backend"
 FRONTEND_DIR="$CORE_DIR/app/web-frontend"
+BACKEND_DEV_ENV="$BACKEND_DIR/.env.development"
+FRONTEND_DEV_ENV="$FRONTEND_DIR/.env.development"
+APP_ENV="$APP_DIR/.env"
 
-echo "=== NuxiPro: preparing the dev environment ==="
+echo "===
+▗▖  ▗▖▗▖ ▗▖▗▖  ▗▖▗▄▄▄▖▗▄▄▖ ▗▄▄▖  ▗▄▖
+▐▛▚▖▐▌▐▌ ▐▌ ▝▚▞▘   █  ▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌
+▐▌ ▝▜▌▐▌ ▐▌  ▐▌    █  ▐▛▀▘ ▐▛▀▚▖▐▌ ▐▌
+▐▌  ▐▌▝▚▄▞▘▗▞▘▝▚▖▗▄█▄▖▐▌   ▐▌ ▐▌▝▚▄▞▘
+
+=== preparing the dev environment ==="
 echo "Project: $CORE_DIR"
 
 if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
@@ -31,7 +41,18 @@ if ! command -v docker >/dev/null 2>&1; then
   echo "ERROR: Docker is not installed. Install it and run this script again."
   exit 1
 fi
+if ! docker info >/dev/null 2>&1; then
+  echo "ERROR: Docker is not running or this user cannot access it."
+  exit 1
+fi
 echo "  Docker OK"
+
+for tool in curl openssl; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: $tool is required. Install it and run this script again."
+    exit 1
+  fi
+done
 
 # Install Bun if it is missing
 if ! command -v bun >/dev/null 2>&1; then
@@ -43,6 +64,17 @@ if ! command -v bun >/dev/null 2>&1; then
 fi
 echo "  Bun OK ($(bun --version))"
 
+# Vite+ runs on Node.js even though Bun remains the package manager/runtime.
+if ! command -v node >/dev/null 2>&1; then
+  echo "ERROR: Vite+ requires Node.js ^22.18, ^24.11, or >=26. Install a supported version."
+  exit 1
+fi
+if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit((major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 26 ? 0 : 1)'; then
+  echo "ERROR: Node.js $(node --version) is unsupported by Vite+. Use ^22.18, ^24.11, or >=26."
+  exit 1
+fi
+echo "  Node.js OK ($(node --version))"
+
 # --- 2. Dependencies ---------------------------------------------------------
 echo "[2/5] Installing dependencies..."
 cd "$CORE_DIR"
@@ -51,70 +83,154 @@ bun install
 # --- 3. .env files -----------------------------------------------------------
 echo "[3/5] Creating .env files..."
 
-# Read one value from an .env file (inline comments removed)
+# Read one value from an .env file (inline comments removed).
 env_val() {
-  grep -m1 "^$1=" "$2" | cut -d= -f2- | sed 's/ #.*//;s/^ *//;s/ *$//'
+  awk -F= -v key="$1" '
+    $1 == key {
+      sub(/^[^=]*=/, "")
+      sub(/[[:space:]]+#.*/, "")
+      sub(/^[[:space:]]+/, "")
+      sub(/[[:space:]]+$/, "")
+      print
+      exit
+    }
+  ' "$2"
 }
 
-# Backend: copy the whole template, then edit it
-if [ -f "$BACKEND_DIR/.env" ]; then
-  echo "  Backend .env already exists, kept"
-else
-  cp "$BACKEND_DIR/.env.example" "$BACKEND_DIR/.env"
-  echo "  Copied .env.example to backend/.env"
+# Set one key without disturbing the other local settings. Duplicate copies of
+# that key are collapsed so Vite/Bun cannot pick a stale URL by accident.
+set_env_val() {
+  local file="$1" key="$2" value="$3" tmp
+  tmp="$(mktemp "${file}.XXXXXX")"
+  awk -v key="$key" -v value="$value" '
+    BEGIN { found = 0 }
+    index($0, key "=") == 1 {
+      if (!found) {
+        print key "=" value
+        found = 1
+      }
+      next
+    }
+    { print }
+    END {
+      if (!found) print key "=" value
+    }
+  ' "$file" > "$tmp"
+  chmod 600 "$tmp"
+  mv "$tmp" "$file"
+}
 
-  # Generate the auth secret and put it in the copy (sed works on Linux and macOS)
-  SECRET="$(openssl rand -base64 32)"
-  sed -i.bak "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=${SECRET}|" "$BACKEND_DIR/.env"
-  rm -f "$BACKEND_DIR/.env.bak"
+# Backend development settings are separate from app/backend/.env, which the
+# Docker/Caddy deployment uses.
+if [ ! -f "$BACKEND_DEV_ENV" ]; then
+  cp "$BACKEND_DIR/.env.example" "$BACKEND_DEV_ENV"
+  echo "  Copied .env.example to backend/.env.development"
+fi
+
+SECRET="$(env_val BETTER_AUTH_SECRET "$BACKEND_DEV_ENV")"
+if [ -z "$SECRET" ] || [[ "$SECRET" == *"openssl rand"* ]]; then
+  set_env_val "$BACKEND_DEV_ENV" BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
   echo "  BETTER_AUTH_SECRET generated"
-
-  # Add DATABASE_URL, built from the POSTGRES_* values of the copy
-  PG_USER="$(env_val POSTGRES_USER "$BACKEND_DIR/.env")"
-  PG_PASS="$(env_val POSTGRES_PASSWORD "$BACKEND_DIR/.env")"
-  PG_HOST="$(env_val POSTGRES_HOST "$BACKEND_DIR/.env")"
-  PG_PORT="$(env_val POSTGRES_PORT "$BACKEND_DIR/.env")"
-  PG_DB="$(env_val POSTGRES_DB "$BACKEND_DIR/.env")"
-  echo "DATABASE_URL=postgresql://${PG_USER}:${PG_PASS}@${PG_HOST}:${PG_PORT}/${PG_DB}" >> "$BACKEND_DIR/.env"
-  echo "  DATABASE_URL added"
 fi
 
-# Frontend: copy the whole template, then add the backend URLs
-if [ -f "$FRONTEND_DIR/.env" ]; then
-  echo "  Frontend .env already exists, kept"
-else
-  cp "$FRONTEND_DIR/.env.exemple" "$FRONTEND_DIR/.env"
-  echo "  Copied .env.exemple to web-frontend/.env"
+PG_USER="$(env_val POSTGRES_USER "$BACKEND_DEV_ENV")"
+PG_PASS="$(env_val POSTGRES_PASSWORD "$BACKEND_DEV_ENV")"
+PG_HOST="$(env_val POSTGRES_HOST "$BACKEND_DEV_ENV")"
+PG_PORT="$(env_val POSTGRES_PORT "$BACKEND_DEV_ENV")"
+PG_DB="$(env_val POSTGRES_DB "$BACKEND_DEV_ENV")"
+API_PORT="$(env_val PORT "$BACKEND_DEV_ENV")"
 
-  API_PORT="$(env_val PORT "$BACKEND_DIR/.env")"
-  AUTH_URL="$(env_val BETTER_AUTH_URL "$BACKEND_DIR/.env")"
-  echo "BACKEND_API_URL=http://localhost:${API_PORT}/api/v1" >> "$FRONTEND_DIR/.env"
-  echo "BACKEND_AUTH_URL=${AUTH_URL}" >> "$FRONTEND_DIR/.env"
-  echo "  BACKEND_API_URL and BACKEND_AUTH_URL added"
+PG_USER="${PG_USER:-dev}"
+PG_PASS="${PG_PASS:-dev}"
+PG_HOST="${PG_HOST:-localhost}"
+PG_PORT="${PG_PORT:-5432}"
+PG_DB="${PG_DB:-nuxipro}"
+API_PORT="${API_PORT:-8080}"
+
+set_env_val "$BACKEND_DEV_ENV" POSTGRES_USER "$PG_USER"
+set_env_val "$BACKEND_DEV_ENV" POSTGRES_PASSWORD "$PG_PASS"
+set_env_val "$BACKEND_DEV_ENV" POSTGRES_HOST "$PG_HOST"
+set_env_val "$BACKEND_DEV_ENV" POSTGRES_PORT "$PG_PORT"
+set_env_val "$BACKEND_DEV_ENV" POSTGRES_DB "$PG_DB"
+set_env_val "$BACKEND_DEV_ENV" PORT "$API_PORT"
+
+DATABASE_URL="$(
+  PG_USER="$PG_USER" PG_PASS="$PG_PASS" PG_HOST="$PG_HOST" \
+    PG_PORT="$PG_PORT" PG_DB="$PG_DB" \
+    node -e '
+      const { PG_USER, PG_PASS, PG_HOST, PG_PORT, PG_DB } = process.env;
+      const url = new URL(
+        `postgresql://${encodeURIComponent(PG_USER)}:${encodeURIComponent(PG_PASS)}@${PG_HOST}:${PG_PORT}/${encodeURIComponent(PG_DB)}`,
+      );
+      process.stdout.write(url.toString());
+    '
+)"
+set_env_val "$BACKEND_DEV_ENV" DATABASE_URL "$DATABASE_URL"
+echo "  Local DATABASE_URL configured"
+
+# Local dev deliberately uses HTTP directly to the host-native Bun API.
+# Production keeps its separate HTTPS/Caddy configuration.
+set_env_val "$BACKEND_DEV_ENV" BETTER_AUTH_URL "http://localhost:${API_PORT}/api/v1/auth"
+set_env_val "$BACKEND_DEV_ENV" FRONTEND_URL_ALLOWED "http://localhost:8787"
+chmod 600 "$BACKEND_DEV_ENV"
+
+# Keep the app-level env file expected by the backend launcher.
+if [ ! -f "$APP_ENV" ]; then
+  cp "$FRONTEND_DIR/.env.exemple" "$APP_ENV"
+  echo "  Copied frontend env template to app/.env"
 fi
 
-# Values used below, always read from the backend .env
-PG_HOST="$(env_val POSTGRES_HOST "$BACKEND_DIR/.env")"
-PG_PORT="$(env_val POSTGRES_PORT "$BACKEND_DIR/.env")"
-API_PORT="$(env_val PORT "$BACKEND_DIR/.env")"
-FRONT_URL="$(env_val FRONTEND_URL_ALLOWED "$BACKEND_DIR/.env")"
+# Frontend development settings are mode-specific, so production builds do not
+# inherit localhost URLs from this launcher.
+if [ ! -f "$FRONTEND_DEV_ENV" ]; then
+  cp "$FRONTEND_DIR/.env.exemple" "$FRONTEND_DEV_ENV"
+  echo "  Copied .env.exemple to web-frontend/.env.development"
+fi
+
+AUTH_URL="$(env_val BETTER_AUTH_URL "$BACKEND_DEV_ENV")"
+# Hono RPC client adds the /api/v1 route prefix itself.
+set_env_val "$FRONTEND_DEV_ENV" BACKEND_API_URL "http://localhost:${API_PORT}/"
+set_env_val "$FRONTEND_DEV_ENV" BACKEND_AUTH_URL "$AUTH_URL"
+set_env_val "$APP_ENV" BACKEND_API_URL "http://localhost:${API_PORT}/"
+set_env_val "$APP_ENV" BACKEND_AUTH_URL "$AUTH_URL"
+chmod 600 "$APP_ENV" "$FRONTEND_DEV_ENV"
+
+FRONT_URL="http://localhost:8787"
 
 # --- 4. Database (Docker) ----------------------------------------------------
 echo "[4/5] Starting PostgreSQL (Docker)..."
-docker compose -f docker-compose.dev.yml up -d
-docker ps
+docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" up -d db
 
-# Loading: wait until the database port answers (30 seconds max)
+# Wait for the database port (30 seconds max).
 printf "  Waiting for the database"
+DB_READY=0
 for i in $(seq 1 30); do
   if (echo > "/dev/tcp/${PG_HOST}/${PG_PORT}") >/dev/null 2>&1; then
+    DB_READY=1
     break
   fi
   printf "."
   sleep 1
 done
 echo
-echo "  Database check finished (${PG_HOST}:${PG_PORT})"
+if [ "$DB_READY" -ne 1 ]; then
+  echo "ERROR: PostgreSQL did not become ready at ${PG_HOST}:${PG_PORT}."
+  docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" logs --tail=50 db
+  exit 1
+fi
+echo "  PostgreSQL ready at ${PG_HOST}:${PG_PORT}"
+
+# Avoid silently starting Vite on a fallback port: CORS is intentionally pinned
+# to the development origin http://localhost:8787.
+for port_name in "backend:$API_PORT" "frontend:8787"; do
+  service="${port_name%%:*}"
+  port="${port_name##*:}"
+  if (echo > "/dev/tcp/127.0.0.1/${port}") >/dev/null 2>&1; then
+    echo "ERROR: ${service} port ${port} is already in use."
+    echo "Close the existing ${service} dev server, then rerun this script."
+    exit 1
+  fi
+done
 
 # --- 5. Default terminal + launch --------------------------------------------
 echo "[5/5] Opening backend and frontend..."

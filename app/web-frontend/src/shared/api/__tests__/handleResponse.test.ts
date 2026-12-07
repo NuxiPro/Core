@@ -1,5 +1,5 @@
 // biome-ignore-all lint/suspicious/noConsole: These tests verify safe API error output.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { handleResponse } from "../handleResponse";
 
 function mockResponse(body: unknown, ok: boolean, status = 200): Response {

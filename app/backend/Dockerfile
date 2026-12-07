@@ -25,17 +25,21 @@ FROM debian:trixie-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --shell /usr/sbin/nologin app
+    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 
 COPY --from=builder /root/.bun/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
-COPY --from=builder /app ./
+
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages ./packages
+COPY --from=builder /app/app/backend ./app/backend
 
 WORKDIR /app/app/backend
 
 ENV NODE_ENV=production
-USER app
+USER 10001:10001
 EXPOSE 8080
 
-CMD ["bun", "run", "server.ts"]
+CMD ["bun", "run", "start"]

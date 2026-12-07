@@ -2,7 +2,7 @@ import type { TaskSummary } from "@packages/shared/types/task/task";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const { moveTaskMock } = vi.hoisted(() => ({ moveTaskMock: vi.fn() }));
 
