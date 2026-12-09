@@ -9,27 +9,27 @@ import type { listWorkspacesRoute } from "../workspace.router";
 const log = createLogger("workspaces/list");
 
 export const listWorkspacesHandler: RouteHandler<
-  typeof listWorkspacesRoute,
-  AppEnv
+	typeof listWorkspacesRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
-  try {
-    const workspaces = await db
-      .select({
-        id: WorkspacesTable.id,
-        name: WorkspacesTable.name,
-        createdAt: WorkspacesTable.createdAt,
-      })
-      .from(WorkspacesTable)
-      .where(eq(WorkspacesTable.userId, user.id))
-      .orderBy(WorkspacesTable.createdAt);
-    const result = workspaces.map((w) => ({
-      ...w,
-      createdAt: w.createdAt.toISOString(),
-    }));
-    return c.json(result, 200);
-  } catch (err) {
-    log.error("Failed to load workspaces", err);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+	const user = c.get("user");
+	try {
+		const workspaces = await db
+			.select({
+				id: WorkspacesTable.id,
+				name: WorkspacesTable.name,
+				createdAt: WorkspacesTable.createdAt,
+			})
+			.from(WorkspacesTable)
+			.where(eq(WorkspacesTable.userId, user.id))
+			.orderBy(WorkspacesTable.createdAt);
+		const result = workspaces.map((w) => ({
+			...w,
+			createdAt: w.createdAt.toISOString(),
+		}));
+		return c.json(result, 200);
+	} catch (err) {
+		log.error("Failed to load workspaces", err);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };

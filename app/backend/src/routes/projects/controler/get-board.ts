@@ -13,42 +13,42 @@ const log = createLogger("projects/get-board");
  * Handler du contrôleur — pattern kaneo
  */
 export const getBoardHandler: RouteHandler<
-  typeof getBoardRoute,
-  AppEnv
+	typeof getBoardRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
-  const { projectId } = c.req.valid("param");
+	const user = c.get("user");
+	const { projectId } = c.req.valid("param");
 
-  try {
-    const [project] = await db
-      .select()
-      .from(projectsTable)
-      .where(
-        and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
-      );
+	try {
+		const [project] = await db
+			.select()
+			.from(projectsTable)
+			.where(
+				and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
+			);
 
-    if (!project) {
-      return c.json({ message: "Project not found" }, 404);
-    }
+		if (!project) {
+			return c.json({ message: "Project not found" }, 404);
+		}
 
-    const tasks = await getTasksByProject(projectId, user.id);
+		const tasks = await getTasksByProject(projectId, user.id);
 
-    return c.json(
-      {
-        id: project.id,
-        name: project.name,
-        slug: project.slug,
-        description: project.description,
-        createdAt: project.createdAt.toISOString(),
-        tasks,
-      },
-      200,
-    );
-  } catch (err) {
-    log.error("[GET /projects/:projectId/board] DB error", {
-      projectId,
-      error: err,
-    });
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		return c.json(
+			{
+				id: project.id,
+				name: project.name,
+				slug: project.slug,
+				description: project.description,
+				createdAt: project.createdAt.toISOString(),
+				tasks,
+			},
+			200,
+		);
+	} catch (err) {
+		log.error("[GET /projects/:projectId/board] DB error", {
+			projectId,
+			error: err,
+		});
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };

@@ -3,7 +3,7 @@ type ApiErrorResponse = { message?: string };
 
 /** Contrat minimal d'un parseur de schéma (rempli par `z.ZodType`). */
 export interface Schema<T> {
-  parse(input: unknown): T;
+	parse(input: unknown): T;
 }
 
 /**
@@ -22,50 +22,50 @@ export interface Schema<T> {
  *   (TanStack ne persiste pas une query en erreur → refetch à chaque monture).
  */
 export async function handleResponse<T>(
-  response: { ok: boolean; status: number; json(): Promise<unknown> },
-  errorMessage: string,
-  context?: string,
-  schema?: Schema<T>,
+	response: { ok: boolean; status: number; json(): Promise<unknown> },
+	errorMessage: string,
+	context?: string,
+	schema?: Schema<T>,
 ): Promise<T> {
-  let body: unknown = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
+	let body: unknown = null;
+	try {
+		body = await response.json();
+	} catch {
+		body = null;
+	}
 
-  if (!response.ok) {
-    const message = (body as ApiErrorResponse | null)?.message || errorMessage;
+	if (!response.ok) {
+		const message = (body as ApiErrorResponse | null)?.message || errorMessage;
 
-    if (import.meta.env.DEV) {
-      console.error("API request failed", {
-        ...(context && { context }),
-        status: response.status,
-      });
-    }
+		if (import.meta.env.DEV) {
+			console.error("API request failed", {
+				...(context && { context }),
+				status: response.status,
+			});
+		}
 
-    throw new Error(message);
-  }
+		throw new Error(message);
+	}
 
-  if (schema) {
-    // Body vide + 200 = "pas de données" (benin, ex: compte sans réglages)
-    // → null, PAS d'erreur et PAS de log : le caller décide (défauts, …).
-    // Seule une réponse PRÉSENTE mais invalide = violation de contrat → log + Error.
-    if (body === null) {
-      return null as T;
-    }
-    try {
-      return schema.parse(body);
-    } catch {
-      if (import.meta.env.DEV) {
-        console.error("Invalid API response shape", {
-          ...(context && { context }),
-          status: response.status,
-        });
-      }
-      throw new Error(errorMessage);
-    }
-  }
+	if (schema) {
+		// Body vide + 200 = "pas de données" (benin, ex: compte sans réglages)
+		// → null, PAS d'erreur et PAS de log : le caller décide (défauts, …).
+		// Seule une réponse PRÉSENTE mais invalide = violation de contrat → log + Error.
+		if (body === null) {
+			return null as T;
+		}
+		try {
+			return schema.parse(body);
+		} catch {
+			if (import.meta.env.DEV) {
+				console.error("Invalid API response shape", {
+					...(context && { context }),
+					status: response.status,
+				});
+			}
+			throw new Error(errorMessage);
+		}
+	}
 
-  return body as T;
+	return body as T;
 }

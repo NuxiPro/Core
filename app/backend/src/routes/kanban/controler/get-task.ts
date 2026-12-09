@@ -26,79 +26,79 @@ import type { getTaskDetailRoute, getTasksRoute } from "../task.router";
 const log = createLogger("kanban/get-task");
 
 export async function getTasksByProject(projectId: string, userId: string) {
-  try {
-    const rows = await db
-      .select({
-        id: cardsTable.id,
-        title: cardsTable.title,
-        quadrant: cardsTable.quadrant,
-        dueDate: cardsTable.dueDate,
-        priorityLabel: cardsTable.priorityLabel,
-        positionString: cardsTable.positionString,
-        createdAt: cardsTable.createdAt,
-      })
-      .from(cardsTable)
-      .where(
-        and(eq(cardsTable.projectId, projectId), eq(cardsTable.userId, userId)),
-      )
-      .orderBy(cardsTable.positionString);
+	try {
+		const rows = await db
+			.select({
+				id: cardsTable.id,
+				title: cardsTable.title,
+				quadrant: cardsTable.quadrant,
+				dueDate: cardsTable.dueDate,
+				priorityLabel: cardsTable.priorityLabel,
+				positionString: cardsTable.positionString,
+				createdAt: cardsTable.createdAt,
+			})
+			.from(cardsTable)
+			.where(
+				and(eq(cardsTable.projectId, projectId), eq(cardsTable.userId, userId)),
+			)
+			.orderBy(cardsTable.positionString);
 
-    return rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      colId: getColIdFromSqlId(row.quadrant),
-      dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
-      priority: row.priorityLabel || "none",
-      positionString: row.positionString,
-      createdAt: row.createdAt.toISOString(),
-    }));
-  } catch (err) {
-    log.error("[getTasksByProject] erreur DB", { projectId, error: err });
-    throw err;
-  }
+		return rows.map((row) => ({
+			id: row.id,
+			title: row.title,
+			colId: getColIdFromSqlId(row.quadrant),
+			dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
+			priority: row.priorityLabel || "none",
+			positionString: row.positionString,
+			createdAt: row.createdAt.toISOString(),
+		}));
+	} catch (err) {
+		log.error("[getTasksByProject] erreur DB", { projectId, error: err });
+		throw err;
+	}
 }
 
 export async function getTaskById(id: string, userId: string) {
-  try {
-    const rows = await db
-      .select({
-        id: cardsTable.id,
-        title: cardsTable.title,
-        description: cardsTable.description,
-        quadrant: cardsTable.quadrant,
-        dueDate: cardsTable.dueDate,
-        positionString: cardsTable.positionString,
-        priorityLabel: cardsTable.priorityLabel,
-        createdAt: cardsTable.createdAt,
-        updatedAt: cardsTable.updatedAt,
-      })
-      .from(cardsTable)
-      .where(and(eq(cardsTable.id, id), eq(cardsTable.userId, userId)))
-      .limit(1);
+	try {
+		const rows = await db
+			.select({
+				id: cardsTable.id,
+				title: cardsTable.title,
+				description: cardsTable.description,
+				quadrant: cardsTable.quadrant,
+				dueDate: cardsTable.dueDate,
+				positionString: cardsTable.positionString,
+				priorityLabel: cardsTable.priorityLabel,
+				createdAt: cardsTable.createdAt,
+				updatedAt: cardsTable.updatedAt,
+			})
+			.from(cardsTable)
+			.where(and(eq(cardsTable.id, id), eq(cardsTable.userId, userId)))
+			.limit(1);
 
-    const row = rows[0];
+		const row = rows[0];
 
-    // Ensure row is not silently empty
-    if (!row) {
-      log.error("[getTaskById] Task not found", { taskId: id, status: 404 });
-      return null;
-    }
+		// Ensure row is not silently empty
+		if (!row) {
+			log.error("[getTaskById] Task not found", { taskId: id, status: 404 });
+			return null;
+		}
 
-    return {
-      id: row.id,
-      title: row.title,
-      description: row.description ?? "",
-      colId: getColIdFromSqlId(row.quadrant),
-      dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
-      priority: row.priorityLabel ?? "none",
-      positionString: row.positionString,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
-    };
-  } catch (err) {
-    log.error("[getTaskById] get task error", { id, error: err });
-    throw err;
-  }
+		return {
+			id: row.id,
+			title: row.title,
+			description: row.description ?? "",
+			colId: getColIdFromSqlId(row.quadrant),
+			dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
+			priority: row.priorityLabel ?? "none",
+			positionString: row.positionString,
+			createdAt: row.createdAt.toISOString(),
+			updatedAt: row.updatedAt.toISOString(),
+		};
+	} catch (err) {
+		log.error("[getTaskById] get task error", { id, error: err });
+		throw err;
+	}
 }
 
 // ─── Handlers ───────────────────────────────────────────────────────
@@ -111,48 +111,48 @@ export async function getTaskById(id: string, userId: string) {
  * Does not carry: description, updatedAt
  */
 export const getTasksHandler: RouteHandler<
-  typeof getTasksRoute,
-  AppEnv
+	typeof getTasksRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
+	const user = c.get("user");
 
-  const { projectId, limit, offset } = c.req.valid("query");
+	const { projectId, limit, offset } = c.req.valid("query");
 
-  try {
-    const rows = await db
-      .select({
-        id: cardsTable.id,
-        title: cardsTable.title,
-        quadrant: cardsTable.quadrant,
-        dueDate: cardsTable.dueDate,
-        positionString: cardsTable.positionString,
-        createdAt: cardsTable.createdAt,
-      })
-      .from(cardsTable)
-      .where(
-        and(
-          eq(cardsTable.userId, user.id),
-          eq(cardsTable.projectId, projectId),
-        ),
-      )
-      .orderBy(cardsTable.positionString)
-      .limit(limit)
-      .offset(offset);
+	try {
+		const rows = await db
+			.select({
+				id: cardsTable.id,
+				title: cardsTable.title,
+				quadrant: cardsTable.quadrant,
+				dueDate: cardsTable.dueDate,
+				positionString: cardsTable.positionString,
+				createdAt: cardsTable.createdAt,
+			})
+			.from(cardsTable)
+			.where(
+				and(
+					eq(cardsTable.userId, user.id),
+					eq(cardsTable.projectId, projectId),
+				),
+			)
+			.orderBy(cardsTable.positionString)
+			.limit(limit)
+			.offset(offset);
 
-    const tasks = rows.map((row) => ({
-      id: row.id,
-      title: row.title,
-      colId: getColIdFromSqlId(row.quadrant),
-      positionString: row.positionString,
-      dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
-      createdAt: row.createdAt.toISOString(),
-    }));
+		const tasks = rows.map((row) => ({
+			id: row.id,
+			title: row.title,
+			colId: getColIdFromSqlId(row.quadrant),
+			positionString: row.positionString,
+			dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
+			createdAt: row.createdAt.toISOString(),
+		}));
 
-    return c.json(tasks, 200);
-  } catch (err) {
-    log.error("[GET /getTask] DB error", err);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		return c.json(tasks, 200);
+	} catch (err) {
+		log.error("[GET /getTask] DB error", err);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };
 
 /**
@@ -160,51 +160,51 @@ export const getTasksHandler: RouteHandler<
  * Selects all fields needed by the edit form.
  */
 export const getTaskDetailHandler: RouteHandler<
-  typeof getTaskDetailRoute,
-  AppEnv
+	typeof getTaskDetailRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
+	const user = c.get("user");
 
-  const { id } = c.req.valid("param");
+	const { id } = c.req.valid("param");
 
-  try {
-    const rows = await db
-      .select({
-        id: cardsTable.id,
-        title: cardsTable.title,
-        description: cardsTable.description,
-        dueDate: cardsTable.dueDate,
-        quadrant: cardsTable.quadrant,
-        positionString: cardsTable.positionString,
-        priorityLabel: cardsTable.priorityLabel,
-        createdAt: cardsTable.createdAt,
-        updatedAt: cardsTable.updatedAt,
-      })
-      .from(cardsTable)
-      .where(and(eq(cardsTable.id, id), eq(cardsTable.userId, user.id)))
-      .limit(1);
+	try {
+		const rows = await db
+			.select({
+				id: cardsTable.id,
+				title: cardsTable.title,
+				description: cardsTable.description,
+				dueDate: cardsTable.dueDate,
+				quadrant: cardsTable.quadrant,
+				positionString: cardsTable.positionString,
+				priorityLabel: cardsTable.priorityLabel,
+				createdAt: cardsTable.createdAt,
+				updatedAt: cardsTable.updatedAt,
+			})
+			.from(cardsTable)
+			.where(and(eq(cardsTable.id, id), eq(cardsTable.userId, user.id)))
+			.limit(1);
 
-    const row = rows[0];
+		const row = rows[0];
 
-    if (!row) {
-      return c.json({ message: "Task not found" }, 404);
-    }
+		if (!row) {
+			return c.json({ message: "Task not found" }, 404);
+		}
 
-    const task = {
-      id: row.id,
-      title: row.title,
-      description: row.description ?? "",
-      colId: getColIdFromSqlId(row.quadrant),
-      priority: row.priorityLabel ?? "none",
-      dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
-      positionString: row.positionString,
-      createdAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
-    };
+		const task = {
+			id: row.id,
+			title: row.title,
+			description: row.description ?? "",
+			colId: getColIdFromSqlId(row.quadrant),
+			priority: row.priorityLabel ?? "none",
+			dueDate: row.dueDate === null ? null : row.dueDate.toISOString(),
+			positionString: row.positionString,
+			createdAt: row.createdAt.toISOString(),
+			updatedAt: row.updatedAt.toISOString(),
+		};
 
-    return c.json(task, 200);
-  } catch (err) {
-    log.error("[GET /getTask/:id] DB error", err);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		return c.json(task, 200);
+	} catch (err) {
+		log.error("[GET /getTask/:id] DB error", err);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };

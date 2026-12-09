@@ -12,123 +12,123 @@ import type { Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
 // --- Lib ---
 import {
-  isMarkInSchema,
-  isNodeTypeSelected,
+	isMarkInSchema,
+	isNodeTypeSelected,
 } from "@/src/shared/lib/tiptap-utils";
 
 export type Mark =
-  | "bold"
-  | "italic"
-  | "strike"
-  | "code"
-  | "underline"
-  | "superscript"
-  | "subscript";
+	| "bold"
+	| "italic"
+	| "strike"
+	| "code"
+	| "underline"
+	| "superscript"
+	| "subscript";
 
 /**
  * Configuration for the mark functionality
  */
 export interface UseMarkConfig {
-  /**
-   * The Tiptap editor instance.
-   */
-  editor?: Editor | null | undefined;
-  /**
-   * The type of mark to toggle
-   */
-  type: Mark;
-  /**
-   * Whether the button should hide when mark is not available.
-   * @default false
-   */
-  hideWhenUnavailable?: boolean | undefined;
-  /**
-   * Callback function called after a successful mark toggle.
-   */
-  onToggled?: (() => void) | undefined;
+	/**
+	 * The Tiptap editor instance.
+	 */
+	editor?: Editor | null | undefined;
+	/**
+	 * The type of mark to toggle
+	 */
+	type: Mark;
+	/**
+	 * Whether the button should hide when mark is not available.
+	 * @default false
+	 */
+	hideWhenUnavailable?: boolean | undefined;
+	/**
+	 * Callback function called after a successful mark toggle.
+	 */
+	onToggled?: (() => void) | undefined;
 }
 
 const markIcons = {
-  bold: BoldIcon,
-  italic: ItalicIcon,
-  underline: UnderlineIcon,
-  strike: StrikeIcon,
-  code: Code2Icon,
-  superscript: SuperscriptIcon,
-  subscript: SubscriptIcon,
+	bold: BoldIcon,
+	italic: ItalicIcon,
+	underline: UnderlineIcon,
+	strike: StrikeIcon,
+	code: Code2Icon,
+	superscript: SuperscriptIcon,
+	subscript: SubscriptIcon,
 };
 
 export const MARK_SHORTCUT_KEYS: Record<Mark, string> = {
-  bold: "mod+b",
-  italic: "mod+i",
-  underline: "mod+u",
-  strike: "mod+shift+s",
-  code: "mod+e",
-  superscript: "mod+.",
-  subscript: "mod+,",
+	bold: "mod+b",
+	italic: "mod+i",
+	underline: "mod+u",
+	strike: "mod+shift+s",
+	code: "mod+e",
+	superscript: "mod+.",
+	subscript: "mod+,",
 };
 
 /**
  * Checks if a mark can be toggled in the current editor state
  */
 function canToggleMark(editor: Editor | null, type: Mark): boolean {
-  if (!editor || !editor.isEditable) return false;
-  if (!isMarkInSchema(type, editor) || isNodeTypeSelected(editor, ["image"]))
-    return false;
+	if (!editor || !editor.isEditable) return false;
+	if (!isMarkInSchema(type, editor) || isNodeTypeSelected(editor, ["image"]))
+		return false;
 
-  return editor.can().toggleMark(type);
+	return editor.can().toggleMark(type);
 }
 
 /**
  * Checks if a mark is currently active
  */
 function isMarkActive(editor: Editor | null, type: Mark): boolean {
-  if (!editor || !editor.isEditable) return false;
-  return editor.isActive(type);
+	if (!editor || !editor.isEditable) return false;
+	return editor.isActive(type);
 }
 
 /**
  * Toggles a mark in the editor
  */
 function toggleMark(editor: Editor | null, type: Mark): boolean {
-  if (!editor || !editor.isEditable) return false;
-  if (!canToggleMark(editor, type)) return false;
+	if (!editor || !editor.isEditable) return false;
+	if (!canToggleMark(editor, type)) return false;
 
-  return editor.chain().focus().toggleMark(type).run();
+	return editor.chain().focus().toggleMark(type).run();
 }
 
 /**
  * Determines if the mark button should be shown
  */
 function shouldShowButton(props: {
-  editor: Editor | null;
-  type: Mark;
-  hideWhenUnavailable: boolean;
+	editor: Editor | null;
+	type: Mark;
+	hideWhenUnavailable: boolean;
 }): boolean {
-  const { editor, type, hideWhenUnavailable } = props;
+	const { editor, type, hideWhenUnavailable } = props;
 
-  if (!editor) return false;
+	if (!editor) return false;
 
-  if (!hideWhenUnavailable) {
-    return true;
-  }
+	if (!hideWhenUnavailable) {
+		return true;
+	}
 
-  if (!editor.isEditable) return false;
+	if (!editor.isEditable) return false;
 
-  if (!isMarkInSchema(type, editor)) return false;
+	if (!isMarkInSchema(type, editor)) return false;
 
-  if (!editor.isActive("code")) {
-    return canToggleMark(editor, type);
-  }
+	if (!editor.isActive("code")) {
+		return canToggleMark(editor, type);
+	}
 
-  return true;
+	return true;
 }
 
 /**
  * Gets the formatted mark name
  */
 function getFormattedMarkName(type: Mark): string {
-  return type.charAt(0).toUpperCase() + type.slice(1);
+	return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
 /**
@@ -169,51 +169,51 @@ function getFormattedMarkName(type: Mark): string {
  * ```
  */
 export function useMark(config: UseMarkConfig) {
-  const {
-    editor: providedEditor,
-    type,
-    hideWhenUnavailable = false,
-    onToggled,
-  } = config;
+	const {
+		editor: providedEditor,
+		type,
+		hideWhenUnavailable = false,
+		onToggled,
+	} = config;
 
-  const { editor } = useTiptapEditor(providedEditor);
-  const [isVisible, setIsVisible] = useState<boolean>(true);
-  const canToggle = canToggleMark(editor, type);
-  const isActive = isMarkActive(editor, type);
+	const { editor } = useTiptapEditor(providedEditor);
+	const [isVisible, setIsVisible] = useState<boolean>(true);
+	const canToggle = canToggleMark(editor, type);
+	const isActive = isMarkActive(editor, type);
 
-  useEffect(() => {
-    if (!editor) return;
+	useEffect(() => {
+		if (!editor) return;
 
-    const handleSelectionUpdate = () => {
-      setIsVisible(shouldShowButton({ editor, type, hideWhenUnavailable }));
-    };
+		const handleSelectionUpdate = () => {
+			setIsVisible(shouldShowButton({ editor, type, hideWhenUnavailable }));
+		};
 
-    handleSelectionUpdate();
+		handleSelectionUpdate();
 
-    editor.on("selectionUpdate", handleSelectionUpdate);
+		editor.on("selectionUpdate", handleSelectionUpdate);
 
-    return () => {
-      editor.off("selectionUpdate", handleSelectionUpdate);
-    };
-  }, [editor, type, hideWhenUnavailable]);
+		return () => {
+			editor.off("selectionUpdate", handleSelectionUpdate);
+		};
+	}, [editor, type, hideWhenUnavailable]);
 
-  const handleMark = useCallback(() => {
-    if (!editor) return false;
+	const handleMark = useCallback(() => {
+		if (!editor) return false;
 
-    const success = toggleMark(editor, type);
-    if (success) {
-      onToggled?.();
-    }
-    return success;
-  }, [editor, type, onToggled]);
+		const success = toggleMark(editor, type);
+		if (success) {
+			onToggled?.();
+		}
+		return success;
+	}, [editor, type, onToggled]);
 
-  return {
-    isVisible,
-    isActive,
-    handleMark,
-    canToggle,
-    label: getFormattedMarkName(type),
-    shortcutKeys: MARK_SHORTCUT_KEYS[type],
-    Icon: markIcons[type],
-  };
+	return {
+		isVisible,
+		isActive,
+		handleMark,
+		canToggle,
+		label: getFormattedMarkName(type),
+		shortcutKeys: MARK_SHORTCUT_KEYS[type],
+		Icon: markIcons[type],
+	};
 }

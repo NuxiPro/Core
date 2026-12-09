@@ -16,25 +16,25 @@ import { generateKeyBetween } from "fractional-indexing";
  * @throws "INVALID_POSITION" if neighbor positions are inconsistent
  */
 export function buildTask(
-  input: z.infer<typeof CreateTaskInput>,
-  projectId: Task["projectId"],
-  prevPosition: string | null = null,
-  nextPosition: string | null = null,
+	input: z.infer<typeof CreateTaskInput>,
+	projectId: Task["projectId"],
+	prevPosition: string | null = null,
+	nextPosition: string | null = null,
 ): Omit<Task, "userId"> {
-  const now = nowIsoDateTime();
+	const now = nowIsoDateTime();
 
-  let positionString: string;
-  try {
-    positionString = generateKeyBetween(prevPosition, nextPosition);
-  } catch {
-    throw new Error("INVALID_POSITION");
-  }
+	let positionString: string;
+	try {
+		positionString = generateKeyBetween(prevPosition, nextPosition);
+	} catch {
+		throw new Error("INVALID_POSITION");
+	}
 
-  return {
-    id: uuid(),
-    ...input,
-    projectId,
-    positionString,
-    createdAt: now,
-  };
+	return {
+		id: uuid(),
+		...input,
+		projectId,
+		positionString,
+		createdAt: now,
+	};
 }

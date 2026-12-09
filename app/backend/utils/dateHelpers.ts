@@ -4,5 +4,5 @@
  * Requis par Zod z.iso.datetime()
  */
 export const nowIsoDateTime = (): string => {
-  return new Date().toISOString();
+	return new Date().toISOString();
 };

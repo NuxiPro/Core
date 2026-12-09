@@ -5,62 +5,62 @@ import { BrandLogo } from "@/src/layout/components/ui/BrandLogo";
 import { CURRENT_YEAR } from "@/src/shared/lib/constants";
 
 export const Route = createFileRoute("/_auth/verify-email")({
-  component: RouteComponent,
+	component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { t } = useTranslation();
-  const search = useSearch({ strict: false }) as { email?: string };
-  const email = search?.email ?? "";
+	const { t } = useTranslation();
+	const search = useSearch({ strict: false }) as { email?: string };
+	const email = search?.email ?? "";
 
-  return (
-    <div className="dark w-full h-full min-h-dvh flex flex-col items-center justify-start sm:justify-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 py-8 overflow-y-auto">
-      <div className="w-full max-w-sm space-y-8">
-        {/* Brand + Icône */}
-        <div className="text-center animate-fade-in-up space-y-4">
-          <BrandLogo />
-          <div className="mx-auto flex items-center justify-center size-16 rounded-2xl bg-card border border-border">
-            <MailIcon className="text-muted-foreground" />
-          </div>
-        </div>
+	return (
+		<div className="dark w-full h-full min-h-dvh flex flex-col items-center justify-start sm:justify-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 py-8 overflow-y-auto">
+			<div className="w-full max-w-sm space-y-8">
+				{/* Brand + Icône */}
+				<div className="text-center animate-fade-in-up space-y-4">
+					<BrandLogo />
+					<div className="mx-auto flex items-center justify-center size-16 rounded-2xl bg-card border border-border">
+						<MailIcon className="text-muted-foreground" />
+					</div>
+				</div>
 
-        {/* Message */}
-        <div className="space-y-3 text-center animate-fade-in-up animate-delay-75">
-          <h1 className="text-xl font-semibold text-foreground">
-            {t("auth.verifyEmailTitle")}
-          </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t("auth.verifyEmailDescription")}
-          </p>
-          {email && (
-            <p className="max-w-full break-all text-sm font-medium text-foreground bg-card border border-border rounded-lg px-3 py-2 inline-block">
-              {email}
-            </p>
-          )}
-        </div>
+				{/* Message */}
+				<div className="space-y-3 text-center animate-fade-in-up animate-delay-75">
+					<h1 className="text-xl font-semibold text-foreground">
+						{t("auth.verifyEmailTitle")}
+					</h1>
+					<p className="text-sm text-muted-foreground leading-relaxed">
+						{t("auth.verifyEmailDescription")}
+					</p>
+					{email && (
+						<p className="max-w-full break-all text-sm font-medium text-foreground bg-card border border-border rounded-lg px-3 py-2 inline-block">
+							{email}
+						</p>
+					)}
+				</div>
 
-        {/* Instructions */}
-        <div className="space-y-3 animate-fade-in-up animate-delay-150">
-          <p className="text-xs text-muted-foreground text-center">
-            {t("auth.verifyEmailCheckSpam")}
-          </p>
-        </div>
+				{/* Instructions */}
+				<div className="space-y-3 animate-fade-in-up animate-delay-150">
+					<p className="text-xs text-muted-foreground text-center">
+						{t("auth.verifyEmailCheckSpam")}
+					</p>
+				</div>
 
-        {/* Liens */}
-        <div className="space-y-3 text-center animate-fade-in-up animate-delay-200">
-          <Link
-            to="/login"
-            className="inline-flex min-h-11 items-center justify-center px-3 text-sm text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors duration-300"
-          >
-            {t("auth.verifyEmailGoToLogin")}
-          </Link>
-        </div>
-      </div>
+				{/* Liens */}
+				<div className="space-y-3 text-center animate-fade-in-up animate-delay-200">
+					<Link
+						to="/login"
+						className="inline-flex min-h-11 items-center justify-center px-3 text-sm text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors duration-300"
+					>
+						{t("auth.verifyEmailGoToLogin")}
+					</Link>
+				</div>
+			</div>
 
-      {/* Footer */}
-      <div className="mt-8 pb-2 text-center text-xs text-text-muted-hard">
-        &copy; {CURRENT_YEAR} {t("brand.name")}. {t("brand.tagline")}
-      </div>
-    </div>
-  );
+			{/* Footer */}
+			<div className="mt-8 pb-2 text-center text-xs text-text-muted-hard">
+				&copy; {CURRENT_YEAR} {t("brand.name")}. {t("brand.tagline")}
+			</div>
+		</div>
+	);
 }

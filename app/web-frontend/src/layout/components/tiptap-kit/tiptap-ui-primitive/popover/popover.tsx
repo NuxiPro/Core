@@ -3,33 +3,33 @@ import { cn } from "@/src/shared/lib/tiptap-utils";
 import "@layout/components/tiptap-kit/tiptap-ui-primitive/popover/popover.scss";
 
 function Popover({
-  ...props
+	...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root {...props} />;
+	return <PopoverPrimitive.Root {...props} />;
 }
 
 function PopoverTrigger({
-  ...props
+	...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger {...props} />;
+	return <PopoverPrimitive.Trigger {...props} />;
 }
 
 function PopoverContent({
-  className,
-  align = "center",
-  sideOffset = 4,
-  ...props
+	className,
+	align = "center",
+	sideOffset = 4,
+	...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
-  return (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        align={align}
-        sideOffset={sideOffset}
-        className={cn("tiptap-popover", className)}
-        {...props}
-      />
-    </PopoverPrimitive.Portal>
-  );
+	return (
+		<PopoverPrimitive.Portal>
+			<PopoverPrimitive.Content
+				align={align}
+				sideOffset={sideOffset}
+				className={cn("tiptap-popover", className)}
+				{...props}
+			/>
+		</PopoverPrimitive.Portal>
+	);
 }
 
 export { Popover, PopoverContent, PopoverTrigger };

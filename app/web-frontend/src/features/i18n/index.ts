@@ -7,25 +7,25 @@ import fr from "./locales/fr.json";
 
 export const SUPPORTED_LANGUAGES = ["en", "fr"] as const;
 i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    supportedLngs: [...SUPPORTED_LANGUAGES],
-    fallbackLng: "en",
-    interpolation: { escapeValue: false },
-    load: "languageOnly",
-    nonExplicitSupportedLngs: true,
-    resources: {
-      en: { translation: en },
-      fr: { translation: fr },
-    },
-    detection: {
-      order: ["localStorage", "navigator"],
-      caches: ["localStorage"],
-    },
-  })
-  .catch(() => {
-    console.error("Translation initialization failed");
-  });
+	.use(LanguageDetector)
+	.use(initReactI18next)
+	.init({
+		supportedLngs: [...SUPPORTED_LANGUAGES],
+		fallbackLng: "en",
+		interpolation: { escapeValue: false },
+		load: "languageOnly",
+		nonExplicitSupportedLngs: true,
+		resources: {
+			en: { translation: en },
+			fr: { translation: fr },
+		},
+		detection: {
+			order: ["localStorage", "navigator"],
+			caches: ["localStorage"],
+		},
+	})
+	.catch(() => {
+		console.error("Translation initialization failed");
+	});
 
 export default i18n;

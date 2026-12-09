@@ -14,79 +14,79 @@ const log = createLogger("kanban/update-task");
  * l'instance est créée une seule fois par le module (kanban/index.ts).
  */
 export const updateTaskHandler: RouteHandler<
-  typeof updateTaskRoute,
-  AppEnv
+	typeof updateTaskRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
+	const user = c.get("user");
 
-  try {
-    const { id } = c.req.valid("param");
-    const updates = c.req.valid("json");
+	try {
+		const { id } = c.req.valid("param");
+		const updates = c.req.valid("json");
 
-    // Safety: if the body is empty, do nothing
-    if (Object.keys(updates).length === 0) {
-      return c.json({ message: "No changes provided" }, 400);
-    }
+		// Safety: if the body is empty, do nothing
+		if (Object.keys(updates).length === 0) {
+			return c.json({ message: "No changes provided" }, 400);
+		}
 
-    const { priority, dueDate, ...rest } = updates;
-    const dbPayload: Record<string, unknown> = {
-      ...rest,
-      updatedAt: new Date(),
-    };
-    if (priority !== undefined) {
-      dbPayload.priorityLabel = priority;
-    }
-    // ISO string → Date, null clears the deadline, undefined leaves it untouched.
-    if (dueDate !== undefined) {
-      dbPayload.dueDate = dueDate === null ? null : new Date(dueDate);
-    }
+		const { priority, dueDate, ...rest } = updates;
+		const dbPayload: Record<string, unknown> = {
+			...rest,
+			updatedAt: new Date(),
+		};
+		if (priority !== undefined) {
+			dbPayload.priorityLabel = priority;
+		}
+		// ISO string → Date, null clears the deadline, undefined leaves it untouched.
+		if (dueDate !== undefined) {
+			dbPayload.dueDate = dueDate === null ? null : new Date(dueDate);
+		}
 
-    // UPDATE + RETURNING in a single query (instead of separate UPDATE + SELECT)
-    const rows = await db
-      .update(cardsTable)
-      .set(dbPayload)
-      .where(and(eq(cardsTable.id, id), eq(cardsTable.userId, user.id)))
-      .returning({
-        id: cardsTable.id,
-        title: cardsTable.title,
-        description: cardsTable.description,
-        quadrant: cardsTable.quadrant,
-        dueDate: cardsTable.dueDate,
-        priorityLabel: cardsTable.priorityLabel,
-        positionString: cardsTable.positionString,
-        createdAt: cardsTable.createdAt,
-        updatedAt: cardsTable.updatedAt,
-      });
+		// UPDATE + RETURNING in a single query (instead of separate UPDATE + SELECT)
+		const rows = await db
+			.update(cardsTable)
+			.set(dbPayload)
+			.where(and(eq(cardsTable.id, id), eq(cardsTable.userId, user.id)))
+			.returning({
+				id: cardsTable.id,
+				title: cardsTable.title,
+				description: cardsTable.description,
+				quadrant: cardsTable.quadrant,
+				dueDate: cardsTable.dueDate,
+				priorityLabel: cardsTable.priorityLabel,
+				positionString: cardsTable.positionString,
+				createdAt: cardsTable.createdAt,
+				updatedAt: cardsTable.updatedAt,
+			});
 
-    const updatedTask = rows[0];
+		const updatedTask = rows[0];
 
-    if (!updatedTask) {
-      log.error("[update-task] Task not found", { taskId: id });
-      return c.json({ message: "Task not found" }, 404);
-    }
+		if (!updatedTask) {
+			log.error("[update-task] Task not found", { taskId: id });
+			return c.json({ message: "Task not found" }, 404);
+		}
 
-    return c.json(
-      {
-        success: true,
-        data: {
-          id: updatedTask.id,
-          title: updatedTask.title,
-          description: updatedTask.description ?? "",
-          colId: getColIdFromSqlId(updatedTask.quadrant),
-          dueDate:
-            updatedTask.dueDate === null
-              ? null
-              : updatedTask.dueDate.toISOString(),
-          priority: updatedTask.priorityLabel ?? "none",
-          positionString: updatedTask.positionString,
-          createdAt: updatedTask.createdAt.toISOString(),
-          updatedAt: updatedTask.updatedAt.toISOString(),
-        },
-      },
-      200,
-    );
-  } catch (err) {
-    log.error("[PATCH /updateTask] DB error", err);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		return c.json(
+			{
+				success: true,
+				data: {
+					id: updatedTask.id,
+					title: updatedTask.title,
+					description: updatedTask.description ?? "",
+					colId: getColIdFromSqlId(updatedTask.quadrant),
+					dueDate:
+						updatedTask.dueDate === null
+							? null
+							: updatedTask.dueDate.toISOString(),
+					priority: updatedTask.priorityLabel ?? "none",
+					positionString: updatedTask.positionString,
+					createdAt: updatedTask.createdAt.toISOString(),
+					updatedAt: updatedTask.updatedAt.toISOString(),
+				},
+			},
+			200,
+		);
+	} catch (err) {
+		log.error("[PATCH /updateTask] DB error", err);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };

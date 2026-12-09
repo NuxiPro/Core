@@ -6,15 +6,15 @@ Component -> hook (TanStack Query) -> api function -> Hono client -> backend
 
 ## 1. Client (`src/shared/lib/client.ts`)
 
-- `client = hc<AppType>(API_URL)` — typed from backend, `credentials: "include"`.
-- `authClient = createAuthClient(...)` with magic-link plugin.
-- Global fetch wrapper: 401 on `/api/v1` (except auth) -> clear cache + redirect `/login`. 429 -> dispatches `rate-limit` event.
-
-Env names used in code (values stay in `.env`, never documented here): `BACKEND_API_URL`, `BACKEND_AUTH_URL`.
+- `client = hc<AppType>(BACKEND_API_URL)` — typed from the backend, `credentials: "include"`.
+- `authClient = createAuthClient(...)` with the magic-link and last-login-method plugins (`BACKEND_AUTH_URL`).
+- `getActiveLanguage()` sends the current i18n locale as `X-User-Language` on every call; unsupported locales fall back to `en`.
+- Fetch wrapper: 401 on `/api/v1` (except auth) -> `handleAuthError` clears the cache and redirects `/login`. 429 -> `reportRateLimited` (rate-limit policy).
+- Env names used in code (values stay in `.env`, never documented here): `BACKEND_API_URL`, `BACKEND_AUTH_URL`.
 
 ## 2. API functions (`features/*/api/*.ts`)
 
-Thin wrappers around `client.api.v1.*`. Example: `board/api/tasks.ts` (`getBoard`, `getTaskById`, `createTask`, `updateTask`, `deleteTask`, `moveTask`), `board/api/projects.ts`, `board/api/workspaces.ts`.
+Thin wrappers around `client.api.v1.*`. Example: `board/api/tasks.ts` (`getBoard`, `getTaskById`, `createTask`, `updateTask`, `deleteTask`, `moveTask`), `board/api/projects.ts`, `board/api/workspaces.ts`, `settings/api/settings.ts` (`getSettings`, `patchSettings`).
 
 Every call goes through `handleResponse(response, fallbackMessage, context)`:
 - reads `json()` once, returns body if `ok`, else throws `Error(server message || fallback)`.
@@ -22,10 +22,11 @@ Every call goes through `handleResponse(response, fallbackMessage, context)`:
 
 ## 3. Hooks (TanStack Query)
 
-- Global client (`shared/lib/queryClient.ts`): 10 min stale, no refetch on focus/mount, 1 retry.
+- Global client (`shared/lib/queryClient.ts`): 10 min stale, 1 h gc, no refetch on focus/mount/reconnect, 1 retry.
 - `useTasks(projectId)`: query `["board", projectId]` -> `getBoard()`. Mutations (add/update/delete) use optimistic updates via `useOptimisticMutation` + `mergeBoard`.
-- `useTaskDetail(taskId)`: query `["task", taskId]`, enabled only if id set (lazy detail load).
-- `useProjects()`, `useWorkspaces()`, `useReorderTask()` (drag & drop order).
+- `useTaskDetail(taskId)`: query `["task", taskId]`, enabled only if the id is set (lazy detail load).
+- `useProjects()` (`["projects"]`, 1 min stale), `useWorkspaces()` (`["workspaces"]`), `useReorderTask()` + `useKanbanDnd()` (drag & drop).
+- Settings: `useSettings` / `useSettingsApi` over `getSettings` / `patchSettings`.
 - Auth: `resolveSession()` for route loaders, `waitForSession(check)` after sign-in/out, `handleAuthError()` on 401.
 
 ## 4. UI

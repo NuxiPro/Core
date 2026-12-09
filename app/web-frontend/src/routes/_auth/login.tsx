@@ -3,13 +3,13 @@ import { useEffect } from "react";
 import LoginForm from "@/src/features/auth/components/LoginForm";
 
 export const Route = createFileRoute("/_auth/login")({
-  component: RouteComponent,
+	component: RouteComponent,
 });
 
 function RouteComponent() {
-  useEffect(() => {
-    window.dispatchEvent(new Event("app-ready"));
-  }, []);
+	useEffect(() => {
+		window.dispatchEvent(new Event("app-ready"));
+	}, []);
 
-  return <LoginForm />;
+	return <LoginForm />;
 }

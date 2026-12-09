@@ -10,19 +10,19 @@ import { COLUMNS, type ColumnId } from "@packages/shared/config";
  * @throws If col does not exist in COLUMNS
  */
 export const getColumnId = (col: ColumnId): number => {
-  if (Object.hasOwn(COLUMNS, col)) {
-    return COLUMNS[col as keyof typeof COLUMNS].sqlId;
-  }
-  throw new Error(`Colonne inconnue : ${col}`);
+	if (Object.hasOwn(COLUMNS, col)) {
+		return COLUMNS[col as keyof typeof COLUMNS].sqlId;
+	}
+	throw new Error(`Colonne inconnue : ${col}`);
 };
 
 // Prebuilt map for O(1) lookup instead of Object.find() O(n)
 export const sqlIdToColId = new Map<number, ColumnId>(
-  Object.entries(COLUMNS).map(([id, cfg]) => [cfg.sqlId, id as ColumnId]),
+	Object.entries(COLUMNS).map(([id, cfg]) => [cfg.sqlId, id as ColumnId]),
 );
 
 export const getColIdFromSqlId = (sqlId: number): ColumnId => {
-  const colId = sqlIdToColId.get(sqlId);
-  if (!colId) throw new Error(`sqlId inconnu : ${sqlId}`);
-  return colId;
+	const colId = sqlIdToColId.get(sqlId);
+	if (!colId) throw new Error(`sqlId inconnu : ${sqlId}`);
+	return colId;
 };

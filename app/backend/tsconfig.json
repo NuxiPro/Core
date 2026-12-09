@@ -1,28 +1,28 @@
 {
-  "compilerOptions": {
-    "noEmit": true,
+	"compilerOptions": {
+		"noEmit": true,
 
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": ["ESNext"],
-    "types": ["bun"],
-    "paths": {
-      "@backend/*": ["./*"],
-      "@packages/*": ["../../packages/*"],
-      "@type/*": ["./src/type/*"],
-      "@shared/*": ["../../packages/shared/*"],
-      "@utils/*": ["./utils/*"]
-    },
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"lib": ["ESNext"],
+		"types": ["bun"],
+		"paths": {
+			"@backend/*": ["./*"],
+			"@packages/*": ["../../packages/*"],
+			"@type/*": ["./src/type/*"],
+			"@shared/*": ["../../packages/shared/*"],
+			"@utils/*": ["./utils/*"]
+		},
 
-    "strict": true,
-    "skipLibCheck": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "allowJs": true,
-    "forceConsistentCasingInFileNames": true,
-    "noUncheckedIndexedAccess": true
-  },
-  "include": ["src/**/*", "../../packages"],
-  "exclude": ["node_modules", "cert", "dist"]
+		"strict": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"moduleDetection": "force",
+		"allowJs": true,
+		"forceConsistentCasingInFileNames": true,
+		"noUncheckedIndexedAccess": true
+	},
+	"include": ["src/**/*", "../../packages"],
+	"exclude": ["node_modules", "cert", "dist"]
 }

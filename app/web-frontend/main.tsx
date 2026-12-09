@@ -10,30 +10,30 @@ import "./global.css";
 const router = createRouter({ routeTree, defaultPreload: "intent" });
 
 declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
+	interface Register {
+		router: typeof router;
+	}
 }
 
 const root = document.getElementById("root") as HTMLElement;
 
 ReactDOM.createRoot(root).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
+	<StrictMode>
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>
+	</StrictMode>,
 );
 
 const loader = document.getElementById("root-loader");
 if (loader) {
-  const hide = () => {
-    if (loader.classList.contains("nova")) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    loader.classList.add("nova", "is-hiding");
-    const delay = reduce ? 0 : 460;
-    setTimeout(() => loader.remove(), delay);
-  };
-  window.addEventListener("app-ready", hide, { once: true });
-  setTimeout(hide, 3000);
+	const hide = () => {
+		if (loader.classList.contains("nova")) return;
+		const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		loader.classList.add("nova", "is-hiding");
+		const delay = reduce ? 0 : 460;
+		setTimeout(() => loader.remove(), delay);
+	};
+	window.addEventListener("app-ready", hide, { once: true });
+	setTimeout(hide, 3000);
 }

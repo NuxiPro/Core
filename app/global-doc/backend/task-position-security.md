@@ -7,7 +7,7 @@ Rule: the client proposes where it dropped, the server decides if allowed and co
 ```
 Browser (drag & drop)
   │  sends only: { colId, overTaskId, insertBefore }
-  ▼  PATCH /api/v1/matrice/updateTaskPosition/{id}
+  ▼  PATCH /api/v1/kanban/updateTaskPosition/{id}
 Server
   │  colId = Done + archive mode "instant"?
   │    → yes: archiveCard() — one transaction, task leaves the board
@@ -45,4 +45,4 @@ A client-sent position could reference another user's task and move cards into s
 
 ## Contract
 
-`PATCH /api/v1/matrice/updateTaskPosition/{id}` — body `{ colId, overTaskId: uuid|null, insertBefore: boolean }` → 200 `{ success, archived, newPosition? }` (`archived: true` in instant archive mode when dropping into Done, then `newPosition` is absent), else 400/401/404/409/500.
+`PATCH /api/v1/kanban/updateTaskPosition/{id}` — body `{ colId, overTaskId: uuid|null, insertBefore: boolean }` → 200 `{ success, archived, newPosition? }` (`archived: true` in instant archive mode when dropping into Done, then `newPosition` is absent), else 400/401/404/409/500.

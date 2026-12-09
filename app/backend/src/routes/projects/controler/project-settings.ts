@@ -9,58 +9,58 @@ import type { getProjectRoute, updateProjectRoute } from "../projects.router";
 const log = createLogger("projects/settings");
 
 const toProjectResponse = (project: typeof projectsTable.$inferSelect) => ({
-  id: project.id,
-  name: project.name,
-  description: project.description,
-  slug: project.slug,
-  createdAt: project.createdAt.toISOString(),
-  workspaceId: project.workspaceId,
+	id: project.id,
+	name: project.name,
+	description: project.description,
+	slug: project.slug,
+	createdAt: project.createdAt.toISOString(),
+	workspaceId: project.workspaceId,
 });
 
 export const getProjectHandler: RouteHandler<
-  typeof getProjectRoute,
-  AppEnv
+	typeof getProjectRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
-  const { projectId } = c.req.valid("param");
+	const user = c.get("user");
+	const { projectId } = c.req.valid("param");
 
-  try {
-    const [project] = await db
-      .select()
-      .from(projectsTable)
-      .where(
-        and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
-      );
+	try {
+		const [project] = await db
+			.select()
+			.from(projectsTable)
+			.where(
+				and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
+			);
 
-    if (!project) return c.json({ message: "Project not found" }, 404);
-    return c.json(toProjectResponse(project), 200);
-  } catch (error) {
-    log.error("Failed to load project settings", error);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		if (!project) return c.json({ message: "Project not found" }, 404);
+		return c.json(toProjectResponse(project), 200);
+	} catch (error) {
+		log.error("Failed to load project settings", error);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };
 
 export const updateProjectHandler: RouteHandler<
-  typeof updateProjectRoute,
-  AppEnv
+	typeof updateProjectRoute,
+	AppEnv
 > = async (c) => {
-  const user = c.get("user");
-  const { projectId } = c.req.valid("param");
-  const input = c.req.valid("json");
+	const user = c.get("user");
+	const { projectId } = c.req.valid("param");
+	const input = c.req.valid("json");
 
-  try {
-    const [project] = await db
-      .update(projectsTable)
-      .set(input)
-      .where(
-        and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
-      )
-      .returning();
+	try {
+		const [project] = await db
+			.update(projectsTable)
+			.set(input)
+			.where(
+				and(eq(projectsTable.id, projectId), eq(projectsTable.userId, user.id)),
+			)
+			.returning();
 
-    if (!project) return c.json({ message: "Project not found" }, 404);
-    return c.json(toProjectResponse(project), 200);
-  } catch (error) {
-    log.error("Failed to update project settings", error);
-    return c.json({ message: "Internal server error" }, 500);
-  }
+		if (!project) return c.json({ message: "Project not found" }, 404);
+		return c.json(toProjectResponse(project), 200);
+	} catch (error) {
+		log.error("Failed to update project settings", error);
+		return c.json({ message: "Internal server error" }, 500);
+	}
 };

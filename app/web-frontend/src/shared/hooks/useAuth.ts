@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/src/shared/lib/client";
 
 interface User {
-  name: string;
-  email: string;
-  avatar: string;
+	name: string;
+	email: string;
+	avatar: string;
 }
 
 /**
@@ -19,22 +19,22 @@ interface User {
  *    (initialisation synchrone via useState initializer).
  */
 export function useAuth() {
-  const [state, setState] = useState(() => authClient.useSession.get());
+	const [state, setState] = useState(() => authClient.useSession.get());
 
-  useEffect(() => {
-    // subscribe retourne la fonction de nettoyage directement
-    return authClient.useSession.subscribe((value) => {
-      setState(value);
-    });
-  }, []);
+	useEffect(() => {
+		// subscribe retourne la fonction de nettoyage directement
+		return authClient.useSession.subscribe((value) => {
+			setState(value);
+		});
+	}, []);
 
-  const user: User | null = state.data?.user
-    ? {
-        name: state.data.user.name || "",
-        email: state.data.user.email || "",
-        avatar: state.data.user.image || "",
-      }
-    : null;
+	const user: User | null = state.data?.user
+		? {
+				name: state.data.user.name || "",
+				email: state.data.user.email || "",
+				avatar: state.data.user.image || "",
+			}
+		: null;
 
-  return { user, loading: state.isPending };
+	return { user, loading: state.isPending };
 }

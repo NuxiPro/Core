@@ -1,28 +1,32 @@
 # Structure
 
-Real code lives in `app/web-frontend/src/`.
+Real code lives in `app/web-frontend/src/` (entry: `main.tsx` at the project root).
 
 ```
 src/
   routes/          # TanStack Router pages (file-based)
     __root.tsx             # theme + Tooltip + ErrorBoundary + Outlet
-    _auth/login.tsx, _auth/register.tsx, _auth/verify-email.tsx
+    _auth/login.tsx, register.tsx, verify-email.tsx, link-expired.tsx
     _dashboard.tsx         # protected layout: sidebar + breadcrumb + Outlet
-    _dashboard/index.tsx   # redirects: no workspace -> /onboarding, else -> /kanban
+    _dashboard/index.tsx   # gate: no project -> /onboarding, else -> /kanban
     _dashboard/kanban.tsx  # parent outlet
     _dashboard/kanban.index.tsx
     _dashboard/kanban.$projectSlug.tsx
     _dashboard/kanban.$projectSlug.archive.tsx
-    onboarding.tsx
+    _dashboard/kanban.$projectSlug.settings.tsx
+    onboarding.tsx         # first-run wizard (skipped once a project exists)
   features/        # business areas, each with api/ + hooks/ + components/
-    auth/          # LoginForm, RegisterForm
-    board/         # KanbanBoard, columns, task modals, dnd, api/tasks|projects|workspaces, hooks/useTasks|useProjects|useWorkspaces|useReorderTask
-    archive/       # ArchiveSheet + api.ts
-    onboarding/    # OnboardingWizard + steps/
-    settings/      # SettingsDialog, tabs/, hooks/, api/
+    auth/          # login/register forms (components/ + api/)
+    board/         # KanbanBoard, columns, task modals, dnd
+      api/         # tasks.ts, projects.ts, workspaces.ts
+      hooks/       # useTasks, useProjects, useWorkspaces, useReorderTask, useKanbanDnd, useOptimisticMutation
+    archive/       # sheet, rows, groups, date helpers, dialog, api (see features/archive/README.md)
+    onboarding/    # OnboardingWizard + steps/ProjectStep
+    project-settings/  # project settings page + delete dialog
+    settings/      # SettingsDialog, tabs/ (General, Profile, Archiving), hooks/, api/
     i18n/          # i18n setup + locales/en.json, fr.json
   layout/          # app shell only, no business logic
-    sidebar/app-sidebar.tsx, nav-user.tsx, nav-projects.tsx, new-project-dialog.tsx
+    sidebar/app-sidebar.tsx, nav-user.tsx, nav-projects.tsx, new-project-dialog.tsx, new-workspace-dialog.tsx
     breadcrumb/app-breadcrumb.tsx
     components/ErrorBoundary.tsx, RoutePending.tsx, RouteTransition.tsx
     components/ui/ # shadcn primitives

@@ -9,8 +9,8 @@ import type { ChainedCommands, Editor } from "@tiptap/react";
 import { useCallback, useEffect, useState } from "react";
 // --- Lib ---
 import {
-  isExtensionAvailable,
-  isNodeTypeSelected,
+	isExtensionAvailable,
+	isNodeTypeSelected,
 } from "@/src/shared/lib/tiptap-utils";
 
 export type TextAlign = "left" | "center" | "right" | "justify";
@@ -19,124 +19,124 @@ export type TextAlign = "left" | "center" | "right" | "justify";
  * Configuration for the text align functionality
  */
 export interface UseTextAlignConfig {
-  /**
-   * The Tiptap editor instance.
-   */
-  editor?: Editor | null | undefined;
-  /**
-   * The text alignment to apply.
-   */
-  align: TextAlign;
-  /**
-   * Whether the button should hide when alignment is not available.
-   * @default false
-   */
-  hideWhenUnavailable?: boolean | undefined;
-  /**
-   * Callback function called after a successful alignment change.
-   */
-  onAligned?: (() => void) | undefined;
+	/**
+	 * The Tiptap editor instance.
+	 */
+	editor?: Editor | null | undefined;
+	/**
+	 * The text alignment to apply.
+	 */
+	align: TextAlign;
+	/**
+	 * Whether the button should hide when alignment is not available.
+	 * @default false
+	 */
+	hideWhenUnavailable?: boolean | undefined;
+	/**
+	 * Callback function called after a successful alignment change.
+	 */
+	onAligned?: (() => void) | undefined;
 }
 
 export const TEXT_ALIGN_SHORTCUT_KEYS: Record<TextAlign, string> = {
-  left: "mod+shift+l",
-  center: "mod+shift+e",
-  right: "mod+shift+r",
-  justify: "mod+shift+j",
+	left: "mod+shift+l",
+	center: "mod+shift+e",
+	right: "mod+shift+r",
+	justify: "mod+shift+j",
 };
 
 const textAlignIcons = {
-  left: AlignLeftIcon,
-  center: AlignCenterIcon,
-  right: AlignRightIcon,
-  justify: AlignJustifyIcon,
+	left: AlignLeftIcon,
+	center: AlignCenterIcon,
+	right: AlignRightIcon,
+	justify: AlignJustifyIcon,
 };
 
 const textAlignLabels: Record<TextAlign, string> = {
-  left: "Align left",
-  center: "Align center",
-  right: "Align right",
-  justify: "Align justify",
+	left: "Align left",
+	center: "Align center",
+	right: "Align right",
+	justify: "Align justify",
 };
 
 /**
  * Checks if text alignment can be performed in the current editor state
  */
 function canSetTextAlign(editor: Editor | null, align: TextAlign): boolean {
-  if (!editor || editor.isDestroyed || !editor.isEditable) return false;
-  if (
-    !isExtensionAvailable(editor, "textAlign") ||
-    isNodeTypeSelected(editor, ["image", "horizontalRule"])
-  )
-    return false;
+	if (!editor || editor.isDestroyed || !editor.isEditable) return false;
+	if (
+		!isExtensionAvailable(editor, "textAlign") ||
+		isNodeTypeSelected(editor, ["image", "horizontalRule"])
+	)
+		return false;
 
-  try {
-    return editor.can().setTextAlign(align);
-  } catch {
-    return false;
-  }
+	try {
+		return editor.can().setTextAlign(align);
+	} catch {
+		return false;
+	}
 }
 
 function hasSetTextAlign(
-  commands: ChainedCommands,
+	commands: ChainedCommands,
 ): commands is ChainedCommands & {
-  setTextAlign: (align: TextAlign) => ChainedCommands;
+	setTextAlign: (align: TextAlign) => ChainedCommands;
 } {
-  return "setTextAlign" in commands;
+	return "setTextAlign" in commands;
 }
 
 /**
  * Checks if the text alignment is currently active
  */
 function isTextAlignActive(editor: Editor | null, align: TextAlign): boolean {
-  if (!editor || !editor.isEditable) return false;
-  return editor.isActive({ textAlign: align });
+	if (!editor || !editor.isEditable) return false;
+	return editor.isActive({ textAlign: align });
 }
 
 /**
  * Sets text alignment in the editor
  */
 function setTextAlign(editor: Editor | null, align: TextAlign): boolean {
-  if (!editor || editor.isDestroyed || !editor.isEditable) return false;
-  if (!canSetTextAlign(editor, align)) return false;
+	if (!editor || editor.isDestroyed || !editor.isEditable) return false;
+	if (!canSetTextAlign(editor, align)) return false;
 
-  try {
-    const chain = editor.chain().focus();
-    if (hasSetTextAlign(chain)) {
-      return chain.setTextAlign(align).run();
-    }
-  } catch {
-    return false;
-  }
+	try {
+		const chain = editor.chain().focus();
+		if (hasSetTextAlign(chain)) {
+			return chain.setTextAlign(align).run();
+		}
+	} catch {
+		return false;
+	}
 
-  return false;
+	return false;
 }
 
 /**
  * Determines if the text align button should be shown
  */
 function shouldShowButton(props: {
-  editor: Editor | null;
-  hideWhenUnavailable: boolean;
-  align: TextAlign;
+	editor: Editor | null;
+	hideWhenUnavailable: boolean;
+	align: TextAlign;
 }): boolean {
-  const { editor, hideWhenUnavailable, align } = props;
+	const { editor, hideWhenUnavailable, align } = props;
 
-  if (!editor) return false;
+	if (!editor) return false;
 
-  if (!hideWhenUnavailable) {
-    return true;
-  }
+	if (!hideWhenUnavailable) {
+		return true;
+	}
 
-  if (!editor.isEditable) return false;
+	if (!editor.isEditable) return false;
 
-  if (!isExtensionAvailable(editor, "textAlign")) return false;
+	if (!isExtensionAvailable(editor, "textAlign")) return false;
 
-  if (!editor.isActive("code")) {
-    return canSetTextAlign(editor, align);
-  }
+	if (!editor.isActive("code")) {
+		return canSetTextAlign(editor, align);
+	}
 
-  return true;
+	return true;
 }
 
 /**
@@ -177,51 +177,51 @@ function shouldShowButton(props: {
  * ```
  */
 export function useTextAlign(config: UseTextAlignConfig) {
-  const {
-    editor: providedEditor,
-    align,
-    hideWhenUnavailable = false,
-    onAligned,
-  } = config;
+	const {
+		editor: providedEditor,
+		align,
+		hideWhenUnavailable = false,
+		onAligned,
+	} = config;
 
-  const { editor } = useTiptapEditor(providedEditor);
-  const [isVisible, setIsVisible] = useState<boolean>(true);
-  const canAlign = canSetTextAlign(editor, align);
-  const isActive = isTextAlignActive(editor, align);
+	const { editor } = useTiptapEditor(providedEditor);
+	const [isVisible, setIsVisible] = useState<boolean>(true);
+	const canAlign = canSetTextAlign(editor, align);
+	const isActive = isTextAlignActive(editor, align);
 
-  useEffect(() => {
-    if (!editor) return;
+	useEffect(() => {
+		if (!editor) return;
 
-    const handleSelectionUpdate = () => {
-      setIsVisible(shouldShowButton({ editor, align, hideWhenUnavailable }));
-    };
+		const handleSelectionUpdate = () => {
+			setIsVisible(shouldShowButton({ editor, align, hideWhenUnavailable }));
+		};
 
-    handleSelectionUpdate();
+		handleSelectionUpdate();
 
-    editor.on("selectionUpdate", handleSelectionUpdate);
+		editor.on("selectionUpdate", handleSelectionUpdate);
 
-    return () => {
-      editor.off("selectionUpdate", handleSelectionUpdate);
-    };
-  }, [editor, hideWhenUnavailable, align]);
+		return () => {
+			editor.off("selectionUpdate", handleSelectionUpdate);
+		};
+	}, [editor, hideWhenUnavailable, align]);
 
-  const handleTextAlign = useCallback(() => {
-    if (!editor) return false;
+	const handleTextAlign = useCallback(() => {
+		if (!editor) return false;
 
-    const success = setTextAlign(editor, align);
-    if (success) {
-      onAligned?.();
-    }
-    return success;
-  }, [editor, align, onAligned]);
+		const success = setTextAlign(editor, align);
+		if (success) {
+			onAligned?.();
+		}
+		return success;
+	}, [editor, align, onAligned]);
 
-  return {
-    isVisible,
-    isActive,
-    handleTextAlign,
-    canAlign,
-    label: textAlignLabels[align],
-    shortcutKeys: TEXT_ALIGN_SHORTCUT_KEYS[align],
-    Icon: textAlignIcons[align],
-  };
+	return {
+		isVisible,
+		isActive,
+		handleTextAlign,
+		canAlign,
+		label: textAlignLabels[align],
+		shortcutKeys: TEXT_ALIGN_SHORTCUT_KEYS[align],
+		Icon: textAlignIcons[align],
+	};
 }

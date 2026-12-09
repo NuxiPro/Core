@@ -1,6 +1,6 @@
 import type {
-  CreateWorkspaceInput,
-  Workspace,
+	CreateWorkspaceInput,
+	Workspace,
 } from "@packages/shared/types/workspace";
 
 export type { Workspace } from "@packages/shared/types/workspace";
@@ -9,25 +9,25 @@ import { handleResponse } from "@/src/shared/api/handleResponse";
 import { client } from "@/src/shared/lib/client";
 
 export async function getWorkspaces(): Promise<Workspace[]> {
-  const response = await client.api.v1.workspaces.$get();
+	const response = await client.api.v1.workspaces.$get();
 
-  return await handleResponse<Workspace[]>(
-    response,
-    "Failed to load workspaces",
-    "workspaces/list",
-  );
+	return await handleResponse<Workspace[]>(
+		response,
+		"Failed to load workspaces",
+		"workspaces/list",
+	);
 }
 
 export async function createWorkspace(
-  data: CreateWorkspaceInput,
+	data: CreateWorkspaceInput,
 ): Promise<Workspace> {
-  const response = await client.api.v1.workspaces.NewWorkspace.$post({
-    json: data,
-  });
+	const response = await client.api.v1.workspaces.NewWorkspace.$post({
+		json: data,
+	});
 
-  return await handleResponse<Workspace>(
-    response,
-    "Failed to create workspace",
-    "workspaces/create",
-  );
+	return await handleResponse<Workspace>(
+		response,
+		"Failed to create workspace",
+		"workspaces/create",
+	);
 }

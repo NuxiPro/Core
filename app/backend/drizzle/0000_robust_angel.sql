@@ -1,6 +1,6 @@
 CREATE TYPE "public"."archive_mode" AS ENUM('instant', 'time');--> statement-breakpoint
 CREATE TYPE "public"."lang" AS ENUM('fr', 'en');--> statement-breakpoint
-CREATE TYPE "public"."theme" AS ENUM('light', 'dark', 'system');--> statement-breakpoint
+CREATE TYPE "public"."theme" AS ENUM('light', 'dark');--> statement-breakpoint
 CREATE TABLE "account" (
 	"id" text PRIMARY KEY NOT NULL,
 	"account_id" text NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE "cards" (
 	"user_id" text NOT NULL,
 	"project_id" uuid NOT NULL,
 	"title" varchar(255) NOT NULL,
-	"description" text,
+	"description" varchar(50000),
 	"quadrant" integer NOT NULL,
 	"priority_label" varchar(10),
 	"task_position" varchar(255) DEFAULT 'a0' NOT NULL,
@@ -110,13 +110,13 @@ CREATE TABLE "user_consent" (
 CREATE TABLE "user_setting" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" text NOT NULL,
-	"theme" "theme" DEFAULT 'system' NOT NULL,
+	"theme" "theme" DEFAULT 'dark' NOT NULL,
 	"email_notifications" boolean DEFAULT false NOT NULL,
 	"language" "lang" DEFAULT 'en' NOT NULL,
 	"archive_mode" "archive_mode" DEFAULT 'instant' NOT NULL,
 	"archive_delay_days" integer,
-	"archive_due_date" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
+	"archive_due_date" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -134,12 +134,13 @@ CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> state
 CREATE INDEX "session_userId_idx" ON "session" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "user_cron_cleanup_idx" ON "user" USING btree ("email_verified","created_at");--> statement-breakpoint
 CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("identifier");--> statement-breakpoint
+CREATE INDEX "verification_expiresAt_idx" ON "verification" USING btree ("expires_at");--> statement-breakpoint
+CREATE INDEX "workspace_userId_createdAt_idx" ON "workspace" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "archived_cards_userId_archivedAt_idx" ON "archived_cards" USING btree ("user_id","archived_at");--> statement-breakpoint
 CREATE INDEX "archived_cards_projectId_archivedAt_idx" ON "archived_cards" USING btree ("project_id","archived_at");--> statement-breakpoint
-CREATE INDEX "cards_projectId_idx" ON "cards" USING btree ("project_id");--> statement-breakpoint
 CREATE INDEX "cards_project_quadrant_pos_idx" ON "cards" USING btree ("project_id","quadrant","task_position");--> statement-breakpoint
 CREATE INDEX "projects_workspaceId_idx" ON "projects" USING btree ("workspace_id");--> statement-breakpoint
 CREATE INDEX "projects_userId_updatedAt_idx" ON "projects" USING btree ("user_id","updated_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "projects_userId_slug_uniq" ON "projects" USING btree ("user_id","slug");--> statement-breakpoint
-CREATE INDEX "user_consent_userId_idx" ON "user_consent" USING btree ("user_id");--> statement-breakpoint
-CREATE INDEX "user_setting_userId_idx" ON "user_setting" USING btree ("user_id");
+CREATE UNIQUE INDEX "user_consent_userId_version_uniq" ON "user_consent" USING btree ("user_id","terms_version");--> statement-breakpoint
+CREATE UNIQUE INDEX "user_setting_userId_uniq" ON "user_setting" USING btree ("user_id");

@@ -10,12 +10,12 @@ import { useCallback, useEffect, useState } from "react";
 
 // --- UI Utils ---
 import {
-  findNodePosition,
-  getSelectedBlockNodes,
-  isNodeInSchema,
-  isNodeTypeSelected,
-  isValidPosition,
-  selectionWithinConvertibleTypes,
+	findNodePosition,
+	getSelectedBlockNodes,
+	isNodeInSchema,
+	isNodeTypeSelected,
+	isValidPosition,
+	selectionWithinConvertibleTypes,
 } from "@/src/shared/lib/tiptap-utils";
 
 export const BLOCKQUOTE_SHORTCUT_KEY = "mod+shift+b";
@@ -24,165 +24,165 @@ export const BLOCKQUOTE_SHORTCUT_KEY = "mod+shift+b";
  * Configuration for the blockquote functionality
  */
 export interface UseBlockquoteConfig {
-  /**
-   * The Tiptap editor instance.
-   */
-  editor?: Editor | null | undefined;
-  /**
-   * Whether the button should hide when blockquote is not available.
-   * @default false
-   */
-  hideWhenUnavailable?: boolean | undefined;
-  /**
-   * Callback function called after a successful toggle.
-   */
-  onToggled?: (() => void) | undefined;
+	/**
+	 * The Tiptap editor instance.
+	 */
+	editor?: Editor | null | undefined;
+	/**
+	 * Whether the button should hide when blockquote is not available.
+	 * @default false
+	 */
+	hideWhenUnavailable?: boolean | undefined;
+	/**
+	 * Callback function called after a successful toggle.
+	 */
+	onToggled?: (() => void) | undefined;
 }
 
 /**
  * Checks if blockquote can be toggled in the current editor state
  */
 function canToggleBlockquote(
-  editor: Editor | null,
-  turnInto: boolean = true,
+	editor: Editor | null,
+	turnInto: boolean = true,
 ): boolean {
-  if (!editor || !editor.isEditable) return false;
-  if (
-    !isNodeInSchema("blockquote", editor) ||
-    isNodeTypeSelected(editor, ["image"])
-  )
-    return false;
+	if (!editor || !editor.isEditable) return false;
+	if (
+		!isNodeInSchema("blockquote", editor) ||
+		isNodeTypeSelected(editor, ["image"])
+	)
+		return false;
 
-  if (!turnInto) {
-    return editor.can().toggleWrap("blockquote");
-  }
+	if (!turnInto) {
+		return editor.can().toggleWrap("blockquote");
+	}
 
-  // Ensure selection is in nodes we're allowed to convert
-  if (
-    !selectionWithinConvertibleTypes(editor, [
-      "paragraph",
-      "heading",
-      "bulletList",
-      "orderedList",
-      "taskList",
-      "blockquote",
-      "codeBlock",
-    ])
-  )
-    return false;
+	// Ensure selection is in nodes we're allowed to convert
+	if (
+		!selectionWithinConvertibleTypes(editor, [
+			"paragraph",
+			"heading",
+			"bulletList",
+			"orderedList",
+			"taskList",
+			"blockquote",
+			"codeBlock",
+		])
+	)
+		return false;
 
-  // Either we can wrap in blockquote directly on the selection,
-  // or we can clear formatting/nodes to arrive at a blockquote.
-  return editor.can().toggleWrap("blockquote") || editor.can().clearNodes();
+	// Either we can wrap in blockquote directly on the selection,
+	// or we can clear formatting/nodes to arrive at a blockquote.
+	return editor.can().toggleWrap("blockquote") || editor.can().clearNodes();
 }
 
 /**
  * Toggles blockquote formatting for a specific node or the current selection
  */
 function toggleBlockquote(editor: Editor | null): boolean {
-  if (!editor || !editor.isEditable) return false;
-  if (!canToggleBlockquote(editor)) return false;
+	if (!editor || !editor.isEditable) return false;
+	if (!canToggleBlockquote(editor)) return false;
 
-  try {
-    const view = editor.view;
-    let state = view.state;
-    let tr = state.tr;
+	try {
+		const view = editor.view;
+		let state = view.state;
+		let tr = state.tr;
 
-    const blocks = getSelectedBlockNodes(editor);
+		const blocks = getSelectedBlockNodes(editor);
 
-    // In case a selection contains multiple blocks, we only allow
-    // toggling to node if there's exactly one block selected
-    // we also dont block the canToggle since it will fall back to the bottom logic
-    const isPossibleToTurnInto =
-      selectionWithinConvertibleTypes(editor, [
-        "paragraph",
-        "heading",
-        "bulletList",
-        "orderedList",
-        "taskList",
-        "blockquote",
-        "codeBlock",
-      ]) && blocks.length === 1;
+		// In case a selection contains multiple blocks, we only allow
+		// toggling to node if there's exactly one block selected
+		// we also dont block the canToggle since it will fall back to the bottom logic
+		const isPossibleToTurnInto =
+			selectionWithinConvertibleTypes(editor, [
+				"paragraph",
+				"heading",
+				"bulletList",
+				"orderedList",
+				"taskList",
+				"blockquote",
+				"codeBlock",
+			]) && blocks.length === 1;
 
-    // No selection, find the the cursor position
-    if (
-      (state.selection.empty || state.selection instanceof TextSelection) &&
-      isPossibleToTurnInto
-    ) {
-      const pos = findNodePosition({
-        editor,
-        node: state.selection.$anchor.node(1),
-      })?.pos;
-      if (!isValidPosition(pos)) return false;
+		// No selection, find the the cursor position
+		if (
+			(state.selection.empty || state.selection instanceof TextSelection) &&
+			isPossibleToTurnInto
+		) {
+			const pos = findNodePosition({
+				editor,
+				node: state.selection.$anchor.node(1),
+			})?.pos;
+			if (!isValidPosition(pos)) return false;
 
-      tr = tr.setSelection(NodeSelection.create(state.doc, pos));
-      view.dispatch(tr);
-      state = view.state;
-    }
+			tr = tr.setSelection(NodeSelection.create(state.doc, pos));
+			view.dispatch(tr);
+			state = view.state;
+		}
 
-    const selection = state.selection;
+		const selection = state.selection;
 
-    let chain = editor.chain().focus();
+		let chain = editor.chain().focus();
 
-    // Handle NodeSelection
-    if (selection instanceof NodeSelection) {
-      const firstChild = selection.node.firstChild?.firstChild;
-      const lastChild = selection.node.lastChild?.lastChild;
+		// Handle NodeSelection
+		if (selection instanceof NodeSelection) {
+			const firstChild = selection.node.firstChild?.firstChild;
+			const lastChild = selection.node.lastChild?.lastChild;
 
-      const from = firstChild
-        ? selection.from + firstChild.nodeSize
-        : selection.from + 1;
+			const from = firstChild
+				? selection.from + firstChild.nodeSize
+				: selection.from + 1;
 
-      const to = lastChild
-        ? selection.to - lastChild.nodeSize
-        : selection.to - 1;
+			const to = lastChild
+				? selection.to - lastChild.nodeSize
+				: selection.to - 1;
 
-      const resolvedFrom = state.doc.resolve(from);
-      const resolvedTo = state.doc.resolve(to);
+			const resolvedFrom = state.doc.resolve(from);
+			const resolvedTo = state.doc.resolve(to);
 
-      chain = chain
-        .setTextSelection(TextSelection.between(resolvedFrom, resolvedTo))
-        .clearNodes();
-    }
+			chain = chain
+				.setTextSelection(TextSelection.between(resolvedFrom, resolvedTo))
+				.clearNodes();
+		}
 
-    const toggle = editor.isActive("blockquote")
-      ? chain.lift("blockquote")
-      : chain.wrapIn("blockquote");
+		const toggle = editor.isActive("blockquote")
+			? chain.lift("blockquote")
+			: chain.wrapIn("blockquote");
 
-    toggle.run();
+		toggle.run();
 
-    editor.chain().focus().selectTextblockEnd().run();
+		editor.chain().focus().selectTextblockEnd().run();
 
-    return true;
-  } catch {
-    return false;
-  }
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /**
  * Determines if the blockquote button should be shown
  */
 function shouldShowButton(props: {
-  editor: Editor | null;
-  hideWhenUnavailable: boolean;
+	editor: Editor | null;
+	hideWhenUnavailable: boolean;
 }): boolean {
-  const { editor, hideWhenUnavailable } = props;
+	const { editor, hideWhenUnavailable } = props;
 
-  if (!editor) return false;
+	if (!editor) return false;
 
-  if (!hideWhenUnavailable) {
-    return true;
-  }
+	if (!hideWhenUnavailable) {
+		return true;
+	}
 
-  if (!editor.isEditable) return false;
+	if (!editor.isEditable) return false;
 
-  if (!isNodeInSchema("blockquote", editor)) return false;
+	if (!isNodeInSchema("blockquote", editor)) return false;
 
-  if (!editor.isActive("code")) {
-    return canToggleBlockquote(editor);
-  }
+	if (!editor.isActive("code")) {
+		return canToggleBlockquote(editor);
+	}
 
-  return true;
+	return true;
 }
 
 /**
@@ -222,50 +222,50 @@ function shouldShowButton(props: {
  * ```
  */
 export function useBlockquote(config?: UseBlockquoteConfig) {
-  const {
-    editor: providedEditor,
-    hideWhenUnavailable = false,
-    onToggled,
-  } = config || {};
+	const {
+		editor: providedEditor,
+		hideWhenUnavailable = false,
+		onToggled,
+	} = config || {};
 
-  const { editor } = useTiptapEditor(providedEditor);
-  const [isVisible, setIsVisible] = useState<boolean>(true);
-  const canToggle = canToggleBlockquote(editor);
-  const isActive = editor?.isActive("blockquote") || false;
+	const { editor } = useTiptapEditor(providedEditor);
+	const [isVisible, setIsVisible] = useState<boolean>(true);
+	const canToggle = canToggleBlockquote(editor);
+	const isActive = editor?.isActive("blockquote") || false;
 
-  useEffect(() => {
-    if (!editor) return;
+	useEffect(() => {
+		if (!editor) return;
 
-    const handleSelectionUpdate = () => {
-      setIsVisible(shouldShowButton({ editor, hideWhenUnavailable }));
-    };
+		const handleSelectionUpdate = () => {
+			setIsVisible(shouldShowButton({ editor, hideWhenUnavailable }));
+		};
 
-    handleSelectionUpdate();
+		handleSelectionUpdate();
 
-    editor.on("selectionUpdate", handleSelectionUpdate);
+		editor.on("selectionUpdate", handleSelectionUpdate);
 
-    return () => {
-      editor.off("selectionUpdate", handleSelectionUpdate);
-    };
-  }, [editor, hideWhenUnavailable]);
+		return () => {
+			editor.off("selectionUpdate", handleSelectionUpdate);
+		};
+	}, [editor, hideWhenUnavailable]);
 
-  const handleToggle = useCallback(() => {
-    if (!editor) return false;
+	const handleToggle = useCallback(() => {
+		if (!editor) return false;
 
-    const success = toggleBlockquote(editor);
-    if (success) {
-      onToggled?.();
-    }
-    return success;
-  }, [editor, onToggled]);
+		const success = toggleBlockquote(editor);
+		if (success) {
+			onToggled?.();
+		}
+		return success;
+	}, [editor, onToggled]);
 
-  return {
-    isVisible,
-    isActive,
-    handleToggle,
-    canToggle,
-    label: "Blockquote",
-    shortcutKeys: BLOCKQUOTE_SHORTCUT_KEY,
-    Icon: BlockquoteIcon,
-  };
+	return {
+		isVisible,
+		isActive,
+		handleToggle,
+		canToggle,
+		label: "Blockquote",
+		shortcutKeys: BLOCKQUOTE_SHORTCUT_KEY,
+		Icon: BlockquoteIcon,
+	};
 }

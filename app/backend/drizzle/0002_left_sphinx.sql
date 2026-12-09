@@ -1,0 +1,2 @@
+DROP INDEX "cards_userId_projectId_position_uniq";--> statement-breakpoint
+CREATE UNIQUE INDEX "cards_userId_projectId_position_uniq" ON "cards" USING btree ("user_id","quadrant","project_id","task_position");

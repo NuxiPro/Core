@@ -10,31 +10,31 @@ import { lazy, Suspense } from "react";
 import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 
 const KanbanBoard = lazy(() =>
-  import("../../features/board/components/KanbanBoard").then((m) => ({
-    default: m.KanbanBoard,
-  })),
+	import("../../features/board/components/KanbanBoard").then((m) => ({
+		default: m.KanbanBoard,
+	})),
 );
 
 export const Route = createFileRoute("/_dashboard/kanban/$projectSlug")({
-  component: KanbanRoute,
+	component: KanbanRoute,
 });
 
 function KanbanRoute() {
-  // /settings est une page pleine écran : elle remplace le board.
-  // (Contrairement à /archive qui s'affiche en superposition par-dessus.)
-  const matches = useMatches();
-  const isSettingsOpen = matches.some(
-    (match) => match.routeId === "/_dashboard/kanban/$projectSlug/settings",
-  );
+	// /settings est une page pleine écran : elle remplace le board.
+	// (Contrairement à /archive qui s'affiche en superposition par-dessus.)
+	const matches = useMatches();
+	const isSettingsOpen = matches.some(
+		(match) => match.routeId === "/_dashboard/kanban/$projectSlug/settings",
+	);
 
-  return (
-    <>
-      {!isSettingsOpen && (
-        <Suspense fallback={<KanbanSkeleton />}>
-          <KanbanBoard />
-        </Suspense>
-      )}
-      <Outlet />
-    </>
-  );
+	return (
+		<>
+			{!isSettingsOpen && (
+				<Suspense fallback={<KanbanSkeleton />}>
+					<KanbanBoard />
+				</Suspense>
+			)}
+			<Outlet />
+		</>
+	);
 }

@@ -6,23 +6,23 @@ import type { Editor, NodeWithPos } from "@tiptap/react";
 import { type ClassValue, clsx } from "clsx";
 
 const MAC_SYMBOLS: Record<string, string> = {
-  mod: "⌘",
-  command: "⌘",
-  meta: "⌘",
-  ctrl: "⌃",
-  control: "⌃",
-  alt: "⌥",
-  option: "⌥",
-  shift: "⇧",
-  backspace: "Del",
-  delete: "⌦",
-  enter: "⏎",
-  escape: "⎋",
-  capslock: "⇪",
+	mod: "⌘",
+	command: "⌘",
+	meta: "⌘",
+	ctrl: "⌃",
+	control: "⌃",
+	alt: "⌥",
+	option: "⌥",
+	shift: "⇧",
+	backspace: "Del",
+	delete: "⌦",
+	enter: "⏎",
+	escape: "⎋",
+	capslock: "⇪",
 } as const;
 
 export function cn(...inputs: ClassValue[]): string {
-  return clsx(inputs);
+	return clsx(inputs);
 }
 
 /**
@@ -30,10 +30,10 @@ export function cn(...inputs: ClassValue[]): string {
  * @returns boolean indicating if the current platform is Mac
  */
 function isMac(): boolean {
-  return (
-    typeof navigator !== "undefined" &&
-    navigator.platform.toLowerCase().includes("mac")
-  );
+	return (
+		typeof navigator !== "undefined" &&
+		navigator.platform.toLowerCase().includes("mac")
+	);
 }
 
 /**
@@ -44,16 +44,16 @@ function isMac(): boolean {
  * @returns Formatted shortcut key symbol
  */
 const formatShortcutKey = (
-  key: string,
-  isMac: boolean,
-  capitalize: boolean = true,
+	key: string,
+	isMac: boolean,
+	capitalize: boolean = true,
 ) => {
-  if (isMac) {
-    const lowerKey = key.toLowerCase();
-    return MAC_SYMBOLS[lowerKey] || (capitalize ? key.toUpperCase() : key);
-  }
+	if (isMac) {
+		const lowerKey = key.toLowerCase();
+		return MAC_SYMBOLS[lowerKey] || (capitalize ? key.toUpperCase() : key);
+	}
 
-  return capitalize ? key.charAt(0).toUpperCase() + key.slice(1) : key;
+	return capitalize ? key.charAt(0).toUpperCase() + key.slice(1) : key;
 };
 
 /**
@@ -64,18 +64,18 @@ const formatShortcutKey = (
  * @returns Array of formatted shortcut key symbols
  */
 export const parseShortcutKeys = (props: {
-  shortcutKeys: string | undefined;
-  delimiter?: string;
-  capitalize?: boolean;
+	shortcutKeys: string | undefined;
+	delimiter?: string;
+	capitalize?: boolean;
 }) => {
-  const { shortcutKeys, delimiter = "+", capitalize = true } = props;
+	const { shortcutKeys, delimiter = "+", capitalize = true } = props;
 
-  if (!shortcutKeys) return [];
+	if (!shortcutKeys) return [];
 
-  return shortcutKeys
-    .split(delimiter)
-    .map((key) => key.trim())
-    .map((key) => formatShortcutKey(key, isMac(), capitalize));
+	return shortcutKeys
+		.split(delimiter)
+		.map((key) => key.trim())
+		.map((key) => formatShortcutKey(key, isMac(), capitalize));
 };
 
 /**
@@ -85,11 +85,11 @@ export const parseShortcutKeys = (props: {
  * @returns boolean indicating if the mark exists in the schema
  */
 export const isMarkInSchema = (
-  markName: string,
-  editor: Editor | null,
+	markName: string,
+	editor: Editor | null,
 ): boolean => {
-  if (!editor?.schema) return false;
-  return editor.schema.spec.marks.get(markName) !== undefined;
+	if (!editor?.schema) return false;
+	return editor.schema.spec.marks.get(markName) !== undefined;
 };
 
 /**
@@ -99,11 +99,11 @@ export const isMarkInSchema = (
  * @returns boolean indicating if the node exists in the schema
  */
 export const isNodeInSchema = (
-  nodeName: string,
-  editor: Editor | null,
+	nodeName: string,
+	editor: Editor | null,
 ): boolean => {
-  if (!editor?.schema) return false;
-  return editor.schema.spec.nodes.get(nodeName) !== undefined;
+	if (!editor?.schema) return false;
+	return editor.schema.spec.nodes.get(nodeName) !== undefined;
 };
 
 /**
@@ -112,7 +112,7 @@ export const isNodeInSchema = (
  * @returns boolean indicating if the value is a valid number
  */
 export function isValidPosition(pos: number | null | undefined): pos is number {
-  return typeof pos === "number" && pos >= 0;
+	return typeof pos === "number" && pos >= 0;
 }
 
 /**
@@ -127,43 +127,43 @@ export function isValidPosition(pos: number | null | undefined): pos is number {
 const warnedMissingExtensions = new Set<string>();
 
 export function isExtensionAvailable(
-  editor: Editor | null,
-  extensionNames: string | string[],
-  options?: {
-    /**
-     * Skip the missing-extension console hint. Pass `true` when absence is a
-     * supported state the caller handles gracefully (e.g. a
-     * `hideWhenUnavailable` button probing whether to render at all) rather
-     * than a configuration mistake worth flagging.
-     */
-    silent?: boolean;
-  },
+	editor: Editor | null,
+	extensionNames: string | string[],
+	options?: {
+		/**
+		 * Skip the missing-extension console hint. Pass `true` when absence is a
+		 * supported state the caller handles gracefully (e.g. a
+		 * `hideWhenUnavailable` button probing whether to render at all) rather
+		 * than a configuration mistake worth flagging.
+		 */
+		silent?: boolean;
+	},
 ): boolean {
-  if (!editor || editor.isDestroyed) return false;
+	if (!editor || editor.isDestroyed) return false;
 
-  const names = Array.isArray(extensionNames)
-    ? extensionNames
-    : [extensionNames];
+	const names = Array.isArray(extensionNames)
+		? extensionNames
+		: [extensionNames];
 
-  const extensions = editor.extensionManager?.extensions;
-  if (!extensions) return false;
+	const extensions = editor.extensionManager?.extensions;
+	if (!extensions) return false;
 
-  const found = names.some((name) =>
-    extensions.some((ext) => ext.name === name),
-  );
+	const found = names.some((name) =>
+		extensions.some((ext) => ext.name === name),
+	);
 
-  if (!found && !options?.silent) {
-    const key = names.join(", ");
+	if (!found && !options?.silent) {
+		const key = names.join(", ");
 
-    if (!warnedMissingExtensions.has(key)) {
-      warnedMissingExtensions.add(key);
-      if (import.meta.env.DEV) {
-        console.warn("Editor extension missing from schema:", key);
-      }
-    }
-  }
+		if (!warnedMissingExtensions.has(key)) {
+			warnedMissingExtensions.add(key);
+			if (import.meta.env.DEV) {
+				console.warn("Editor extension missing from schema:", key);
+			}
+		}
+	}
 
-  return found;
+	return found;
 }
 
 /**
@@ -173,21 +173,21 @@ export function isExtensionAvailable(
  * @returns The node at the specified position, or null if not found
  */
 function findNodeAtPosition(editor: Editor, position: number) {
-  try {
-    const node = editor.state.doc.nodeAt(position);
-    if (!node) {
-      if (import.meta.env.DEV) {
-        console.warn("No editor node found at position:", position);
-      }
-      return null;
-    }
-    return node;
-  } catch {
-    if (import.meta.env.DEV) {
-      console.error("Failed to get editor node at position:", position);
-    }
-    return null;
-  }
+	try {
+		const node = editor.state.doc.nodeAt(position);
+		if (!node) {
+			if (import.meta.env.DEV) {
+				console.warn("No editor node found at position:", position);
+			}
+			return null;
+		}
+		return node;
+	} catch {
+		if (import.meta.env.DEV) {
+			console.error("Failed to get editor node at position:", position);
+		}
+		return null;
+	}
 }
 
 /**
@@ -199,50 +199,50 @@ function findNodeAtPosition(editor: Editor, position: number) {
  * @returns An object with the position and node, or null if not found
  */
 export function findNodePosition(props: {
-  editor: Editor | null;
-  node?: PMNode | null;
-  nodePos?: number | null;
+	editor: Editor | null;
+	node?: PMNode | null;
+	nodePos?: number | null;
 }): { pos: number; node: PMNode } | null {
-  const { editor, node, nodePos } = props;
+	const { editor, node, nodePos } = props;
 
-  if (!editor || !editor.state?.doc) return null;
+	if (!editor || !editor.state?.doc) return null;
 
-  // Zero is valid position
-  const hasValidNode = node !== undefined && node !== null;
-  const hasValidPos = isValidPosition(nodePos);
+	// Zero is valid position
+	const hasValidNode = node !== undefined && node !== null;
+	const hasValidPos = isValidPosition(nodePos);
 
-  if (!hasValidNode && !hasValidPos) {
-    return null;
-  }
+	if (!hasValidNode && !hasValidPos) {
+		return null;
+	}
 
-  // First search for the node in the document if we have a node
-  if (hasValidNode) {
-    let foundPos = -1;
-    let foundNode: PMNode | null = null;
+	// First search for the node in the document if we have a node
+	if (hasValidNode) {
+		let foundPos = -1;
+		let foundNode: PMNode | null = null;
 
-    editor.state.doc.descendants((currentNode, pos) => {
-      if (currentNode === node) {
-        foundPos = pos;
-        foundNode = currentNode;
-        return false;
-      }
-      return true;
-    });
+		editor.state.doc.descendants((currentNode, pos) => {
+			if (currentNode === node) {
+				foundPos = pos;
+				foundNode = currentNode;
+				return false;
+			}
+			return true;
+		});
 
-    if (foundPos !== -1 && foundNode !== null) {
-      return { pos: foundPos, node: foundNode };
-    }
-  }
+		if (foundPos !== -1 && foundNode !== null) {
+			return { pos: foundPos, node: foundNode };
+		}
+	}
 
-  // If we have a valid position, use findNodeAtPosition
-  if (hasValidPos) {
-    const nodeAtPos = findNodeAtPosition(editor, nodePos!);
-    if (nodeAtPos) {
-      return { pos: nodePos!, node: nodeAtPos };
-    }
-  }
+	// If we have a valid position, use findNodeAtPosition
+	if (hasValidPos) {
+		const nodeAtPos = findNodeAtPosition(editor, nodePos!);
+		if (nodeAtPos) {
+			return { pos: nodePos!, node: nodeAtPos };
+		}
+	}
 
-  return null;
+	return null;
 }
 
 /**
@@ -255,37 +255,37 @@ export function findNodePosition(props: {
  * @param checkAncestorNodes Whether to check ancestor node types up the depth chain
  */
 export function isNodeTypeSelected(
-  editor: Editor | null,
-  nodeTypeNames: string[] = [],
-  checkAncestorNodes: boolean = false,
+	editor: Editor | null,
+	nodeTypeNames: string[] = [],
+	checkAncestorNodes: boolean = false,
 ): boolean {
-  if (!editor || !editor.state.selection) return false;
+	if (!editor || !editor.state.selection) return false;
 
-  const { selection } = editor.state;
-  if (selection.empty) return false;
+	const { selection } = editor.state;
+	if (selection.empty) return false;
 
-  const matches = (node: PMNode) =>
-    nodeTypeNames.some(
-      (name) => node.type.name === name || node.type.isInGroup(name),
-    );
+	const matches = (node: PMNode) =>
+		nodeTypeNames.some(
+			(name) => node.type.name === name || node.type.isInGroup(name),
+		);
 
-  // Direct node selection check
-  if (selection instanceof NodeSelection) {
-    const selectedNode = selection.node;
-    return selectedNode ? matches(selectedNode) : false;
-  }
+	// Direct node selection check
+	if (selection instanceof NodeSelection) {
+		const selectedNode = selection.node;
+		return selectedNode ? matches(selectedNode) : false;
+	}
 
-  // Depth-based ancestor node check
-  if (checkAncestorNodes) {
-    const { $from } = selection;
-    for (let depth = $from.depth; depth > 0; depth--) {
-      if (matches($from.node(depth))) {
-        return true;
-      }
-    }
-  }
+	// Depth-based ancestor node check
+	if (checkAncestorNodes) {
+		const { $from } = selection;
+		for (let depth = $from.depth; depth > 0; depth--) {
+			if (matches($from.node(depth))) {
+				return true;
+			}
+		}
+	}
 
-  return false;
+	return false;
 }
 
 /**
@@ -296,110 +296,110 @@ export function isNodeTypeSelected(
  * - Text/AllSelection → ensures all textblocks within [from, to) are allowed.
  */
 export function selectionWithinConvertibleTypes(
-  editor: Editor,
-  types: string[] = [],
+	editor: Editor,
+	types: string[] = [],
 ): boolean {
-  if (!editor || types.length === 0) return false;
+	if (!editor || types.length === 0) return false;
 
-  const { state } = editor;
-  const { selection } = state;
-  const allowed = new Set(types);
+	const { state } = editor;
+	const { selection } = state;
+	const allowed = new Set(types);
 
-  if (selection instanceof NodeSelection) {
-    const nodeType = selection.node?.type?.name;
-    return !!nodeType && allowed.has(nodeType);
-  }
+	if (selection instanceof NodeSelection) {
+		const nodeType = selection.node?.type?.name;
+		return !!nodeType && allowed.has(nodeType);
+	}
 
-  if (selection instanceof TextSelection || selection instanceof AllSelection) {
-    let valid = true;
-    state.doc.nodesBetween(selection.from, selection.to, (node) => {
-      if (node.isTextblock && !allowed.has(node.type.name)) {
-        valid = false;
-        return false; // stop early
-      }
-      return valid;
-    });
-    return valid;
-  }
+	if (selection instanceof TextSelection || selection instanceof AllSelection) {
+		let valid = true;
+		state.doc.nodesBetween(selection.from, selection.to, (node) => {
+			if (node.isTextblock && !allowed.has(node.type.name)) {
+				valid = false;
+				return false; // stop early
+			}
+			return valid;
+		});
+		return valid;
+	}
 
-  return false;
+	return false;
 }
 
 type ProtocolOptions = {
-  /**
-   * The protocol scheme to be registered.
-   * @default '''
-   * @example 'ftp'
-   * @example 'git'
-   */
-  scheme: string;
+	/**
+	 * The protocol scheme to be registered.
+	 * @default '''
+	 * @example 'ftp'
+	 * @example 'git'
+	 */
+	scheme: string;
 
-  /**
-   * If enabled, it allows optional slashes after the protocol.
-   * @default false
-   * @example true
-   */
-  optionalSlashes?: boolean;
+	/**
+	 * If enabled, it allows optional slashes after the protocol.
+	 * @default false
+	 * @example true
+	 */
+	optionalSlashes?: boolean;
 };
 
 type ProtocolConfig = Array<ProtocolOptions | string>;
 
 const ATTR_WHITESPACE =
-  // eslint-disable-next-line no-control-regex
-  /[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g;
+	// eslint-disable-next-line no-control-regex
+	/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g;
 
 function isAllowedUri(uri: string | undefined, protocols?: ProtocolConfig) {
-  const allowedProtocols: string[] = [
-    "http",
-    "https",
-    "ftp",
-    "ftps",
-    "mailto",
-    "tel",
-    "callto",
-    "sms",
-    "cid",
-    "xmpp",
-  ];
+	const allowedProtocols: string[] = [
+		"http",
+		"https",
+		"ftp",
+		"ftps",
+		"mailto",
+		"tel",
+		"callto",
+		"sms",
+		"cid",
+		"xmpp",
+	];
 
-  if (protocols) {
-    protocols.forEach((protocol) => {
-      const nextProtocol =
-        typeof protocol === "string" ? protocol : protocol.scheme;
+	if (protocols) {
+		protocols.forEach((protocol) => {
+			const nextProtocol =
+				typeof protocol === "string" ? protocol : protocol.scheme;
 
-      if (nextProtocol) {
-        allowedProtocols.push(nextProtocol);
-      }
-    });
-  }
+			if (nextProtocol) {
+				allowedProtocols.push(nextProtocol);
+			}
+		});
+	}
 
-  return (
-    !uri ||
-    uri.replace(ATTR_WHITESPACE, "").match(
-      new RegExp(
-        // eslint-disable-next-line no-useless-escape
-        `^(?:(?:${allowedProtocols.join("|")}):|[^a-z]|[a-z0-9+.-]+(?:[^a-z+.-:]|$))`,
-        "i",
-      ),
-    )
-  );
+	return (
+		!uri ||
+		uri.replace(ATTR_WHITESPACE, "").match(
+			new RegExp(
+				// eslint-disable-next-line no-useless-escape
+				`^(?:(?:${allowedProtocols.join("|")}):|[^a-z]|[a-z0-9+.-]+(?:[^a-z+.-:]|$))`,
+				"i",
+			),
+		)
+	);
 }
 
 export function sanitizeUrl(
-  inputUrl: string,
-  baseUrl: string,
-  protocols?: ProtocolConfig,
+	inputUrl: string,
+	baseUrl: string,
+	protocols?: ProtocolConfig,
 ): string {
-  try {
-    const url = new URL(inputUrl, baseUrl);
+	try {
+		const url = new URL(inputUrl, baseUrl);
 
-    if (isAllowedUri(url.href, protocols)) {
-      return url.href;
-    }
-  } catch {
-    // If URL creation fails, it's considered invalid
-  }
-  return "#";
+		if (isAllowedUri(url.href, protocols)) {
+			return url.href;
+		}
+	} catch {
+		// If URL creation fails, it's considered invalid
+	}
+	return "#";
 }
 
 /**
@@ -413,62 +413,62 @@ export function sanitizeUrl(
  * @returns true if at least one node was updated, false otherwise
  */
 export function updateNodesAttr<A extends string = string, V = unknown>(
-  tr: Transaction,
-  targets: readonly NodeWithPos[],
-  attrName: A,
-  next: V | ((prev: V | undefined) => V | undefined),
+	tr: Transaction,
+	targets: readonly NodeWithPos[],
+	attrName: A,
+	next: V | ((prev: V | undefined) => V | undefined),
 ): boolean {
-  if (!targets.length) return false;
+	if (!targets.length) return false;
 
-  let changed = false;
+	let changed = false;
 
-  for (const { pos } of targets) {
-    // Always re-read from the transaction's current doc
-    const currentNode = tr.doc.nodeAt(pos);
-    if (!currentNode) continue;
+	for (const { pos } of targets) {
+		// Always re-read from the transaction's current doc
+		const currentNode = tr.doc.nodeAt(pos);
+		if (!currentNode) continue;
 
-    const prevValue = (currentNode.attrs as Record<string, unknown>)[
-      attrName
-    ] as V | undefined;
-    const resolvedNext =
-      typeof next === "function"
-        ? (next as (p: V | undefined) => V | undefined)(prevValue)
-        : next;
+		const prevValue = (currentNode.attrs as Record<string, unknown>)[
+			attrName
+		] as V | undefined;
+		const resolvedNext =
+			typeof next === "function"
+				? (next as (p: V | undefined) => V | undefined)(prevValue)
+				: next;
 
-    if (prevValue === resolvedNext) continue;
+		if (prevValue === resolvedNext) continue;
 
-    const nextAttrs: Record<string, unknown> = { ...currentNode.attrs };
-    if (resolvedNext === undefined) {
-      // Remove the key entirely instead of setting null
-      delete nextAttrs[attrName];
-    } else {
-      nextAttrs[attrName] = resolvedNext;
-    }
+		const nextAttrs: Record<string, unknown> = { ...currentNode.attrs };
+		if (resolvedNext === undefined) {
+			// Remove the key entirely instead of setting null
+			delete nextAttrs[attrName];
+		} else {
+			nextAttrs[attrName] = resolvedNext;
+		}
 
-    tr.setNodeMarkup(pos, undefined, nextAttrs);
-    changed = true;
-  }
+		tr.setNodeMarkup(pos, undefined, nextAttrs);
+		changed = true;
+	}
 
-  return changed;
+	return changed;
 }
 
 export function getSelectedBlockNodes(editor: Editor): PMNode[] {
-  const { doc } = editor.state;
-  const { from, to } = editor.state.selection;
+	const { doc } = editor.state;
+	const { from, to } = editor.state.selection;
 
-  const blocks: PMNode[] = [];
-  const seen = new Set<number>();
+	const blocks: PMNode[] = [];
+	const seen = new Set<number>();
 
-  doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isBlock) return;
+	doc.nodesBetween(from, to, (node, pos) => {
+		if (!node.isBlock) return;
 
-    if (!seen.has(pos)) {
-      seen.add(pos);
-      blocks.push(node);
-    }
+		if (!seen.has(pos)) {
+			seen.add(pos);
+			blocks.push(node);
+		}
 
-    return false;
-  });
+		return false;
+	});
 
-  return blocks;
+	return blocks;
 }
