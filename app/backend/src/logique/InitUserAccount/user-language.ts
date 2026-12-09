@@ -4,10 +4,10 @@ import { getOAuthState } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { userSetting } from "../../drizzle/schemas/user-center";
 import {
-  type Lang,
-  type LanguageSource,
-  toLang,
-} from "./01-ensure-default-settings";
+	type Lang,
+	type LanguageSource,
+	toLang,
+} from "./01-ensure-default-data";
 
 /**
  * Language already saved for this email, or `null` when:
@@ -17,37 +17,37 @@ import {
  * Always prepared queries + drizzle `eq()`. No template literals.
  */
 export async function getUserLanguage(email: string): Promise<Lang | null> {
-  const rows = await db
-    .select({ language: userSetting.language })
-    .from(userSetting)
-    .innerJoin(user, eq(userSetting.userId, user.id))
-    .where(eq(user.email, email))
-    .limit(1);
+	const rows = await db
+		.select({ language: userSetting.language })
+		.from(userSetting)
+		.innerJoin(user, eq(userSetting.userId, user.id))
+		.where(eq(user.email, email))
+		.limit(1);
 
-  const lang = rows[0]?.language;
-  return lang ? toLang(lang) : null;
+	const lang = rows[0]?.language;
+	return lang ? toLang(lang) : null;
 }
 
 const STASH_PREFIX = "lang:";
 
 /** Save the chosen language when the link is sent (user not in DB yet). */
 export async function stashSignUpLanguage(
-  email: string,
-  lang: Lang,
-  internalAdapter: {
-    createVerificationValue: (v: {
-      identifier: string;
-      value: string;
-      expiresAt: Date;
-    }) => Promise<unknown>;
-  },
+	email: string,
+	lang: Lang,
+	internalAdapter: {
+		createVerificationValue: (v: {
+			identifier: string;
+			value: string;
+			expiresAt: Date;
+		}) => Promise<unknown>;
+	},
 ): Promise<void> {
-  const payload = {
-    identifier: `${STASH_PREFIX}${email}`,
-    value: lang,
-    expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 min — must cover the magic-link TTL (auth.ts expiresIn: 900)
-  };
-  await internalAdapter.createVerificationValue(payload);
+	const payload = {
+		identifier: `${STASH_PREFIX}${email}`,
+		value: lang,
+		expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 min — must cover the magic-link TTL (auth.ts expiresIn: 900)
+	};
+	await internalAdapter.createVerificationValue(payload);
 }
 
 /**
@@ -58,20 +58,20 @@ export async function stashSignUpLanguage(
  * Returns `null` when missing or expired — the caller decides the fallback.
  */
 export async function consumeStashedLanguage(
-  email: string,
+	email: string,
 ): Promise<Lang | null> {
-  const identifier = `${STASH_PREFIX}${email}`;
-  const rows = await db
-    .select({ value: verification.value, expiresAt: verification.expiresAt })
-    .from(verification)
-    .where(eq(verification.identifier, identifier))
-    .limit(1);
+	const identifier = `${STASH_PREFIX}${email}`;
+	const rows = await db
+		.select({ value: verification.value, expiresAt: verification.expiresAt })
+		.from(verification)
+		.where(eq(verification.identifier, identifier))
+		.limit(1);
 
-  const row = rows[0];
-  // Delete always: an expired stash must not outlive its own read.
-  await db.delete(verification).where(eq(verification.identifier, identifier));
-  if (!row || row.expiresAt.getTime() <= Date.now()) return null;
-  return toLang(row.value);
+	const row = rows[0];
+	// Delete always: an expired stash must not outlive its own read.
+	await db.delete(verification).where(eq(verification.identifier, identifier));
+	if (!row || row.expiresAt.getTime() <= Date.now()) return null;
+	return toLang(row.value);
 }
 
 /**
@@ -87,33 +87,33 @@ export async function consumeStashedLanguage(
  *   there).
  */
 export async function resolveSeedLanguage(
-  email: string,
-  hookCtx?: unknown,
+	email: string,
+	hookCtx?: unknown,
 ): Promise<{ language: Lang; source: LanguageSource }> {
-  // Minimal shape of the context better-auth passes to database hooks.
-  const ctx = hookCtx as
-    | {
-        path?: string;
-      }
-    | undefined;
+	// Minimal shape of the context better-auth passes to database hooks.
+	const ctx = hookCtx as
+		| {
+				path?: string;
+		  }
+		| undefined;
 
-  // 1. Magic link: the stash was set by sendMagicLink. `null` means absent
-  //    or expired — the fallback decision stays here. Read directly from
-  //    the DB: the hook context does not expose internalAdapter.
-  let language = await consumeStashedLanguage(email);
-  let source: LanguageSource = language ? "magic-link-stash" : "fallback";
+	// 1. Magic link: the stash was set by sendMagicLink. `null` means absent
+	//    or expired — the fallback decision stays here. Read directly from
+	//    the DB: the hook context does not expose internalAdapter.
+	let language = await consumeStashedLanguage(email);
+	let source: LanguageSource = language ? "magic-link-stash" : "fallback";
 
-  // 2. OAuth: read back what the before hook parked on /sign-in/social.
-  //    serverContext is server-trusted, but toLang still validates (belt
-  //    and braces).
-  if (!language && ctx?.path?.startsWith("/callback")) {
-    const state = await getOAuthState<{ language?: unknown }>();
-    const stateLang = state?.serverContext?.language;
-    if (stateLang != null) {
-      language = toLang(stateLang);
-      source = "oauth-state";
-    }
-  }
+	// 2. OAuth: read back what the before hook parked on /sign-in/social.
+	//    serverContext is server-trusted, but toLang still validates (belt
+	//    and braces).
+	if (!language && ctx?.path?.startsWith("/callback")) {
+		const state = await getOAuthState<{ language?: unknown }>();
+		const stateLang = state?.serverContext?.language;
+		if (stateLang != null) {
+			language = toLang(stateLang);
+			source = "oauth-state";
+		}
+	}
 
-  return { language: language ?? toLang(null), source };
+	return { language: language ?? toLang(null), source };
 }

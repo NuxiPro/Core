@@ -1,14 +1,14 @@
 {
-  "rsc": false,
-  "tsx": true,
-  "aliases": {
-    "components": "@/src/layout/components",
-    "utils": "@/src/shared/utils",
-    "ui": "@/src/layout/components/ui",
-    "lib": "@/src/shared/lib",
-    "hooks": "@/src/shared/hooks"
-  },
-  "menuColor": "default",
-  "menuAccent": "subtle",
-  "registries": {}
+	"rsc": false,
+	"tsx": true,
+	"aliases": {
+		"components": "@/src/layout/components",
+		"utils": "@/src/shared/utils",
+		"ui": "@/src/layout/components/ui",
+		"lib": "@/src/shared/lib",
+		"hooks": "@/src/shared/hooks"
+	},
+	"menuColor": "default",
+	"menuAccent": "subtle",
+	"registries": {}
 }

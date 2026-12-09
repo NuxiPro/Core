@@ -10,31 +10,31 @@ import { memo } from "react";
 
 // Frontend affine le type générique `unknown` du shared en `ReactNode`
 type EmptyStateProps = Omit<SharedEmptyStateProps, "icon" | "action"> & {
-  icon?: ReactNode;
-  action?: ReactNode;
+	icon?: ReactNode;
+	action?: ReactNode;
 };
 
 export const EmptyState = memo(function EmptyState({
-  icon,
-  title,
-  description,
-  action,
+	icon,
+	title,
+	description,
+	action,
 }: EmptyStateProps) {
-  return (
-    <div className="flex flex-col items-center justify-center h-full px-6 py-10 text-center select-none">
-      {icon && (
-        <div className="mb-2.5 text-text-label dark:text-text-muted-hard">
-          {icon}
-        </div>
-      )}
+	return (
+		<div className="flex flex-col items-center justify-center h-full px-6 py-10 text-center select-none">
+			{icon && (
+				<div className="mb-2.5 text-text-label dark:text-text-muted-hard">
+					{icon}
+				</div>
+			)}
 
-      <h3 className="mb-1 text-sm font-medium text-text-label">{title}</h3>
+			<h3 className="mb-1 text-sm font-medium text-text-label">{title}</h3>
 
-      {description && (
-        <p className="text-xs text-text-muted-hard">{description}</p>
-      )}
+			{description && (
+				<p className="text-xs text-text-muted-hard">{description}</p>
+			)}
 
-      {action && <div className="mt-3">{action}</div>}
-    </div>
-  );
+			{action && <div className="mt-3">{action}</div>}
+		</div>
+	);
 });

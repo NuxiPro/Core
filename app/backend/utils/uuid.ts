@@ -4,5 +4,5 @@ import { randomUUIDv7 } from "bun";
  * Performance maximale pour les Tasks.
  */
 export function uuid() {
-  return randomUUIDv7();
+	return randomUUIDv7();
 }

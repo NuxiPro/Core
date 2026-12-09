@@ -2,33 +2,40 @@
 
 ## Auth (`features/auth/`, `routes/_auth/`)
 
-- Pages: `/login`, `/register`, `/verify-email`. Forms use react-hook-form + zod (`shared/lib/schemas/auth-schemas.ts`).
+- Pages: `/login`, `/register`, `/verify-email`, `/link-expired`. Forms use react-hook-form + zod (`shared/lib/schemas/auth-schemas.ts`).
 - Session from `authClient.useSession`. Protected layout `_dashboard.tsx` loader calls `resolveSession()`, redirects to `/login` if null.
 - After sign-in/out, UI waits with `waitForSession()` before navigating.
 
 ## Board / Kanban (`features/board/`, `routes/_dashboard/kanban*`)
 
-- Board is per project: `/kanban` -> first project, `/kanban/:projectSlug` -> one board, `/kanban/:projectSlug/archive` -> archived tasks.
-- `KanbanBoard` + `column/` (Column, TaskList, ColumnHeader, EmptyState) + `task/modals/` (create/edit) + `dnd/` (drag & drop via dnd-kit).
+- Board is per project: `/kanban` -> first project, `/kanban/:projectSlug` -> one board, `/kanban/:projectSlug/archive` -> archived tasks, `/kanban/:projectSlug/settings` -> project settings.
+- `KanbanBoard` + `column/` (Column, TaskList, ColumnHeader, EmptyState) + `task/modals/` (create/edit) + `dnd/` (drag & drop via dnd-kit, `useKanbanDnd`).
 - Move = `moveTask(id, { colId, overTaskId, insertBefore })`. Client validates `colId`/`overTaskId` format, server computes position.
-- List uses light `TaskSummary`; detail modal lazy-loads full `Task`.
+- List uses light `TaskSummary`; detail modal lazy-loads full `Task` (`useTaskDetail`).
 
 ## Workspaces & Projects (`board/api/workspaces.ts`, `board/api/projects.ts`)
 
-- `/` loader: no workspace -> redirect `/onboarding`, else -> `/kanban`.
-- Sidebar lists projects (`nav-projects.tsx`), create via `new-project-dialog.tsx`.
+- `/` loader gate: **no project -> `/onboarding`, else -> `/kanban`**. Derived from the API only (`getProjects()`), never from localStorage — identical on every browser and impossible to clear by accident.
+- Sidebar lists projects (`nav-projects.tsx`), create via `new-project-dialog.tsx`; `new-workspace-dialog.tsx` creates extra workspaces on demand.
 
 ## Archive (`features/archive/`)
 
-- `ArchiveSheet` + `api.ts`. Separate route under project slug.
+- One sheet per project (`/kanban/:projectSlug/archive`), cache key `["archived", projectId]`.
+- Files: `ArchiveSheet` (orchestration), `ArchiveRow` (one row + the restore skeleton), `GroupHeader`, `ArchiveListSkeleton`, `archive-dates.ts` (grouping/filter helpers), `ArchiveTaskDialog`, `api/ArchiveApi.ts`. Details in `features/archive/README.md`.
+- Restore contract: `onRestore(id)` returns a promise (row shows the board's task skeleton, then a ✓ beat), `onRestoreSettled()` invalidates `["archived", projectId]` + `["board", projectId]` **after** the confirmation beat — never move the invalidation into `onRestore`.
 
 ## Onboarding (`features/onboarding/`, `routes/onboarding.tsx`)
 
-- `OnboardingWizard` with steps (`WelcomeStep`, `WorkspaceStep`). First-run setup for workspace.
+- Gate: the route loaders send users with **0 projects** to `/onboarding` and skip it once a project exists (see Workspaces & Projects above).
+- `OnboardingWizard` + `steps/ProjectStep`: name the first project → fetches the seeded default workspace → `createProject` → caches `["projects"]` → patches `archiveMode: "instant"` (non-blocking) → `/kanban`.
+
+## Project settings (`features/project-settings/`)
+
+- `/kanban/:projectSlug/settings`: rename the project (`updateProject`) and the danger zone (`DeleteProjectDialog`). Updates flow through the `["projects"]` cache.
 
 ## Settings (`features/settings/`)
 
-- `SettingsDialog` with tabs (General, Profile, Security) + `hooks/useSettings.ts` + `api/` (update-general/profile/notifications). Theme via `useTheme`, language sync via `useSyncLanguage`.
+- `SettingsDialog` with tabs (General, Profile, Archiving) + `hooks/useSettings.ts` + `api/settings.ts` (`getSettings` / `patchSettings` on the `user_setting` row). Theme via `useTheme`, language sync via `useSyncLanguage`.
 
 ## i18n (`features/i18n/`)
 

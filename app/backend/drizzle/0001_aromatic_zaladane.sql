@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "cards_userId_projectId_position_uniq" ON "cards" USING btree ("user_id","project_id","task_position");

@@ -5,37 +5,37 @@ import { cn } from "@/src/shared/lib/tiptap-utils";
 import "@layout/components/tiptap-kit/tiptap-ui-primitive/card/card.scss";
 
 const Card = forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
-  ({ className, ...props }, ref) => {
-    return (
-      <div ref={ref} className={cn("tiptap-card", className)} {...props} />
-    );
-  },
+	({ className, ...props }, ref) => {
+		return (
+			<div ref={ref} className={cn("tiptap-card", className)} {...props} />
+		);
+	},
 );
 Card.displayName = "Card";
 
 const CardBody = forwardRef<HTMLDivElement, React.ComponentProps<"div">>(
-  ({ className, ...props }, ref) => {
-    return (
-      <div ref={ref} className={cn("tiptap-card-body", className)} {...props} />
-    );
-  },
+	({ className, ...props }, ref) => {
+		return (
+			<div ref={ref} className={cn("tiptap-card-body", className)} {...props} />
+		);
+	},
 );
 CardBody.displayName = "CardBody";
 
 const CardItemGroup = forwardRef<
-  HTMLDivElement,
-  React.ComponentProps<"div"> & {
-    orientation?: "horizontal" | "vertical";
-  }
+	HTMLDivElement,
+	React.ComponentProps<"div"> & {
+		orientation?: "horizontal" | "vertical";
+	}
 >(({ className, orientation = "vertical", ...props }, ref) => {
-  return (
-    <div
-      ref={ref}
-      data-orientation={orientation}
-      className={cn("tiptap-card-item-group", className)}
-      {...props}
-    />
-  );
+	return (
+		<div
+			ref={ref}
+			data-orientation={orientation}
+			className={cn("tiptap-card-item-group", className)}
+			{...props}
+		/>
+	);
 });
 CardItemGroup.displayName = "CardItemGroup";
 

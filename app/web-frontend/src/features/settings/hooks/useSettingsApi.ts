@@ -1,8 +1,8 @@
 import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
+	keepPreviousData,
+	useMutation,
+	useQuery,
+	useQueryClient,
 } from "@tanstack/react-query";
 import { getSettings, patchSettings, type UserSettings } from "../api/settings";
 
@@ -14,25 +14,25 @@ import { getSettings, patchSettings, type UserSettings } from "../api/settings";
  * l'ordre de montage. En partageant ce même objet, l'ordre n'a plus d'effet.
  */
 export const settingsQueryBase = {
-  queryKey: ["settings"],
-  queryFn: getSettings,
-  // Cache jamais stale : une fois les réglages chargés, aucun GET ne repart
-  // tant qu'aucune modification n'a eu lieu. La seule re-synchronisation
-  // passe par `useUpdateSettings`, qui invalide ce cache après le PATCH
-  // → exactement un GET en plus par modification.
-  staleTime: Infinity,
-  gcTime: Infinity,
-  refetchOnMount: false,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
+	queryKey: ["settings"],
+	queryFn: getSettings,
+	// Cache jamais stale : une fois les réglages chargés, aucun GET ne repart
+	// tant qu'aucune modification n'a eu lieu. La seule re-synchronisation
+	// passe par `useUpdateSettings`, qui invalide ce cache après le PATCH
+	// → exactement un GET en plus par modification.
+	staleTime: Infinity,
+	gcTime: Infinity,
+	refetchOnMount: false,
+	refetchOnWindowFocus: false,
+	refetchOnReconnect: false,
 } as const;
 
 export function useSettingsQuery(open: boolean) {
-  return useQuery({
-    ...settingsQueryBase,
-    enabled: open,
-    placeholderData: keepPreviousData,
-  });
+	return useQuery({
+		...settingsQueryBase,
+		enabled: open,
+		placeholderData: keepPreviousData,
+	});
 }
 
 /**
@@ -42,18 +42,18 @@ export function useSettingsQuery(open: boolean) {
  * dé-dupliquées par TanStack Query).
  */
 export function useUpdateSettings() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: patchSettings,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["settings"] }),
-  });
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: patchSettings,
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["settings"] }),
+	});
 }
 
 /** Tranche « Général » — même cache, projection via data (sélection dans le composant). */
 export function useGeneralSettings(open: boolean) {
-  const { data: settings, isLoading } = useSettingsQuery(open);
-  return { settings, isLoading } satisfies {
-    settings: UserSettings | undefined;
-    isLoading: boolean;
-  };
+	const { data: settings, isLoading } = useSettingsQuery(open);
+	return { settings, isLoading } satisfies {
+		settings: UserSettings | undefined;
+		isLoading: boolean;
+	};
 }

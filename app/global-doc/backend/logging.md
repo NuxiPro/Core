@@ -7,7 +7,7 @@ Single source: `app/backend/src/logique/logging/logger.ts`, backed by tslog. Use
 ```ts
 import { createLogger } from "@backend/src/logique/logging/logger";
 
-const log = createLogger("matrice/create");
+const log = createLogger("kanban/create");
 
 log.info("Task created", { id });
 log.warn("Slow query", { ms });
@@ -17,7 +17,7 @@ log.alert("Repeated security refusals", { userId, route });
 ```
 
 1. Import `createLogger`.
-2. Create one `const log` per file with the module name (e.g. `"matrice/create"`, `"purge-user/"`, `"http"`, `"db"`).
+2. Create one `const log` per file with the module name (e.g. `"kanban/create"`, `"purge-user/"`, `"http"`, `"db"`).
 3. Log with `log.info` / `log.warn` / `log.error` / `log.debug` / `log.alert`.
 
 ## Levels
@@ -39,7 +39,7 @@ Development uses readable console output; production writes JSON lines. Sensitiv
 Registered once (`.use("*", httpLogger())`). After each response it writes one line:
 
 ```
-PATCH /api/v1/matrice/updateTask/abc → 200 (12ms)
+PATCH /api/v1/kanban/updateTask/abc → 200 (12ms)
 ```
 
 2xx/3xx → `info`, 4xx → `warn`, 5xx → `error`. Production therefore retains 5xx responses; routine traffic and 4xx warnings stay development-only.

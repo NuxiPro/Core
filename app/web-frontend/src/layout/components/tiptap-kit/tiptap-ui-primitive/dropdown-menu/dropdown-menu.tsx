@@ -4,81 +4,81 @@ import { cn } from "@/src/shared/lib/tiptap-utils";
 import "@layout/components/tiptap-kit/tiptap-ui-primitive/dropdown-menu/dropdown-menu.scss";
 
 function DropdownMenu({
-  ...props
+	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return (
-    <DropdownMenuPrimitive.Root data-slot="tiptap-dropdown-menu" {...props} />
-  );
+	return (
+		<DropdownMenuPrimitive.Root data-slot="tiptap-dropdown-menu" {...props} />
+	);
 }
 
 function DropdownMenuTrigger({
-  ...props
+	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  return (
-    <DropdownMenuPrimitive.Trigger
-      data-slot="tiptap-dropdown-menu-trigger"
-      {...props}
-    />
-  );
+	return (
+		<DropdownMenuPrimitive.Trigger
+			data-slot="tiptap-dropdown-menu-trigger"
+			{...props}
+		/>
+	);
 }
 
 function DropdownMenuContent({
-  className,
-  align = "start",
-  sideOffset = 4,
-  ...props
+	className,
+	align = "start",
+	sideOffset = 4,
+	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        data-slot="tiptap-dropdown-menu-content"
-        sideOffset={sideOffset}
-        align={align}
-        className={cn("tiptap-dropdown-menu-content", className)}
-        onCloseAutoFocus={(e) => e.preventDefault()}
-        {...props}
-      />
-    </DropdownMenuPrimitive.Portal>
-  );
+	return (
+		<DropdownMenuPrimitive.Portal>
+			<DropdownMenuPrimitive.Content
+				data-slot="tiptap-dropdown-menu-content"
+				sideOffset={sideOffset}
+				align={align}
+				className={cn("tiptap-dropdown-menu-content", className)}
+				onCloseAutoFocus={(e) => e.preventDefault()}
+				{...props}
+			/>
+		</DropdownMenuPrimitive.Portal>
+	);
 }
 
 function DropdownMenuGroup({
-  className,
-  ...props
+	className,
+	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
-  return (
-    <DropdownMenuPrimitive.Group
-      data-slot="tiptap-dropdown-menu-group"
-      className={cn("tiptap-dropdown-menu-group", className)}
-      {...props}
-    />
-  );
+	return (
+		<DropdownMenuPrimitive.Group
+			data-slot="tiptap-dropdown-menu-group"
+			className={cn("tiptap-dropdown-menu-group", className)}
+			{...props}
+		/>
+	);
 }
 
 function DropdownMenuItem({
-  className,
-  inset,
-  variant = "default",
-  ...props
+	className,
+	inset,
+	variant = "default",
+	...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
-  inset?: boolean;
-  variant?: "default" | "destructive";
+	inset?: boolean;
+	variant?: "default" | "destructive";
 }) {
-  return (
-    <DropdownMenuPrimitive.Item
-      data-slot="tiptap-dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      className={cn("tiptap-dropdown-menu-item", className)}
-      {...props}
-    />
-  );
+	return (
+		<DropdownMenuPrimitive.Item
+			data-slot="tiptap-dropdown-menu-item"
+			data-inset={inset}
+			data-variant={variant}
+			className={cn("tiptap-dropdown-menu-item", className)}
+			{...props}
+		/>
+	);
 }
 
 export {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
 };

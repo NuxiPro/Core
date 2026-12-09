@@ -12,29 +12,29 @@ import { settingsQueryBase } from "@/src/features/settings/hooks/useSettingsApi"
  * conséquence (sinon : war des options, refetch non déterministes).
  */
 export function useSyncLanguage() {
-  const {
-    data: language,
-    error,
-    isPending,
-  } = useQuery({
-    ...settingsQueryBase,
-    select: (s: UserSettings) => s.language,
-  });
+	const {
+		data: language,
+		error,
+		isPending,
+	} = useQuery({
+		...settingsQueryBase,
+		select: (s: UserSettings) => s.language,
+	});
 
-  useEffect(() => {
-    if (isPending) {
-      return;
-    }
+	useEffect(() => {
+		if (isPending) {
+			return;
+		}
 
-    if (error) {
-      if (import.meta.env.DEV) {
-        console.warn("Failed to retrieve server language");
-      }
-      return;
-    }
+		if (error) {
+			if (import.meta.env.DEV) {
+				console.warn("Failed to retrieve server language");
+			}
+			return;
+		}
 
-    if (language && language !== i18n.language) {
-      void i18n.changeLanguage(language);
-    }
-  }, [error, isPending, language]);
+		if (language && language !== i18n.language) {
+			void i18n.changeLanguage(language);
+		}
+	}, [error, isPending, language]);
 }

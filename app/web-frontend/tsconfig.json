@@ -1,38 +1,45 @@
 {
-  "compilerOptions": {
-    "noEmit": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "target": "ESNext",
-    "ignoreDeprecations": "5.0",
+	"compilerOptions": {
+		"noEmit": true,
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"resolveJsonModule": true,
+		"target": "ESNext",
+		"ignoreDeprecations": "5.0",
 
-    "paths": {
-      "@/*": ["./*"],
-      "@src/*": ["./src/*"],
-      "@backend/*": ["../backend/*"],
-      "@packages/*": ["../../packages/*"],
-      "@layout/*": ["./src/layout/*"],
-      "@board/*":["./src/features/board/*"]
-    },
+		"paths": {
+			"@/*": ["./*"],
+			"@src/*": ["./src/*"],
+			"@backend/*": ["../backend/*"],
+			"@packages/*": ["../../packages/*"],
+			"@layout/*": ["./src/layout/*"],
+			"@board/*": ["./src/features/board/*"]
+		},
 
-    // On ajoute "bun" pour que les commandes Bun soient reconnues
-    "types": ["vite-plus/client", "bun", "vite-plus/test/globals"],
+		// On ajoute "bun" pour que les commandes Bun soient reconnues
+		"types": ["vite-plus/client", "bun", "vite-plus/test/globals"],
 
-    "allowImportingTsExtensions": true,
+		"allowImportingTsExtensions": true,
 
-    "sourceMap": true,
-    "strict": true,
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "allowJs": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": true,
-    "exactOptionalPropertyTypes": true
-  },
+		"sourceMap": true,
+		"strict": true,
+		"jsx": "react-jsx",
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"skipLibCheck": true,
+		"allowJs": true,
+		"forceConsistentCasingInFileNames": true,
+		"noImplicitAny": true,
+		"exactOptionalPropertyTypes": true
+	},
 
-  "include": [".", "src"],
-  "exclude": ["node_modules", "dist", "local", ".wrangler", ".tanstack", "local"]
+	"include": [".", "src"],
+	"exclude": [
+		"node_modules",
+		"dist",
+		"local",
+		".wrangler",
+		".tanstack",
+		"local"
+	]
 }

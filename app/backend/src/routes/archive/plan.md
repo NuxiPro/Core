@@ -35,9 +35,9 @@ dates ISO, logger par rôle.
 
 ## 3. Contrats (schémas Zod — `archive.schemas.ts`)
 
-| Schéma | Contenu | Servi par |
-|---|---|---|
-| `ArchivedTaskSummaryResponse` **(nouveau)** | `id`, `title`, `archivedAt` | liste |
+| Schéma                                      | Contenu                     | Servi par                    |
+| ------------------------------------------- | --------------------------- | ---------------------------- |
+| `ArchivedTaskSummaryResponse` **(nouveau)** | `id`, `title`, `archivedAt` | liste                        |
 | `ArchivedTaskResponse` (existant, inchangé) | tout, `description` incluse | détail + réponse 201 du POST |
 
 - La liste perd `description`, `projectId`, `userId`, `createdAt` —
@@ -59,9 +59,9 @@ dates ISO, logger par rôle.
 ```ts
 // GET /getArchive/{id} — full detail (description included), loaded on click.
 export const getArchiveDetailRoute = createRoute({
-  method: "get",
-  path: "/getArchive/{id}",
-  // … mêmes réponses que les routes sœurs : 200 / 401 / 403 / 404 / 500
+	method: "get",
+	path: "/getArchive/{id}",
+	// … mêmes réponses que les routes sœurs : 200 / 401 / 403 / 404 / 500
 });
 ```
 

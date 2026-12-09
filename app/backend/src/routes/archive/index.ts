@@ -1,11 +1,11 @@
 import { createOpenAPIHono } from "@backend/src/openapi";
 import {
-  archiveTaskRoute,
-  deleteArchiveRoute,
-  getArchiveRoute,
-  getArchivesRoute,
-  restoreArchiveRoute,
-  updateArchiveRoute,
+	archiveTaskRoute,
+	deleteArchiveRoute,
+	getArchiveRoute,
+	getArchivesRoute,
+	restoreArchiveRoute,
+	updateArchiveRoute,
 } from "./archive.router";
 import { archiveTaskHandler } from "./controler/archive-task";
 import { deleteArchiveHandler } from "./controler/deleted-archive";
@@ -19,9 +19,9 @@ import { updateArchiveHandler } from "./controler/update-archive";
  * handlers registered via .openapi() (no sub-app .route()).
  */
 export const archiveModule = createOpenAPIHono()
-  .openapi(archiveTaskRoute, archiveTaskHandler)
-  .openapi(getArchivesRoute, getArchivesHandler)
-  .openapi(getArchiveRoute, getArchiveHandler)
-  .openapi(updateArchiveRoute, updateArchiveHandler)
-  .openapi(restoreArchiveRoute, restoreArchiveHandler)
-  .openapi(deleteArchiveRoute, deleteArchiveHandler);
+	.openapi(archiveTaskRoute, archiveTaskHandler)
+	.openapi(getArchivesRoute, getArchivesHandler)
+	.openapi(getArchiveRoute, getArchiveHandler)
+	.openapi(updateArchiveRoute, updateArchiveHandler)
+	.openapi(restoreArchiveRoute, restoreArchiveHandler)
+	.openapi(deleteArchiveRoute, deleteArchiveHandler);

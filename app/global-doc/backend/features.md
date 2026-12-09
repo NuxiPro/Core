@@ -1,18 +1,18 @@
 # Features
 
-## Auth (`auth/auth.ts`, tables `user`/`session`/`account`/`verification`)
+## Auth (`src/auth.ts`, tables `user`/`session`/`account`/`verification`)
 
-- Email + password, magic-link (email via Loops), Google and GitHub OAuth.
-- Email verification expires after 1 hour, auto sign-in after verification, redirects to `/onboarding`.
-- Default role is `workspaceOwner`. Roles `admin` / `workspaceOwner` / `restricted` are defined in `auth/permissions.ts`.
-- Rate limit 20 requests / 2 min. Deleting a user cascades to sessions + accounts. Details in `auth.md`.
-- Note: the `organization` plugin is imported but not registered. Human decision needed: register it or remove the import.
+- Email + password, magic-link (email in production, URL printed in the terminal locally), Google and GitHub OAuth (each enabled only when its env credentials are present).
+- Email verification expires after 1 hour, auto sign-in after verification, redirects to `/onboarding`. Magic-link tokens expire after 15 minutes; sessions last 7 days.
+- Roles `admin` / `user` / `restricted` are defined in `src/permissions.ts` and checked per route with `requirePermission` (`src/lib/auth-middleware.ts`).
+- Rate limit on `/auth/*` (better-auth, 20 requests / 2 min). Deleting a user cascades to sessions + accounts. Details in `auth.md`.
+- Rate limit on business routes: per-user, see `rate-limiting.md`.
 
-## Tasks (`routes/matrice/`)
+## Tasks (`routes/kanban/`)
 
 - Scoped per project: creation takes `{projectId}`, list requires `projectId` in query.
 - Detail loads one task by ID. Update edits title/description only; moving is a separate endpoint.
-- Move (`updateTaskPosition`) takes `{ colId, overTaskId, insertBefore }`. The server validates ownership, resolves neighbors and computes the new position. Never let the client send positions.
+- Move (`updateTaskPosition`) takes `{ colId, overTaskId, insertBefore }`. The server validates ownership, resolves neighbors and computes the new position. Never let the client send positions. Details in `task-position-security.md`.
 - Instant archive mode: when the target column is `Done` and `user_setting.archive_mode = "instant"`, the move endpoint archives the task instead of storing it — response `{ success, archived: true }`, no position. Shared helper: `logique/archive/archive-card.ts` (`archiveCard`, `getArchiveMode`), also used by `POST /newArchive` and reserved for the future time-based sweep. The client never decides this (zero trust).
 
 ## Projects (`routes/projects/`)
@@ -22,19 +22,27 @@
 
 ## Workspaces (`routes/workspace/`)
 
-- List, create, get by ID. A user with no workspace is sent to onboarding by the frontend.
+- List, create, get by ID.
+- Every account gets one default workspace at creation (`"My Workspace"`, seeded — see `seeding.md`). The frontend uses it as the `workspaceId` for the first project.
 
 ## Archive (`routes/archive/`)
 
-- Full CRUD: `POST /{projectId}/newArchive`, `GET /getArchives`, `PATCH /restoreArchive/{id}`, `DELETE /deletedArchive/{id}` — all scoped by `userId`, transactional move between `cards` and `archived_cards`.
+- Full CRUD: `POST /{projectId}/newArchive`, `GET /getArchives`, `GET /getArchive/{id}`, `PATCH /updateArchive/{id}`, `PATCH /restoreArchive/{id}`, `DELETE /deletedArchive/{id}` — all scoped by `userId`, transactional move between `cards` and `archived_cards`.
 - `logique/archive/archive-card.ts` holds the one archiving transaction every path reuses (explicit archive route, instant-mode drop, later the lazy sweep).
-- Restore puts the task back at the end of "To Do". Frontend: `features/archive/` (API + `ArchiveSheet`, cache key `["archived", projectId]`).
+- Restore puts the task back at the end of "To Do". Frontend: `features/archive/` (cache key `["archived", projectId]`).
 
-## Cron (`lib/`)
+## Settings (`routes/setting/`)
 
-- `Bun.cron` runs `purge-users` every 2 days at 06:00: deletes users with `emailVerified=false` older than 2 days, in batches of 500 with 1s pause, guarded against overlapping runs. Removed on shutdown.
-- Chain: `CronCenter.ts` registers → `cron-handler.ts` dispatches `scheduled()` → `cron/purge-users.ts` does the work. Never delete these files or the `user_cron_cleanup_idx` index.
+- `GET /getSettings` / `PATCH /patchSettings` on the `user_setting` row: theme, language, archive mode and delay. The frontend dialog and the onboarding patch both go through these two endpoints.
+
+## Seeding (`logique/InitUserAccount/`)
+
+- Default rows are created once per account, right after user creation. Details in `seeding.md`.
+
+## Cron (`lib/cron/`)
+
+- `Bun.cron` via the `CRONS` registry: unverified accounts (>2 days) every 2 days, sessions older than 30 days monthly. Details in `cron.md`.
 
 ## Logging
 
-- All backend modules, including `server.ts`, use `src/logique/logging/logger.ts` (tslog). The shared logger was removed; `alert` remains available for security events.
+- All backend modules, including `server.ts`, use `src/logique/logging/logger.ts` (tslog). Details in `logging.md`.

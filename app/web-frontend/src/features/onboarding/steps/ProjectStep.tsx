@@ -1,5 +1,6 @@
 /**
- * Collect the required workspace name and show the default archive behavior.
+ * Collect the required project name and show the default archive behavior.
+ * This screen is the last step before the board loads.
  */
 
 import { Archive, Briefcase, Check, CornerDownLeft } from "lucide-react";
@@ -8,17 +9,17 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/src/layout/components/ui/button";
 import { Input } from "@/src/layout/components/ui/input";
 
-interface WorkspaceStepProps {
+interface ProjectStepProps {
   initialName?: string;
   onSubmit: (name: string) => void;
   isSubmitting: boolean;
 }
 
-export function WorkspaceStep({
+export function ProjectStep({
   initialName = "",
   onSubmit,
   isSubmitting,
-}: WorkspaceStepProps) {
+}: ProjectStepProps) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [shake, setShake] = useState(false);
@@ -52,15 +53,15 @@ export function WorkspaceStep({
 
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary text-balance">
-              {t("onboarding.workspaceTitle")}
+              {t("onboarding.projectTitle")}
             </h1>
             <p className="text-sm text-text-label leading-relaxed text-pretty">
-              {t("onboarding.workspaceDescription")}
+              {t("onboarding.projectDescription")}
             </p>
           </div>
         </div>
 
-        {/* Workspace name */}
+        {/* Project name */}
         <div
           className={`space-y-3 motion-safe:animate-[fadeInUp_0.45s_ease-out_0.15s_both] ${
             shake ? "animate-[shake_0.28s_ease-in-out]" : ""
@@ -71,12 +72,12 @@ export function WorkspaceStep({
               ref={inputRef}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t("onboarding.workspacePlaceholder")}
+              placeholder={t("onboarding.projectPlaceholder")}
               maxLength={30}
               autoFocus
               autoComplete="off"
               spellCheck={false}
-              aria-label={t("onboarding.workspaceTitle")}
+              aria-label={t("onboarding.projectTitle")}
               className="h-11 px-3.5 pr-12 bg-surface-card/80 border-input text-text-primary placeholder:text-text-muted-hard rounded-lg text-[15px] text-left shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)] focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary focus-visible:bg-surface-card transition-all duration-150"
             />
             {/* Show the counter only near its limit. */}
@@ -112,7 +113,7 @@ export function WorkspaceStep({
             </div>
           </div>
 
-          {/* Continue to workspace creation. */}
+          {/* Continue to project creation. */}
           <Button
             type="submit"
             disabled={!isValid || isSubmitting}
@@ -121,7 +122,7 @@ export function WorkspaceStep({
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <span className="h-3.5 w-3.5 border-2 border-surface-root/30 border-t-surface-root rounded-full animate-spin" />
-                {t("onboarding.workspaceCreate")}
+                {t("onboarding.projectCreate")}
               </span>
             ) : (
               <>

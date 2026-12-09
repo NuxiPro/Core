@@ -12,73 +12,73 @@ import { useCallback, useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 // --- Lib ---
 import {
-  isExtensionAvailable,
-  isMarkInSchema,
-  isNodeTypeSelected,
+	isExtensionAvailable,
+	isMarkInSchema,
+	isNodeTypeSelected,
 } from "@/src/shared/lib/tiptap-utils";
 
 export const COLOR_HIGHLIGHT_SHORTCUT_KEY = "mod+shift+h";
 export const HIGHLIGHT_COLORS = [
-  {
-    label: "Default background",
-    value: "var(--tt-bg-color)",
-    colorValue: "#ffffff",
-    border: "var(--tt-bg-color-contrast)",
-  },
-  {
-    label: "Gray background",
-    value: "var(--tt-color-highlight-gray)",
-    colorValue: "#f8f8f7",
-    border: "var(--tt-color-highlight-gray-contrast)",
-  },
-  {
-    label: "Brown background",
-    value: "var(--tt-color-highlight-brown)",
-    colorValue: "#f4eeee",
-    border: "var(--tt-color-highlight-brown-contrast)",
-  },
-  {
-    label: "Orange background",
-    value: "var(--tt-color-highlight-orange)",
-    colorValue: "#fbecdd",
-    border: "var(--tt-color-highlight-orange-contrast)",
-  },
-  {
-    label: "Yellow background",
-    value: "var(--tt-color-highlight-yellow)",
-    colorValue: "#fef9c3",
-    border: "var(--tt-color-highlight-yellow-contrast)",
-  },
-  {
-    label: "Green background",
-    value: "var(--tt-color-highlight-green)",
-    colorValue: "#dcfce7",
-    border: "var(--tt-color-highlight-green-contrast)",
-  },
-  {
-    label: "Blue background",
-    value: "var(--tt-color-highlight-blue)",
-    colorValue: "#e0f2fe",
-    border: "var(--tt-color-highlight-blue-contrast)",
-  },
-  {
-    label: "Purple background",
-    value: "var(--tt-color-highlight-purple)",
-    colorValue: "#f3e8ff",
-    border: "var(--tt-color-highlight-purple-contrast)",
-  },
-  {
-    label: "Pink background",
-    value: "var(--tt-color-highlight-pink)",
-    colorValue: "#fcf1f6",
-    border: "var(--tt-color-highlight-pink-contrast)",
-  },
-  {
-    label: "Red background",
-    value: "var(--tt-color-highlight-red)",
-    colorValue: "#ffe4e6",
-    border: "var(--tt-color-highlight-red-contrast)",
-  },
+	{
+		label: "Default background",
+		value: "var(--tt-bg-color)",
+		colorValue: "#ffffff",
+		border: "var(--tt-bg-color-contrast)",
+	},
+	{
+		label: "Gray background",
+		value: "var(--tt-color-highlight-gray)",
+		colorValue: "#f8f8f7",
+		border: "var(--tt-color-highlight-gray-contrast)",
+	},
+	{
+		label: "Brown background",
+		value: "var(--tt-color-highlight-brown)",
+		colorValue: "#f4eeee",
+		border: "var(--tt-color-highlight-brown-contrast)",
+	},
+	{
+		label: "Orange background",
+		value: "var(--tt-color-highlight-orange)",
+		colorValue: "#fbecdd",
+		border: "var(--tt-color-highlight-orange-contrast)",
+	},
+	{
+		label: "Yellow background",
+		value: "var(--tt-color-highlight-yellow)",
+		colorValue: "#fef9c3",
+		border: "var(--tt-color-highlight-yellow-contrast)",
+	},
+	{
+		label: "Green background",
+		value: "var(--tt-color-highlight-green)",
+		colorValue: "#dcfce7",
+		border: "var(--tt-color-highlight-green-contrast)",
+	},
+	{
+		label: "Blue background",
+		value: "var(--tt-color-highlight-blue)",
+		colorValue: "#e0f2fe",
+		border: "var(--tt-color-highlight-blue-contrast)",
+	},
+	{
+		label: "Purple background",
+		value: "var(--tt-color-highlight-purple)",
+		colorValue: "#f3e8ff",
+		border: "var(--tt-color-highlight-purple-contrast)",
+	},
+	{
+		label: "Pink background",
+		value: "var(--tt-color-highlight-pink)",
+		colorValue: "#fcf1f6",
+		border: "var(--tt-color-highlight-pink-contrast)",
+	},
+	{
+		label: "Red background",
+		value: "var(--tt-color-highlight-red)",
+		colorValue: "#ffe4e6",
+		border: "var(--tt-color-highlight-red-contrast)",
+	},
 ];
 export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
 
@@ -88,295 +88,295 @@ type HighlightMode = "mark" | "node";
  * Configuration for the color highlight functionality
  */
 export interface UseColorHighlightConfig {
-  /**
-   * The Tiptap editor instance.
-   */
-  editor?: Editor | null | undefined;
-  /**
-   * The color to apply when toggling the highlight.
-   */
-  highlightColor?: string | undefined;
-  /**
-   * Optional label to display alongside the icon.
-   */
-  label?: string | undefined;
-  /**
-   * Whether the button should hide when the mark is not available.
-   * @default false
-   */
-  hideWhenUnavailable?: boolean | undefined;
-  /**
-   * The highlighting mode to use.
-   * - "mark": Uses the highlight mark extension (default)
-   * - "node": Uses the node background extension
-   * @default "mark"
-   */
-  mode?: HighlightMode | undefined;
-  /**
-   * When true, uses the actual color value (colorValue) instead of CSS variable (value).
-   * @default false
-   */
-  useColorValue?: boolean | undefined;
-  /**
-   * Called when the highlight is applied.
-   */
-  onApplied?:
-    | (({
-        color,
-        label,
-        mode,
-      }: {
-        color: string;
-        label: string;
-        mode: HighlightMode;
-      }) => void)
-    | undefined;
+	/**
+	 * The Tiptap editor instance.
+	 */
+	editor?: Editor | null | undefined;
+	/**
+	 * The color to apply when toggling the highlight.
+	 */
+	highlightColor?: string | undefined;
+	/**
+	 * Optional label to display alongside the icon.
+	 */
+	label?: string | undefined;
+	/**
+	 * Whether the button should hide when the mark is not available.
+	 * @default false
+	 */
+	hideWhenUnavailable?: boolean | undefined;
+	/**
+	 * The highlighting mode to use.
+	 * - "mark": Uses the highlight mark extension (default)
+	 * - "node": Uses the node background extension
+	 * @default "mark"
+	 */
+	mode?: HighlightMode | undefined;
+	/**
+	 * When true, uses the actual color value (colorValue) instead of CSS variable (value).
+	 * @default false
+	 */
+	useColorValue?: boolean | undefined;
+	/**
+	 * Called when the highlight is applied.
+	 */
+	onApplied?:
+		| (({
+				color,
+				label,
+				mode,
+		  }: {
+				color: string;
+				label: string;
+				mode: HighlightMode;
+		  }) => void)
+		| undefined;
 }
 
 export function pickHighlightColorsByValue(values: string[]) {
-  const colorMap = new Map(
-    HIGHLIGHT_COLORS.map((color) => [color.value, color]),
-  );
-  return values
-    .map((value) => colorMap.get(value))
-    .filter((color): color is (typeof HIGHLIGHT_COLORS)[number] => !!color);
+	const colorMap = new Map(
+		HIGHLIGHT_COLORS.map((color) => [color.value, color]),
+	);
+	return values
+		.map((value) => colorMap.get(value))
+		.filter((color): color is (typeof HIGHLIGHT_COLORS)[number] => !!color);
 }
 
 /**
  * Gets the appropriate color value based on configuration
  */
 function getHighlightColorValue(
-  color: string,
-  useColorValue: boolean = false,
+	color: string,
+	useColorValue: boolean = false,
 ): string {
-  if (!useColorValue) return color;
+	if (!useColorValue) return color;
 
-  const colorItem = HIGHLIGHT_COLORS.find(
-    (c) => c.value === color || c.colorValue === color,
-  );
-  return colorItem?.colorValue || color;
+	const colorItem = HIGHLIGHT_COLORS.find(
+		(c) => c.value === color || c.colorValue === color,
+	);
+	return colorItem?.colorValue || color;
 }
 
 /**
  * Checks if highlight can be applied based on the mode and current editor state
  */
 function canColorHighlight(
-  editor: Editor | null,
-  mode: HighlightMode = "mark",
+	editor: Editor | null,
+	mode: HighlightMode = "mark",
 ): boolean {
-  if (!editor || !editor.isEditable) return false;
+	if (!editor || !editor.isEditable) return false;
 
-  if (mode === "mark") {
-    if (
-      !isMarkInSchema("highlight", editor) ||
-      isNodeTypeSelected(editor, ["image"])
-    )
-      return false;
+	if (mode === "mark") {
+		if (
+			!isMarkInSchema("highlight", editor) ||
+			isNodeTypeSelected(editor, ["image"])
+		)
+			return false;
 
-    return editor.can().setMark("highlight");
-  } else {
-    if (!isExtensionAvailable(editor, ["nodeBackground"])) return false;
+		return editor.can().setMark("highlight");
+	} else {
+		if (!isExtensionAvailable(editor, ["nodeBackground"])) return false;
 
-    try {
-      return editor.can().toggleNodeBackgroundColor("test");
-    } catch {
-      return false;
-    }
-  }
+		try {
+			return editor.can().toggleNodeBackgroundColor("test");
+		} catch {
+			return false;
+		}
+	}
 }
 
 /**
  * Checks if highlight is currently active
  */
 function isColorHighlightActive(
-  editor: Editor | null,
-  highlightColor?: string,
-  mode: HighlightMode = "mark",
+	editor: Editor | null,
+	highlightColor?: string,
+	mode: HighlightMode = "mark",
 ): boolean {
-  if (!editor || !editor.isEditable) return false;
+	if (!editor || !editor.isEditable) return false;
 
-  if (mode === "mark") {
-    return highlightColor
-      ? editor.isActive("highlight", { color: highlightColor })
-      : editor.isActive("highlight");
-  } else {
-    if (!highlightColor) return false;
+	if (mode === "mark") {
+		return highlightColor
+			? editor.isActive("highlight", { color: highlightColor })
+			: editor.isActive("highlight");
+	} else {
+		if (!highlightColor) return false;
 
-    try {
-      const { state } = editor;
-      const { selection } = state;
-      const attributeName = getNodeBackgroundAttributeName(editor);
+		try {
+			const { state } = editor;
+			const { selection } = state;
+			const attributeName = getNodeBackgroundAttributeName(editor);
 
-      const $pos = selection.$anchor;
-      for (let depth = $pos.depth; depth >= 0; depth--) {
-        const node = $pos.node(depth);
-        if (node && node.attrs?.[attributeName] === highlightColor) {
-          return true;
-        }
-      }
-      return false;
-    } catch {
-      return false;
-    }
-  }
+			const $pos = selection.$anchor;
+			for (let depth = $pos.depth; depth >= 0; depth--) {
+				const node = $pos.node(depth);
+				if (node && node.attrs?.[attributeName] === highlightColor) {
+					return true;
+				}
+			}
+			return false;
+		} catch {
+			return false;
+		}
+	}
 }
 
 /**
  * Removes highlight based on the mode
  */
 function removeHighlight(
-  editor: Editor | null,
-  mode: HighlightMode = "mark",
+	editor: Editor | null,
+	mode: HighlightMode = "mark",
 ): boolean {
-  if (!editor || !editor.isEditable) return false;
-  if (!canColorHighlight(editor, mode)) return false;
+	if (!editor || !editor.isEditable) return false;
+	if (!canColorHighlight(editor, mode)) return false;
 
-  if (mode === "mark") {
-    return editor.chain().focus().unsetMark("highlight").run();
-  } else {
-    return editor.chain().focus().unsetNodeBackgroundColor().run();
-  }
+	if (mode === "mark") {
+		return editor.chain().focus().unsetMark("highlight").run();
+	} else {
+		return editor.chain().focus().unsetNodeBackgroundColor().run();
+	}
 }
 
 /**
  * Determines if the highlight button should be shown
  */
 function shouldShowButton(props: {
-  editor: Editor | null;
-  hideWhenUnavailable: boolean;
-  mode: HighlightMode;
+	editor: Editor | null;
+	hideWhenUnavailable: boolean;
+	mode: HighlightMode;
 }): boolean {
-  const { editor, hideWhenUnavailable, mode } = props;
+	const { editor, hideWhenUnavailable, mode } = props;
 
-  if (!editor) return false;
+	if (!editor) return false;
 
-  if (!hideWhenUnavailable) {
-    return true;
-  }
+	if (!hideWhenUnavailable) {
+		return true;
+	}
 
-  if (!editor.isEditable) return false;
+	if (!editor.isEditable) return false;
 
-  // hideWhenUnavailable=true: check schema/extension availability
-  if (mode === "mark") {
-    if (!isMarkInSchema("highlight", editor)) return false;
-  } else {
-    if (!isExtensionAvailable(editor, ["nodeBackground"])) return false;
-  }
+	// hideWhenUnavailable=true: check schema/extension availability
+	if (mode === "mark") {
+		if (!isMarkInSchema("highlight", editor)) return false;
+	} else {
+		if (!isExtensionAvailable(editor, ["nodeBackground"])) return false;
+	}
 
-  if (!editor.isActive("code")) {
-    return canColorHighlight(editor, mode);
-  }
+	if (!editor.isActive("code")) {
+		return canColorHighlight(editor, mode);
+	}
 
-  return true;
+	return true;
 }
 
 export function useColorHighlight(config: UseColorHighlightConfig) {
-  const {
-    editor: providedEditor,
-    label,
-    highlightColor,
-    hideWhenUnavailable = false,
-    mode = "mark",
-    useColorValue = false,
-    onApplied,
-  } = config;
+	const {
+		editor: providedEditor,
+		label,
+		highlightColor,
+		hideWhenUnavailable = false,
+		mode = "mark",
+		useColorValue = false,
+		onApplied,
+	} = config;
 
-  const { editor } = useTiptapEditor(providedEditor);
-  const isMobile = useIsBreakpoint();
-  const [isVisible, setIsVisible] = useState<boolean>(true);
-  const canColorHighlightState = canColorHighlight(editor, mode);
-  const actualColor = highlightColor
-    ? getHighlightColorValue(highlightColor, useColorValue)
-    : highlightColor;
-  const isActive = isColorHighlightActive(editor, actualColor, mode);
+	const { editor } = useTiptapEditor(providedEditor);
+	const isMobile = useIsBreakpoint();
+	const [isVisible, setIsVisible] = useState<boolean>(true);
+	const canColorHighlightState = canColorHighlight(editor, mode);
+	const actualColor = highlightColor
+		? getHighlightColorValue(highlightColor, useColorValue)
+		: highlightColor;
+	const isActive = isColorHighlightActive(editor, actualColor, mode);
 
-  useEffect(() => {
-    if (!editor) return;
+	useEffect(() => {
+		if (!editor) return;
 
-    const handleSelectionUpdate = () => {
-      setIsVisible(shouldShowButton({ editor, hideWhenUnavailable, mode }));
-    };
+		const handleSelectionUpdate = () => {
+			setIsVisible(shouldShowButton({ editor, hideWhenUnavailable, mode }));
+		};
 
-    handleSelectionUpdate();
+		handleSelectionUpdate();
 
-    editor.on("selectionUpdate", handleSelectionUpdate);
+		editor.on("selectionUpdate", handleSelectionUpdate);
 
-    return () => {
-      editor.off("selectionUpdate", handleSelectionUpdate);
-    };
-  }, [editor, hideWhenUnavailable, mode]);
+		return () => {
+			editor.off("selectionUpdate", handleSelectionUpdate);
+		};
+	}, [editor, hideWhenUnavailable, mode]);
 
-  const handleColorHighlight = useCallback(() => {
-    if (!editor || !canColorHighlightState || !actualColor || !label)
-      return false;
+	const handleColorHighlight = useCallback(() => {
+		if (!editor || !canColorHighlightState || !actualColor || !label)
+			return false;
 
-    if (mode === "mark") {
-      if (editor.state.storedMarks) {
-        const highlightMarkType = editor.schema.marks.highlight;
-        if (highlightMarkType) {
-          editor.view.dispatch(
-            editor.state.tr.removeStoredMark(highlightMarkType),
-          );
-        }
-      }
+		if (mode === "mark") {
+			if (editor.state.storedMarks) {
+				const highlightMarkType = editor.schema.marks.highlight;
+				if (highlightMarkType) {
+					editor.view.dispatch(
+						editor.state.tr.removeStoredMark(highlightMarkType),
+					);
+				}
+			}
 
-      setTimeout(() => {
-        const success = editor
-          .chain()
-          .focus()
-          .toggleHighlight({ color: actualColor })
-          .run();
-        if (success) {
-          onApplied?.({ color: actualColor, label, mode });
-        }
-        return success;
-      }, 0);
+			setTimeout(() => {
+				const success = editor
+					.chain()
+					.focus()
+					.toggleHighlight({ color: actualColor })
+					.run();
+				if (success) {
+					onApplied?.({ color: actualColor, label, mode });
+				}
+				return success;
+			}, 0);
 
-      return true;
-    } else {
-      const success = editor
-        .chain()
-        .focus()
-        .toggleNodeBackgroundColor(actualColor)
-        .run();
+			return true;
+		} else {
+			const success = editor
+				.chain()
+				.focus()
+				.toggleNodeBackgroundColor(actualColor)
+				.run();
 
-      if (success) {
-        onApplied?.({ color: actualColor, label, mode });
-      }
-      return success;
-    }
-  }, [canColorHighlightState, actualColor, editor, label, onApplied, mode]);
+			if (success) {
+				onApplied?.({ color: actualColor, label, mode });
+			}
+			return success;
+		}
+	}, [canColorHighlightState, actualColor, editor, label, onApplied, mode]);
 
-  const handleRemoveHighlight = useCallback(() => {
-    const success = removeHighlight(editor, mode);
-    if (success) {
-      onApplied?.({ color: "", label: "Remove highlight", mode });
-    }
-    return success;
-  }, [editor, onApplied, mode]);
+	const handleRemoveHighlight = useCallback(() => {
+		const success = removeHighlight(editor, mode);
+		if (success) {
+			onApplied?.({ color: "", label: "Remove highlight", mode });
+		}
+		return success;
+	}, [editor, onApplied, mode]);
 
-  useHotkeys(
-    COLOR_HIGHLIGHT_SHORTCUT_KEY,
-    (event) => {
-      event.preventDefault();
-      handleColorHighlight();
-    },
-    {
-      enabled: isVisible && canColorHighlightState,
-      enableOnContentEditable: !isMobile,
-      enableOnFormTags: true,
-    },
-  );
+	useHotkeys(
+		COLOR_HIGHLIGHT_SHORTCUT_KEY,
+		(event) => {
+			event.preventDefault();
+			handleColorHighlight();
+		},
+		{
+			enabled: isVisible && canColorHighlightState,
+			enableOnContentEditable: !isMobile,
+			enableOnFormTags: true,
+		},
+	);
 
-  return {
-    isVisible,
-    isActive,
-    handleColorHighlight,
-    handleRemoveHighlight,
-    canColorHighlight: canColorHighlightState,
-    label: label || `Highlight`,
-    shortcutKeys: COLOR_HIGHLIGHT_SHORTCUT_KEY,
-    Icon: HighlighterIcon,
-    mode,
-  };
+	return {
+		isVisible,
+		isActive,
+		handleColorHighlight,
+		handleRemoveHighlight,
+		canColorHighlight: canColorHighlightState,
+		label: label || `Highlight`,
+		shortcutKeys: COLOR_HIGHLIGHT_SHORTCUT_KEY,
+		Icon: HighlighterIcon,
+		mode,
+	};
 }

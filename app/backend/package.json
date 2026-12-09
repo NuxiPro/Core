@@ -1,39 +1,42 @@
 {
-  "name": "@nuxipro/backend",
-  "version": "1.0.0",
-  "scripts": {
-    "start": "NODE_ENV=production bun --env-file ../.env --env-file .env server.ts",
-    "dev": "NODE_ENV=development bun --env-file ../.env --env-file .env.development --watch server.ts",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio",
-    "db:deploy": "bun deploy/migrate-db.ts",
-    "test": "bun test",
-    "lint": "biome lint .",
-    "format": "biome format --write .",
-    "check": "biome check --write .",
-    "typecheck": "bun tsc --noEmit -p tsconfig.json"
-  },
-  "dependencies": {
-    "@better-auth/drizzle-adapter": "^1.7.28",
-    "@hono/zod-openapi": "^1.6.3",
-    "@sentry/bun": "^11.20.0",
-    "@types/node": "^26.6.11",
-    "better-auth": "^1.7.28",
-    "dotenv": "^18.0.10",
-    "drizzle-orm": "^0.45.4",
-    "fractional-indexing": "^4.0.0",
-    "hono": "^4.13.23",
-    "pg": "^8.23.1",
-    "tslog": "^5.5.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "@types/pg": "^8.23.1",
-    "bun-types": "^1.4.5",
-    "drizzle-kit": "^0.31.11",
-    "typescript": "^7.0.2"
-  }
+	"name": "@nuxipro/backend",
+	"version": "1.0.0",
+	"scripts": {
+		"start": "NODE_ENV=production bun --env-file ../.env --env-file .env server.ts",
+		"dev": "NODE_ENV=development bun --env-file ../.env --env-file .env.development --watch server.ts",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate",
+		"db:push": "drizzle-kit push",
+		"db:studio": "drizzle-kit studio",
+		"db:deploy": "bun --env-file ../.env --env-file .env deploy/migrate-db.ts",
+		"db:analyze": "bun --env-file ../.env --env-file .env scripts/analyze-perf.ts",
+		"test": "bun test",
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"check": "biome check --write .",
+		"typecheck": "bun tsc --noEmit -p tsconfig.json"
+	},
+	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.30",
+		"@better-auth/redis-storage": "^1.7.30",
+		"@hono/zod-openapi": "^1.6.4",
+		"@sentry/bun": "^11.24.0",
+		"@types/node": "^26.6.11",
+		"better-auth": "^1.7.30",
+		"dotenv": "^18.0.10",
+		"drizzle-orm": "^0.45.4",
+		"fractional-indexing": "^4.0.0",
+		"hono": "^5.0.0",
+		"ioredis": "^6.1.1",
+		"pg": "^8.23.1",
+		"tslog": "^5.5.0",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.5",
+		"@types/pg": "^8.23.1",
+		"bun-types": "^1.4.5",
+		"drizzle-kit": "^0.31.11",
+		"typescript": "^7.0.2"
+	}
 }

@@ -1,15 +1,19 @@
 # Global Docs
 
-Two sides, two folders. Start with the side you work on.
+Documentation for the two sides of NuxiPro plus the infrastructure they run on. Each file answers one maintenance question — start with the side you work on.
 
-## Frontend — `app/global-doc/frontend/`
+## [`deployment.md`](./deployment.md)
 
-Web app in `app/web-frontend/`: React + TanStack Router + TanStack Query + Hono RPC client.
+Production topology: Docker containers, Caddy reverse proxy, and the rule that only Caddy exposes ports.
 
-4 short files: what it is and how to run, folder structure, data flow (API client -> hooks -> UI), features (auth, board, projects, archive, onboarding, settings, i18n).
+## Frontend — `frontend/`
 
-## Backend — `app/global-doc/backend/`
+Web app in `app/web-frontend/`: React + Vite + TanStack Router + TanStack Query + Hono RPC client.
 
-API in `app/backend/`: Hono + Drizzle + better-auth.
+How to run, folder structure, data flow (API client → hooks → UI), and features (auth, board, archive, onboarding, settings, project settings, i18n).
 
-Docs there are still legacy and will be cleaned next. Read them only if you work on the API.
+## Backend — `backend/`
+
+API in `app/backend/`: Bun + Hono (OpenAPI) + Drizzle ORM (PostgreSQL) + better-auth.
+
+How to run, folder structure, request data flow, features, auth, database, seeding, rate limiting, cron, logging, task-position security, and maintenance rules.
