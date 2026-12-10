@@ -4,6 +4,7 @@ import {
 	AvatarFallback,
 	AvatarImage,
 } from "@/src/layout/components/ui/avatar";
+import { UserIcon } from "@/src/layout/components/ui/user-icon";
 
 interface ProfileTabProps {
 	user: { name: string; email: string; avatar: string } | null;
@@ -26,7 +27,6 @@ export function ProfileTab({
 
 	// Données serveur uniquement — aucun placeholder inventé.
 	const displayName = user?.name?.trim() || user?.email || "";
-	const nameInitials = displayName ? displayName.toUpperCase().charAt(0) : "?";
 
 	return (
 		<div className="space-y-4">
@@ -36,23 +36,30 @@ export function ProfileTab({
 				aria-label={t("settings.profile.label")}
 			>
 				<div className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-					<Avatar className="h-10 w-10 rounded-full shrink-0">
+					{/* Same avatar as the sidebar: session photo, else the same
+					    UserIcon fallback. The ring is pure box-shadow — no layout
+					    shift, OAuth crop untouched (object-cover). */}
+					<Avatar className="h-10 w-10 rounded-full shrink-0 ring-1 ring-border-subtle ring-offset-2 ring-offset-[var(--surface-card)]">
 						<AvatarImage
 							src={user?.avatar}
 							alt={displayName}
 							className="rounded-full"
 						/>
-						<AvatarFallback className="rounded-full bg-[var(--surface-hover)] text-[var(--text-primary)] text-sm font-medium">
-							{nameInitials}
+						<AvatarFallback className="rounded-full bg-secondary">
+							<UserIcon className="size-8 text-[var(--text-primary)]" />
 						</AvatarFallback>
 					</Avatar>
 					<div className="min-w-0 space-y-0.5">
 						<p className="text-sm font-medium text-[var(--text-primary)] truncate">
 							{displayName}
 						</p>
-						<p className="text-xs text-[var(--text-label)] truncate">
-							{user?.email}
-						</p>
+						{/* Email only when it isn't already the title (with no
+						    name the title IS the email — no duplicate line). */}
+						{user?.email && user.email !== displayName && (
+							<p className="text-xs text-[var(--text-label)] truncate">
+								{user.email}
+							</p>
+						)}
 						<span className="inline-block text-[11px] text-[var(--text-muted-hard)] font-mono">
 							{isOAuth ? "OAuth" : "Email"}
 						</span>
@@ -94,9 +101,15 @@ export function ProfileTab({
 			>
 				<div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
 					<div className="space-y-0.5 pr-4">
-						<h4 className="text-sm font-medium text-[var(--text-primary)]">
-							{t("settings.security.accountSecurity")}
-						</h4>
+						<div className="flex flex-wrap items-center gap-2">
+							<h4 className="text-sm font-medium text-[var(--text-primary)]">
+								{t("settings.security.accountSecurity")}
+							</h4>
+							{/* Status pill: this section is still being built. */}
+							<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+								{t("common.inDevelopment")}
+							</span>
+						</div>
 						{isOAuth ? (
 							<p className="text-xs text-[var(--text-label)]">
 								{t("settings.security.oauthAccount")} —{" "}

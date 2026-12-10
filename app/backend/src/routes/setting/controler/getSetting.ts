@@ -21,10 +21,10 @@ export const getSettingHandler: RouteHandler<
 		const [rows] = await db
 			.select({
 				theme: userSetting.theme,
-				emailNotifications: userSetting.emailNotifications,
+				// emailNotifications: userSetting.emailNotifications,
 				language: userSetting.language,
-				archiveMode: userSetting.archiveMode,
-				archiveDelayDays: userSetting.archiveDelayDays,
+				// archiveMode: userSetting.archiveMode, // this feature is not ready
+				// archiveDelayDays: userSetting.archiveDelayDays,
 			})
 			.from(userSetting)
 			.where(eq(userSetting.userId, user.id))

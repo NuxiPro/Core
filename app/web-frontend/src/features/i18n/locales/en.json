@@ -3,6 +3,7 @@
 		"close": "Close",
 		"remove": "Remove",
 		"loading": "Loading...",
+		"inDevelopment": "In development",
 		"sidebar": "Sidebar",
 		"sidebarDesc": "Displays the mobile sidebar.",
 		"language": "Language",
@@ -134,7 +135,6 @@
 		"save": "Save",
 		"general": {
 			"label": "General",
-			"description": "Project settings",
 			"project": "Project",
 			"information": "Information",
 			"projectName": "Project name",
@@ -186,8 +186,7 @@
 			"deleteError": "Unable to delete this project. Please try again."
 		},
 		"profile": {
-			"label": "Profile",
-			"description": "Personal information",
+			"label": "Account",
 			"personalInfo": "Personal information",
 			"name": "Name",
 			"email": "Email",
@@ -237,7 +236,6 @@
 		},
 		"archiving": {
 			"label": "Archiving",
-			"description": "Instant archiving is available now; time-based archiving is in development.",
 			"timeBasedArchive": "Time-based archive",
 			"timeModeStatus": "In development",
 			"timeModeUnavailableDesc": "This mode is not available yet. Instant archiving is the only mode currently supported.",
@@ -271,11 +269,9 @@
 		}
 	},
 	"sidebar": {
-		"upgradeToPro": "Upgrade to Pro",
 		"lightMode": "Light mode",
 		"darkMode": "Dark mode",
 		"settings": "Settings",
-		"billing": "Billing",
 		"logOut": "Log out",
 		"noWorkspace": "No workspace",
 		"newWorkspace": "Create workspace",
@@ -317,12 +313,9 @@
 	"archive": {
 		"title": "Project archives",
 		"view": "View archives",
+		"back": "Back to board",
 		"searchPlaceholder": "Search a task...",
 		"searchLabel": "Search an archived task",
-		"allDates": "All dates",
-		"last7Days": "Last 7 days",
-		"thisMonth": "This month",
-		"periodLabel": "Filter by period",
 		"group": {
 			"today": "Today",
 			"yesterday": "Yesterday",
@@ -336,7 +329,6 @@
 		"deleteTask": "Delete task",
 		"deleteConfirm": "Click again to delete",
 		"openTask": "Open task",
-		"close": "Close archives panel",
 		"clearSearch": "Clear search",
 		"emptyTitle": "No task found",
 		"emptyDesc": "Try to change your search or the selected period.",

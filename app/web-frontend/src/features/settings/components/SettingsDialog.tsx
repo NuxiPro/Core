@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
 	Dialog,
 	DialogContent,
-	DialogDescription,
 	DialogTitle,
 } from "@/src/layout/components/ui/dialog";
 import { useSettings } from "../hooks/useSettings";
@@ -45,13 +44,11 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 				{/* Panneau droit : en-tête de vue + cartes + footer sticky */}
 				<div className="flex-1 flex flex-col min-w-0 min-h-0">
 					<div className="flex-1 p-6 space-y-6 overflow-y-auto max-h-[85vh] scrollbar-thin">
-						{/* En-tête de vue */}
+						{/* En-tête de vue — un seul titre par onglet, pas de
+						    sous-titre : il doublonnait le titre. */}
 						<DialogTitle className="text-lg font-semibold text-[var(--text-primary)]">
 							{t(`settings.${activeTab}.label`)}
 						</DialogTitle>
-						<DialogDescription className="text-xs text-[var(--text-label)]">
-							{t(`settings.${activeTab}.description`)}
-						</DialogDescription>
 
 						{/* Feedback de sauvegarde (profil uniquement) */}
 						{settings.saveMessage && (
@@ -65,8 +62,9 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 							<GeneralTab
 								language={settings.language}
 								setLanguage={settings.setLanguage}
-								emailNotifications={settings.emailNotifications}
-								setEmailNotifications={settings.setEmailNotifications}
+								// Email notifications disabled until the feature ships.
+								// emailNotifications={settings.emailNotifications}
+								// setEmailNotifications={settings.setEmailNotifications}
 							/>
 						)}
 						{activeTab === "profile" && (

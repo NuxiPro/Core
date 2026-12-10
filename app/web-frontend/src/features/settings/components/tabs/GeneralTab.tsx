@@ -8,8 +8,10 @@ import { useTheme } from "@/src/shared/hooks/useTheme";
 interface GeneralTabProps {
 	language: string;
 	setLanguage: (v: Language) => void;
-	emailNotifications: boolean;
-	setEmailNotifications: (v: boolean) => void;
+	// Email notifications disabled until the feature ships (also blocked
+	// server-side). Keep the wiring for when it returns.
+	// emailNotifications: boolean;
+	// setEmailNotifications: (v: boolean) => void;
 }
 
 /**
@@ -19,8 +21,8 @@ interface GeneralTabProps {
 export function GeneralTab({
 	language,
 	setLanguage,
-	emailNotifications,
-	setEmailNotifications,
+	// emailNotifications,
+	// setEmailNotifications,
 }: GeneralTabProps) {
 	const { theme, setTheme } = useTheme();
 	const { t } = useTranslation();
@@ -101,7 +103,10 @@ export function GeneralTab({
 				</div>
 			</section>
 
-			{/* Carte Notifications */}
+			{/* Carte Notifications — disabled: feature not ready yet.
+			    The API call is commented out in useSettings and the server
+			    blocks the field too. Restore when email notifications ship. */}
+			{/*
 			<section
 				className="bg-[var(--surface-card)] border border-[var(--border)] rounded-xl p-4 space-y-4"
 				aria-label={t("settings.general.notifications")}
@@ -137,6 +142,7 @@ export function GeneralTab({
 					</button>
 				</div>
 			</section>
+			*/}
 		</div>
 	);
 }

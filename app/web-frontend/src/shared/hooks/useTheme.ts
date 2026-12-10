@@ -105,8 +105,15 @@ export function useTheme() {
 			const previousTheme = theme;
 			withThemeTransition(() => setStoredTheme(value));
 
+			// The DB stores only concrete themes (light|dark): "system" is a
+			// browser preference, resolved here against the OS. The wire always
+			// carries a valid value, so the PATCH never fails (no rollback) and
+			// the UI keeps following the OS from localStorage.
+			const wireTheme: "light" | "dark" =
+				value === "system" ? (getSystemTheme() ? "dark" : "light") : value;
+
 			void import("@/src/features/settings/api/settings")
-				.then(({ patchSettings }) => patchSettings({ theme: value }))
+				.then(({ patchSettings }) => patchSettings({ theme: wireTheme }))
 				.then(() => queryClient.invalidateQueries({ queryKey: ["settings"] }))
 				.catch(() => withThemeTransition(() => setStoredTheme(previousTheme)));
 		},

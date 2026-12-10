@@ -20,16 +20,18 @@ export const Route = createFileRoute("/_dashboard/kanban/$projectSlug")({
 });
 
 function KanbanRoute() {
-	// /settings est une page pleine écran : elle remplace le board.
-	// (Contrairement à /archive qui s'affiche en superposition par-dessus.)
+	// /settings et /archive sont des pages pleines écran : elles remplacent
+	// le board (qui remonte depuis son cache quand on en revient).
 	const matches = useMatches();
-	const isSettingsOpen = matches.some(
-		(match) => match.routeId === "/_dashboard/kanban/$projectSlug/settings",
+	const isFullPageOpen = matches.some(
+		(match) =>
+			match.routeId === "/_dashboard/kanban/$projectSlug/settings" ||
+			match.routeId === "/_dashboard/kanban/$projectSlug/archive",
 	);
 
 	return (
 		<>
-			{!isSettingsOpen && (
+			{!isFullPageOpen && (
 				<Suspense fallback={<KanbanSkeleton />}>
 					<KanbanBoard />
 				</Suspense>

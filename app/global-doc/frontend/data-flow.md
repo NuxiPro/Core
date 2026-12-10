@@ -9,7 +9,7 @@ Component -> hook (TanStack Query) -> api function -> Hono client -> backend
 - `client = hc<AppType>(BACKEND_API_URL)` — typed from the backend, `credentials: "include"`.
 - `authClient = createAuthClient(...)` with the magic-link and last-login-method plugins (`BACKEND_AUTH_URL`).
 - `getActiveLanguage()` sends the current i18n locale as `X-User-Language` on every call; unsupported locales fall back to `en`.
-- Fetch wrapper: 401 on `/api/v1` (except auth) -> `handleAuthError` clears the cache and redirects `/login`. 429 -> `reportRateLimited` (rate-limit policy).
+- Fetch wrapper: 401 on `/api/v1` (except auth) -> `handleAuthError` clears the cache and redirects `/login`. 429 -> `reportRateLimited` (rate-limit policy, banner in `layout/components/animation/`).
 - Env names used in code (values stay in `.env`, never documented here): `BACKEND_API_URL`, `BACKEND_AUTH_URL`.
 
 ## 2. API functions (`features/*/api/*.ts`)
@@ -31,4 +31,5 @@ Every call goes through `handleResponse(response, fallbackMessage, context)`:
 
 ## 4. UI
 
-Routes call hooks, hooks call api functions. Components never call `client` directly.
+- Routes call hooks, hooks call api functions. Components never call `client` directly.
+- Task descriptions are **markdown** (Tiptap editor, lazy-loaded so the editor chunk is only fetched when a modal opens). Any HTML rendered from user content goes through `sanitizeHtml()` (`shared/utils/sanitize.ts`, DOMPurify) first.

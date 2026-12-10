@@ -28,7 +28,11 @@ function ColumnInner({
 	archivingTaskIds = EMPTY_ARCHIVING,
 	archivePulse = false,
 	onArchiveOpen,
-}: TaskColumnProps & { onArchiveOpen?: () => void }) {
+	onArchivePreload,
+}: TaskColumnProps & {
+	onArchiveOpen?: () => void;
+	onArchivePreload?: () => void;
+}) {
 	const { selectedTaskId, selectTask, clearSelectedTask } =
 		useSelectedTask(tasks);
 	const { t } = useTranslation();
@@ -61,6 +65,7 @@ function ColumnInner({
 				cfg={cfg}
 				tasks={tasks}
 				onArchiveView={colId === "Done" ? onArchiveOpen : undefined}
+				onArchivePreload={colId === "Done" ? onArchivePreload : undefined}
 				archivePulse={archivePulse}
 			/>
 			<div

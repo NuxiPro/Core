@@ -1,4 +1,4 @@
-// Header height — shared with the list virtualizer in ArchiveSheet.
+// Header height — shared with the list virtualizer in ArchivePage.
 export const HEADER_HEIGHT = 36;
 
 // Group header + premium separator (fading line under the label).

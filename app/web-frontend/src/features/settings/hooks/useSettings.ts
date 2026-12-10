@@ -72,9 +72,11 @@ export function useSettings(open: boolean) {
 	useEffect(() => {
 		if (settings) {
 			setLanguageLocal(settings.language);
-			setEmailNotifications(settings.emailNotifications);
-			setArchiveModeLocal(settings.archiveMode);
-			setArchiveDelayDaysLocal(settings.archiveDelayDays);
+			// Optional server-side now (feature blocked): fall back to the
+			// documented default when the field is absent.
+			setEmailNotifications(settings.emailNotifications ?? false);
+			setArchiveModeLocal(settings.archiveMode ?? "instant");
+			setArchiveDelayDaysLocal(settings.archiveDelayDays ?? null);
 		}
 	}, [settings]);
 
@@ -88,7 +90,10 @@ export function useSettings(open: boolean) {
 	// Le toggle e-mail persiste immédiatement (pas de Save, cohérent avec langue/thème)
 	const setEmailNotificationsPersisted = (v: boolean) => {
 		setEmailNotifications(v);
-		saveSettings({ emailNotifications: v });
+		// Email notifications disabled until the feature ships: the API call
+		// is commented out and the server blocks the field too. Restore it
+		// when email notifications go live.
+		// saveSettings({ emailNotifications: v });
 	};
 
 	// Archiving applies directly too (PATCH → one GET of re-sync, same as

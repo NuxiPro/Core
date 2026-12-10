@@ -7,6 +7,9 @@ import { cn } from "@/src/shared/utils/utils";
 
 type Props = ColumnHeaderProps & {
 	onArchiveView?: (() => void) | undefined;
+	// Hover/focus intent on the archive button: warm the archive route
+	// chunk so the click lands on an already-loaded page.
+	onArchivePreload?: (() => void) | undefined;
 	// true for a few beats right after a task was archived — pulses the
 	// button so the user sees where the task went.
 	archivePulse?: boolean | undefined;
@@ -16,6 +19,7 @@ export default function ColumnHeader({
 	cfg,
 	tasks,
 	onArchiveView,
+	onArchivePreload,
 	archivePulse = false,
 }: Props) {
 	const { t } = useTranslation();
@@ -41,6 +45,8 @@ export default function ColumnHeader({
 							variant="ghost"
 							size="icon-xs"
 							onClick={onArchiveView}
+							onMouseEnter={onArchivePreload}
+							onFocus={onArchivePreload}
 							onPointerDown={(e) => e.stopPropagation()}
 							aria-label={t("archive.view")}
 							// relative so the pulse ring (::after) anchors to the button.

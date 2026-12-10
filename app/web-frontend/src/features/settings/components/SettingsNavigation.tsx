@@ -8,6 +8,9 @@ const NAV_ITEMS: Array<{
 	labelKey: string;
 	iconTitle: string;
 	path: string;
+	// Auto-archiving ships with the archive server work: the tab stays
+	// visible but disabled, so users see it's coming (in development).
+	soon?: boolean;
 }> = [
 	{
 		id: "general",
@@ -26,6 +29,7 @@ const NAV_ITEMS: Array<{
 		labelKey: "settings.tabs.archiving",
 		iconTitle: "Icône archivage",
 		path: "M5 8h14M5 8a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 012 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4",
+		soon: true,
 	},
 ];
 
@@ -54,11 +58,14 @@ export function SettingsNavigation({
 						key={item.id}
 						type="button"
 						data-tab={item.id}
+						disabled={item.soon}
 						onClick={() => onTabChange(item.id)}
 						className={`flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg border-l-2 transition-all duration-150 ${
-							isActive
-								? "bg-[var(--surface-hover)] text-primary border-primary"
-								: "bg-transparent text-[var(--text-label)] border-transparent hover:bg-[var(--surface-hover)]/80 hover:text-[var(--text-primary)]"
+							item.soon
+								? "border-transparent text-[var(--text-label)] opacity-60 cursor-not-allowed"
+								: isActive
+									? "bg-[var(--surface-hover)] text-primary border-primary"
+									: "bg-transparent text-[var(--text-label)] border-transparent hover:bg-[var(--surface-hover)]/80 hover:text-[var(--text-primary)]"
 						}`}
 					>
 						<svg
@@ -76,6 +83,13 @@ export function SettingsNavigation({
 							/>
 						</svg>
 						<span className="truncate">{t(item.labelKey)}</span>
+						{/* Badge = "in development" — reuses the existing key,
+						    no new i18n string. */}
+						{item.soon && (
+							<span className="ml-auto shrink-0 rounded-full bg-[var(--surface-hover)] px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-[var(--text-label)]">
+								{t("settings.archiving.timeModeStatus")}
+							</span>
+						)}
 					</button>
 				);
 			})}
