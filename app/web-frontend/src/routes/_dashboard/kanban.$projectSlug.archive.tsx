@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useMemo, useState } from "react";
+import { ArchivePage } from "@/src/features/archive/ArchivePage";
 import {
 	deleteArchivedTask,
 	getArchivedTask,
@@ -11,12 +12,10 @@ import {
 import { useProjects } from "@/src/features/board/hooks/useProjects";
 import { findProjectBySlug } from "@/src/shared/utils/utils";
 
-const ArchiveSheet = lazy(() =>
-	import("@/src/features/archive/ArchiveSheet").then((m) => ({
-		default: m.ArchiveSheet,
-	})),
-);
-
+// ArchivePage is imported statically on purpose: with React.lazy the route
+// committed first (board gone) and the page arrived a beat later — a black
+// flash on every open. One chunk, one atomic swap, no Suspense gap.
+// The dialog stays lazy: its chunk loads on first open, never on page load.
 const ArchiveTaskDialog = lazy(() =>
 	import("@/src/features/archive/ArchiveTaskDialog").then((m) => ({
 		default: m.ArchiveTaskDialog,
@@ -51,7 +50,7 @@ function ArchiveRoute() {
 
 	// Archived list: disabled until the project is resolved.
 	// refetchOnMount must opt out of the global default (false): when the
-	// sheet opens after a task was archived, the list was invalidated while
+	// page mounts after a task was archived, the list was invalidated while
 	// this route was unmounted — the stale cache must refresh here, or the
 	// user sees the old list until a full page reload.
 	const { data: tasks = [], isLoading: isLoadingArchivedTasks } = useQuery({
@@ -83,16 +82,15 @@ function ArchiveRoute() {
 		navigate({ to: "/kanban/$projectSlug", params: { projectSlug } });
 
 	return (
-		<Suspense fallback={null}>
-			<ArchiveSheet
-				open
-				onOpenChange={(o) => !o && close()}
+		<>
+			<ArchivePage
 				tasks={tasks}
 				isLoading={isLoadingProjects || isLoadingArchivedTasks}
-				// Opening a task must NOT close the archive (close = navigate away).
-				closeOnOpen={false}
 				onOpenTask={setSelectedId}
 				selectedTaskId={selectedId ?? undefined}
+				// Esc with an empty search: back to the board (the breadcrumb
+				// and the browser back button leave the page too).
+				onExit={close}
 				onRestore={async (id) => {
 					try {
 						await restoreTask(id);
@@ -104,7 +102,7 @@ function ArchiveRoute() {
 					if (id === selectedId) setSelectedId(null);
 					return true;
 				}}
-				// Runs after the sheet's confirmation animation: the row has already
+				// Runs after the page's confirmation animation: the row has already
 				// faded out, so refreshing now never makes anything jump.
 				onRestoreSettled={() => {
 					qc.invalidateQueries({ queryKey: ["archived", projectId] });
@@ -114,30 +112,32 @@ function ArchiveRoute() {
 				}}
 			/>
 
-			{/* Rendered NEXT TO the sheet (not inside): own layer, no key conflicts. */}
+			{/* Rendered NEXT TO the page (not inside): own layer, no key conflicts. */}
 			{selectedTask && (
-				<ArchiveTaskDialog
-					// Remount per task so the form state never leaks between tasks.
-					key={selectedTask.id}
-					task={selectedTask}
-					onClose={() => setSelectedId(null)}
-					onUpdate={async (id, updates) => {
-						// The archive row lives in archived_cards: the board updateTask
-						// endpoint (table cards) would 404 — use the archive update.
-						await updateArchivedTask(id, updates);
-						qc.invalidateQueries({ queryKey: ["archived", projectId] });
-						qc.invalidateQueries({ queryKey: ["archive-detail", id] });
-					}}
-					onDelete={async (id) => {
-						await deleteArchivedTask(id);
-						setSelectedId(null);
-						qc.invalidateQueries({ queryKey: ["archived", projectId] });
-						// The row is gone: drop the detail cache instead of
-						// refetching an endpoint that would answer 404.
-						qc.removeQueries({ queryKey: ["archive-detail", id] });
-					}}
-				/>
+				<Suspense fallback={null}>
+					<ArchiveTaskDialog
+						// Remount per task so the form state never leaks between tasks.
+						key={selectedTask.id}
+						task={selectedTask}
+						onClose={() => setSelectedId(null)}
+						onUpdate={async (id, updates) => {
+							// The archive row lives in archived_cards: the board updateTask
+							// endpoint (table cards) would 404 — use the archive update.
+							await updateArchivedTask(id, updates);
+							qc.invalidateQueries({ queryKey: ["archived", projectId] });
+							qc.invalidateQueries({ queryKey: ["archive-detail", id] });
+						}}
+						onDelete={async (id) => {
+							await deleteArchivedTask(id);
+							setSelectedId(null);
+							qc.invalidateQueries({ queryKey: ["archived", projectId] });
+							// The row is gone: drop the detail cache instead of
+							// refetching an endpoint that would answer 404.
+							qc.removeQueries({ queryKey: ["archive-detail", id] });
+						}}
+					/>
+				</Suspense>
 			)}
-		</Suspense>
+		</>
 	);
 }

@@ -5,13 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-	createProject,
-	type Project,
-} from "@/src/features/board/api/projects";
+import { createProject, type Project } from "@/src/features/board/api/projects";
 import { getWorkspaces } from "@/src/features/board/api/workspaces";
 import { ProjectStep } from "@/src/features/onboarding/steps/ProjectStep";
-import { patchSettings } from "@/src/features/settings/api/settings";
 
 type WizardStep = "project" | "loading";
 
@@ -69,13 +65,6 @@ export function OnboardingWizard() {
 				...(old ?? []),
 				project,
 			]);
-
-			// The server default is instant; persist it without delaying navigation.
-			void patchSettings({ archiveMode: "instant" }).catch(() => {
-				if (import.meta.env.DEV) {
-					console.warn("Failed to save archive mode preference");
-				}
-			});
 
 			cancelAnimationFrame(animFrameRef.current);
 			navigate({ to: "/kanban" });

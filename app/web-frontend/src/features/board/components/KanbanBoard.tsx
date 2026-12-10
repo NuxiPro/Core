@@ -2,6 +2,7 @@ import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { COLUMNS, type ColumnId } from "@packages/shared/config/index";
 import { COLUMN_IDS } from "@packages/shared/config/index-frontend";
 import type { TaskSummary } from "@packages/shared/types/task/task";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BoardScrollContainer } from "@/src/features/board/components/BoardScrollContainer";
@@ -18,8 +19,20 @@ import { useKanbanDnd } from "../hooks/useKanbanDnd";
 export function KanbanBoard() {
 	const { projectSlug: slug } = Route.useParams();
 	const navigate = Route.useNavigate();
+	const router = useRouter();
 	const { t } = useTranslation();
 	const { projects, isLoading: isLoadingProjects } = useProjects();
+
+	// Warm the archive route chunk when the user aims at the archive button
+	// (hover/focus — the preload="intent" idea): the click then lands on an
+	// already-loaded page. Without hover it still works — TanStack keeps the
+	// board on screen until the chunk is ready.
+	const preloadArchive = () => {
+		void router.preloadRoute({
+			to: "/kanban/$projectSlug/archive",
+			params: { projectSlug: slug },
+		});
+	};
 
 	const matchedProject = useMemo(
 		() => findProjectBySlug(projects, slug),
@@ -114,6 +127,7 @@ export function KanbanBoard() {
 										params: { projectSlug: slug },
 									})
 								}
+								onArchivePreload={preloadArchive}
 							/>
 						</div>
 					))}

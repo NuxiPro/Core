@@ -9,9 +9,10 @@
 ## Board / Kanban (`features/board/`, `routes/_dashboard/kanban*`)
 
 - Board is per project: `/kanban` -> first project, `/kanban/:projectSlug` -> one board, `/kanban/:projectSlug/archive` -> archived tasks, `/kanban/:projectSlug/settings` -> project settings.
-- `KanbanBoard` + `column/` (Column, TaskList, ColumnHeader, EmptyState) + `task/modals/` (create/edit) + `dnd/` (drag & drop via dnd-kit, `useKanbanDnd`).
-- Move = `moveTask(id, { colId, overTaskId, insertBefore })`. Client validates `colId`/`overTaskId` format, server computes position.
-- List uses light `TaskSummary`; detail modal lazy-loads full `Task` (`useTaskDetail`).
+- Move = `moveTask(id, { colId, overTaskId, insertBefore })`. Client validates `colId`/`overTaskId` format, server computes position (contract in backend `task-position-security.md`).
+- List uses light task summaries; the detail modal lazy-loads the full task (`useTaskDetail`).
+- Task descriptions are markdown, edited with a lazy-loaded Tiptap editor; rendered HTML is sanitized with DOMPurify (`shared/utils/sanitize.ts`).
+- `WorkspaceSelectionProvider` keeps the current workspace in context and localStorage (`nuxipro.selectedWorkspaceId`) — the only client-side persistence in the app.
 
 ## Workspaces & Projects (`board/api/workspaces.ts`, `board/api/projects.ts`)
 
@@ -21,7 +22,7 @@
 ## Archive (`features/archive/`)
 
 - One sheet per project (`/kanban/:projectSlug/archive`), cache key `["archived", projectId]`.
-- Files: `ArchiveSheet` (orchestration), `ArchiveRow` (one row + the restore skeleton), `GroupHeader`, `ArchiveListSkeleton`, `archive-dates.ts` (grouping/filter helpers), `ArchiveTaskDialog`, `api/ArchiveApi.ts`. Details in `features/archive/README.md`.
+- Files: `ArchiveSheet` (orchestration), `ArchiveRow` (rows + restore feedback), `GroupHeader`, `ArchiveListSkeleton`, `archive-dates.ts` (grouping/filter helpers), `ArchiveTaskDialog`, `api/ArchiveApi.ts`. Details in `features/archive/README.md`.
 - Restore contract: `onRestore(id)` returns a promise (row shows the board's task skeleton, then a ✓ beat), `onRestoreSettled()` invalidates `["archived", projectId]` + `["board", projectId]` **after** the confirmation beat — never move the invalidation into `onRestore`.
 
 ## Onboarding (`features/onboarding/`, `routes/onboarding.tsx`)
@@ -36,6 +37,10 @@
 ## Settings (`features/settings/`)
 
 - `SettingsDialog` with tabs (General, Profile, Archiving) + `hooks/useSettings.ts` + `api/settings.ts` (`getSettings` / `patchSettings` on the `user_setting` row). Theme via `useTheme`, language sync via `useSyncLanguage`.
+
+## Rate limit feedback (`layout/components/animation/`)
+
+- 429 responses dispatch a client event; `rate-limit-policy.ts` decides the backoff, `rate-limit-banner.tsx` shows it. No per-request handling in components.
 
 ## i18n (`features/i18n/`)
 

@@ -9,10 +9,15 @@ export type Theme = (typeof THEMES)[number];
 
 export type UserSettings = {
 	theme: Theme;
-	emailNotifications: boolean;
+	// Optional: the API doesn't send it yet (feature blocked server-side).
+	// `| undefined` explicit: required by exactOptionalPropertyTypes.
+	emailNotifications?: boolean | undefined;
 	language: Language;
-	archiveMode: ArchiveMode;
-	archiveDelayDays: number | null;
+	// Optional: the API doesn't expose them yet (feature in development).
+	// `| undefined` explicit: required by exactOptionalPropertyTypes, since
+	// zod's `.optional()` outputs `T | undefined`.
+	archiveMode?: ArchiveMode | undefined;
+	archiveDelayDays?: number | null | undefined;
 };
 
 export type UserSettingsPatch = Partial<UserSettings>;

@@ -43,8 +43,11 @@ function DashboardLayout() {
 										<AppBreadcrumb />
 									</div>
 								</header>
-								<div className="flex-1 min-h-0 overflow-hidden">
-									<div className="px-3 pt-2 shrink-0">
+								<div className="flex-1 min-h-0 overflow-hidden relative">
+									{/* The rate-limit alert floats over the top: it never
+										    reserves space (no dead band under the breadcrumb)
+											    and never shifts the layout when it appears. */}
+									<div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-2">
 										<RateLimitBanner />
 									</div>
 									<Outlet />

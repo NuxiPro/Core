@@ -8,6 +8,7 @@ Web app in `app/web-frontend/`. React + Vite + TanStack Router + TanStack Query 
 - TanStack Router (file-based, see `src/routes/`), TanStack Query
 - Hono client (`hc<AppType>`) for type-safe API calls, `better-auth` for session
 - react-hook-form + zod for forms, i18next (en/fr), dnd-kit for drag & drop
+- Tiptap v3 for the task-description editor (markdown, lazy-loaded), DOMPurify for HTML sanitizing
 
 ## Run
 

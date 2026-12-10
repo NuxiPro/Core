@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/src/layout/components/ui/button";
 import { Skeleton } from "@/src/layout/components/ui/skeleton";
 
-// Row height — shared with the list virtualizer in ArchiveSheet.
+// Row height — shared with the list virtualizer in ArchivePage.
 export const ROW_HEIGHT = 52;
 
 // Restore lifecycle of one row: in flight → confirmed → gone.
@@ -82,7 +82,7 @@ export function ArchiveRow({
 			<span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
 				<Highlight text={task.title} query={query} />
 			</span>
-			<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+			<span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
 				{meta}
 			</span>
 		</>

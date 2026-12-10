@@ -1,6 +1,21 @@
-# NuxiPro
+<h1 align="center">NuxiPro</h1>
 
-**[Site](https://nuxipro.com)** · **[Docs](https://center.nuxipro.com)** · **[Demo](https://demo.nuxipro.com)** · **[Cloud (dev)](https://app.nuxipro.com)**
+<p align="center">
+  <b>The tool never becomes the project, while respecting your privacy minimally on a daily basis.</b>
+</p>
+
+<p align="center">
+  <a href="https://nuxipro.com">Site</a> ·
+  <a href="https://center.nuxipro.com">Docs/Blog</a> ·
+  <a href="https://demo.nuxipro.com">Demo</a> ·
+  <a href="https://app.nuxipro.com">Cloud (dev)</a>
+</p>
+
+<p align="center">
+  <img src="./first-view.png" alt="design cloud NuxiPro" width="880" />
+</p>
+
+---
 
 ## Why I Built NuxiPro
 
@@ -37,7 +52,6 @@ Stuck? `TERMINAL=kitty ./open_NuxiPro_dev.sh` picks a terminal, `NUXIPRO_DIR=/pa
 bun install
 
 # env files (from templates)
-cp app/web-frontend/.env.exemple app/.env
 cp app/backend/.env.example app/backend/.env.development
 cp app/web-frontend/.env.exemple app/web-frontend/.env.development
 
@@ -49,7 +63,7 @@ Minimum in `app/backend/.env.development`:
 
 ```bash
 DATABASE_URL=postgresql://dev:dev@localhost:5432/nuxipro
-BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+BETTER_AUTH_SECRET= # openssl rand -base64 32
 ```
 
 Then run both servers:

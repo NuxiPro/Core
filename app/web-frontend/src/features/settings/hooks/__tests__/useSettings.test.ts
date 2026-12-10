@@ -110,9 +110,11 @@ describe("useSettings", () => {
 		});
 
 		expect(result.current.emailNotifications).toBe(true);
-		expect(mutateAsyncMock).toHaveBeenCalledWith({
-			emailNotifications: true,
-		});
+		// Email notifications disabled until the feature ships: the API call
+		// is commented out in useSettings, so no PATCH is sent for now.
+		// expect(mutateAsyncMock).toHaveBeenCalledWith({
+		// 	emailNotifications: true,
+		// });
 	});
 
 	it("persists enabling the delayed archive mode and fills in the default delay", () => {

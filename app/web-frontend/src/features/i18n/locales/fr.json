@@ -3,6 +3,7 @@
 		"close": "Fermer",
 		"remove": "Supprimer",
 		"loading": "Chargement...",
+		"inDevelopment": "En développement",
 		"sidebar": "Barre latérale",
 		"sidebarDesc": "Affiche la barre latérale mobile.",
 		"language": "Langue",
@@ -111,7 +112,6 @@
 		"save": "Enregistrer",
 		"general": {
 			"label": "Général",
-			"description": "Paramètres du projet",
 			"project": "Projet",
 			"information": "Informations",
 			"projectName": "Nom du projet",
@@ -163,8 +163,7 @@
 			"deleteError": "Impossible de supprimer ce projet. Veuillez réessayer."
 		},
 		"profile": {
-			"label": "Profil",
-			"description": "Informations personnelles",
+			"label": "Compte",
 			"personalInfo": "Informations personnelles",
 			"name": "Nom",
 			"email": "Email",
@@ -214,7 +213,6 @@
 		},
 		"archiving": {
 			"label": "Archivage",
-			"description": "L'archivage instantané est disponible ; l'archivage basé sur le temps est en développement.",
 			"timeBasedArchive": "Archive basée sur le temps",
 			"timeModeStatus": "En développement",
 			"timeModeUnavailableDesc": "Ce mode n'est pas encore disponible. Seul l'archivage instantané fonctionne pour le moment.",
@@ -248,11 +246,9 @@
 		}
 	},
 	"sidebar": {
-		"upgradeToPro": "Passer à Pro",
 		"lightMode": "Mode clair",
 		"darkMode": "Mode sombre",
 		"settings": "Paramètres",
-		"billing": "Facturation",
 		"logOut": "Déconnexion",
 		"noWorkspace": "Aucun workspace",
 		"newWorkspace": "Créer un workspace",
@@ -317,12 +313,9 @@
 	"archive": {
 		"title": "Archives du projet",
 		"view": "Voir les archives",
+		"back": "Retour au tableau",
 		"searchPlaceholder": "Rechercher une tâche...",
 		"searchLabel": "Rechercher une tâche archivée",
-		"allDates": "Toutes les dates",
-		"last7Days": "7 derniers jours",
-		"thisMonth": "Ce mois-ci",
-		"periodLabel": "Filtrer par période",
 		"group": {
 			"today": "Aujourd'hui",
 			"yesterday": "Hier",
@@ -336,7 +329,6 @@
 		"deleteTask": "Supprimer la tâche",
 		"deleteConfirm": "Cliquez encore pour supprimer",
 		"openTask": "Ouvrir la tâche",
-		"close": "Fermer le panneau des archives",
 		"clearSearch": "Effacer la recherche",
 		"emptyTitle": "Aucune tâche trouvée",
 		"emptyDesc": "Essayez de modifier votre recherche ou changez la période sélectionnée.",

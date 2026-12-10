@@ -50,25 +50,31 @@ export const patchSettings = async (
 };
 
 /**
- * Schémas de la frontière réseau — les enums dérivent de LANGUAGES/THEMES
- * (chaque champ ajouté au backend se propage compilateur inclut).
+ * Schémas de la frontière réseau — le patch épouse le contrat backend
+ * (theme = enum DB light|dark ; archive non exposée, en développement).
  * Réponse : `strictObject` — clé inconnue = rejetée, pas de donnée fantôme.
  * Patch : `.partial()` de zod = strip des clés inconnues → payload whitelisté.
  */
 const SettingsSchema = z.strictObject({
 	theme: z.enum(THEMES),
-	emailNotifications: z.boolean(),
+	// Not sent by the API yet (feature blocked server-side): optional so
+	// the current response parses while older payloads still validate.
+	emailNotifications: z.boolean().optional(),
 	language: z.enum(LANGUAGES),
-	archiveMode: z.enum(ARCHIVE_MODES),
-	archiveDelayDays: z.number().int().min(1).max(90).nullable(),
+	// Not exposed by the API yet (feature in development): optional so the
+	// current 3-field response parses while older payloads still validate.
+	archiveMode: z.enum(ARCHIVE_MODES).optional(),
+	archiveDelayDays: z.number().int().min(1).max(90).nullable().optional(),
 });
 
 const SettingsPatchSchema = z
 	.object({
-		theme: z.enum(THEMES),
-		emailNotifications: z.boolean(),
+		// Mirror the API contract: only concrete themes reach the wire
+		// ("system" is resolved by useTheme before this call).
+		theme: z.enum(["light", "dark"]),
+		// Email notifications disabled until the feature ships (blocked
+		// server-side too) — never sent from the client.
+		// emailNotifications: z.boolean(),
 		language: z.enum(LANGUAGES),
-		archiveMode: z.enum(ARCHIVE_MODES),
-		archiveDelayDays: z.number().int().min(1).max(90).nullable(),
 	})
 	.partial();
