@@ -12,11 +12,11 @@ ENV PATH="/root/.bun/bin:$PATH"
 
 WORKDIR /app
 
-COPY package.json bun.lock ./
-COPY packages/ ./packages/
 COPY app/backend/package.json ./app/backend/
+COPY packages/ ./packages/
+RUN printf '{"name":"center","private":true,"workspaces":["app/backend"]}\n' > package.json
 
-RUN bun install --frozen-lockfile --production
+RUN bun install --production --omit=peer
 
 COPY app/backend/ ./app/backend/
 
@@ -33,8 +33,8 @@ WORKDIR /app
 
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/app/backend ./app/backend
+COPY --from=builder /app/packages ./packages
 
 WORKDIR /app/app/backend
 

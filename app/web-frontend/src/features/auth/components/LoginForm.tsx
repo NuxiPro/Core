@@ -1,7 +1,7 @@
 // biome-ignore-all lint/suspicious/noConsole: Social sign-in failures are reported only during development.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { RateLimitBanner } from "@/src/layout/components/animation/rate-limit-banner";
@@ -19,7 +19,7 @@ import { requestMagicLink } from "../api/auth";
 import { MagicLinkSent } from "./MagicLinkSent";
 
 const SOCIAL_BUTTON =
-	"h-11 rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
+	"h-14 w-24 flex items-center justify-center rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
 
 const INPUT =
 	"h-11 rounded-lg bg-card border-border pl-3 pr-24 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
@@ -40,6 +40,14 @@ export default function LoginForm() {
 	const [sentEmail, setSentEmail] = useState("");
 	// Last used entry method (google, github, email) or null on first visit.
 	const [lastUsed] = useState(() => authClient.getLastUsedLoginMethod());
+	// Focus the email field one frame after mount: a mount-time focus can be
+	// lost during the route transition (react-hook-form owns the ref, hence the id).
+	useEffect(() => {
+		const frame = requestAnimationFrame(() =>
+			document.getElementById("email")?.focus(),
+		);
+		return () => cancelAnimationFrame(frame);
+	}, []);
 	const {
 		register,
 		handleSubmit,
@@ -100,55 +108,37 @@ export default function LoginForm() {
 				</div>
 			)}
 
-			<main className="flex flex-1 items-center justify-center px-4 py-8">
-				<div className="w-full max-w-[340px]">
+			<main className="flex flex-1 justify-center px-4 pt-[calc(2rem_+_env(safe-area-inset-top))] pb-8">
+				{/* my-auto: never clip the top of the form when the mobile keyboard shrinks the viewport */}
+				<div className="my-auto w-full auth-column">
 					<header className="mb-6 flex flex-col items-center gap-4 text-center">
 						<BrandLogo />
-						<h1 className="text-xl font-medium tracking-tight text-foreground">
-							{t("auth.loginTitle", { name: t("brand.name") })}
+						<h1 className="auth-title font-medium tracking-tight text-foreground">
+							{t("auth.loginTitle")}
 						</h1>
 					</header>
 
 					{showSent ? (
-						<MagicLinkSent email={sentEmail} />
+						<MagicLinkSent
+							email={sentEmail}
+							onBack={() => {
+								setShowSent(false);
+								// The field remounts with the form: focus it again so
+								// the user can correct the address immediately.
+								requestAnimationFrame(() =>
+									document.getElementById("email")?.focus(),
+								);
+							}}
+						/>
 					) : (
 						<>
-							<div className="grid grid-cols-2 gap-2.5">
-								<Button
-									type="button"
-									variant="outline"
-									className={SOCIAL_BUTTON}
-									aria-label={t("auth.continueWithGoogle")}
-									onClick={() => handleSocial("google")}
-								>
-									<GoogleIcon className="size-[18px]" />
-								</Button>
-								<Button
-									type="button"
-									variant="outline"
-									className={SOCIAL_BUTTON}
-									aria-label={t("auth.continueWithGitHub")}
-									onClick={() => handleSocial("github")}
-								>
-									<GitHubIcon className="size-[18px]" />
-								</Button>
-							</div>
-
-							<div className="my-5 flex items-center gap-3">
-								<div className="h-px flex-1 bg-border" />
-								<span className="text-xs text-muted-foreground">
-									{t("auth.or")}
-								</span>
-								<div className="h-px flex-1 bg-border" />
-							</div>
-
+							{/* Action order: magic link first, social shortcuts below. */}
 							<form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
 								<RateLimitBanner />
 								<div className="relative">
 									<Input
 										id="email"
 										type="email"
-										autoFocus
 										aria-label={t("auth.emailAddress")}
 										placeholder={t("auth.emailPlaceholder")}
 										autoComplete="email"
@@ -181,12 +171,41 @@ export default function LoginForm() {
 										: t("auth.sendMagicLink")}
 								</Button>
 							</form>
+
+							<div className="my-5 flex items-center gap-3">
+								<div className="h-px flex-1 bg-border" />
+								<span className="text-xs text-muted-foreground">
+									{t("auth.or")}
+								</span>
+								<div className="h-px flex-1 bg-border" />
+							</div>
+
+							<div className="flex justify-center gap-3">
+								<Button
+									type="button"
+									variant="outline"
+									className={SOCIAL_BUTTON}
+									aria-label={t("auth.continueWithGoogle")}
+									onClick={() => handleSocial("google")}
+								>
+									<GoogleIcon className="size-6" />
+								</Button>
+								<Button
+									type="button"
+									variant="outline"
+									className={SOCIAL_BUTTON}
+									aria-label={t("auth.continueWithGitHub")}
+									onClick={() => handleSocial("github")}
+								>
+									<GitHubIcon className="size-6" />
+								</Button>
+							</div>
 						</>
 					)}
 				</div>
 			</main>
 
-			<footer className="px-4 pb-6 pt-3 text-center text-xs text-muted-foreground">
+			<footer className="px-4 pt-3 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] text-center text-xs text-muted-foreground">
 				{t("auth.legalPrefix")}{" "}
 				<a
 					href="https://nuxipro.com/legal-center/cgu"

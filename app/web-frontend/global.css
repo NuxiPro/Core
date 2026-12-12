@@ -620,6 +620,51 @@ input:-webkit-autofill:active {
   animation: loading-bar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Auth column: full width on phones, caps at 440px on desktop — one fluid
+   clamp shared by every auth page, no breakpoint steps. */
+.auth-column {
+  max-width: clamp(21.25rem, 100%, 27.5rem);
+}
+
+/* Title 20px -> 24px with the viewport; rem bounds keep it zoomable (WCAG 1.4.4). */
+.auth-title {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.5rem);
+}
+
+/* Success state: one-shot pop + halo so sending a link feels like a done
+   action. Motion is optional — skipped when the user prefers reduced motion. */
+@keyframes success-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes success-ring {
+  from {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-success-badge {
+    animation: success-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .auth-success-ring {
+    animation: success-ring 0.9s ease-out 0.15s both;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .task-list-fade {
     transition: opacity 200ms ease-out !important;

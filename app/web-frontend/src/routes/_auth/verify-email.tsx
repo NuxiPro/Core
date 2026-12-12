@@ -14,8 +14,9 @@ function RouteComponent() {
 	const email = search?.email ?? "";
 
 	return (
-		<div className="dark w-full h-full min-h-dvh flex flex-col items-center justify-start sm:justify-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 py-8 overflow-y-auto">
-			<div className="w-full max-w-sm space-y-8">
+		<div className="dark w-full h-full min-h-dvh flex flex-col items-center bg-background text-foreground font-sans selection:bg-primary/30 px-4 pt-[calc(2rem_+_env(safe-area-inset-top))] pb-[calc(2rem_+_env(safe-area-inset-bottom))] overflow-y-auto">
+			{/* my-auto: never clip the top when the mobile keyboard shrinks the viewport */}
+			<div className="my-auto w-full auth-column space-y-8">
 				{/* Brand + Icône */}
 				<div className="text-center animate-fade-in-up space-y-4">
 					<BrandLogo />
@@ -55,11 +56,11 @@ function RouteComponent() {
 						{t("auth.verifyEmailGoToLogin")}
 					</Link>
 				</div>
-			</div>
 
-			{/* Footer */}
-			<div className="mt-8 pb-2 text-center text-xs text-text-muted-hard">
-				&copy; {CURRENT_YEAR} {t("brand.name")}. {t("brand.tagline")}
+				{/* Footer inside the centered block: keeps the desktop group centered */}
+				<div className="mt-8 pb-2 text-center text-xs text-text-muted-hard">
+					&copy; {CURRENT_YEAR} {t("brand.name")}. {t("brand.tagline")}
+				</div>
 			</div>
 		</div>
 	);

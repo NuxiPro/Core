@@ -16,8 +16,9 @@ function RouteComponent() {
 
 	return (
 		<div className="dark relative h-full min-h-dvh w-full overflow-y-auto bg-background text-foreground font-sans">
-			<div className="flex min-h-full items-center justify-center px-4 py-8">
-				<div className="w-full max-w-[340px] space-y-6 text-center">
+			<div className="flex min-h-full justify-center px-4 pt-[calc(2rem_+_env(safe-area-inset-top))] pb-[calc(2rem_+_env(safe-area-inset-bottom))]">
+				{/* my-auto: never clip the top when the mobile keyboard shrinks the viewport */}
+				<div className="my-auto w-full auth-column space-y-6 text-center">
 					<BrandLogo />
 					<div className="mx-auto size-12 rounded-full bg-destructive/10 flex items-center justify-center">
 						<span className="text-xl text-destructive">!</span>
