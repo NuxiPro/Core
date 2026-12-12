@@ -6,6 +6,16 @@ services:
     container_name: backend
     env_file:
       - app/backend/.env
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs: [/tmp]
+    environment:
+      DATABASE_CA_PATH: /run/secrets/db_ca.pem
+    volumes:
+      - ./app/backend/cert/ca.pem:/run/secrets/db_ca.pem:ro
     restart: unless-stopped
     networks:
       - internal-net

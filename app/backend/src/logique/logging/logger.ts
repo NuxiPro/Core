@@ -115,8 +115,10 @@ export function createLogger(context: string, minLevel?: "DEBUG" | "INFO") {
 			else scopedLogger.alert({ extra }, message);
 		},
 		error(message: string, detail?: unknown): void {
+			// tslog serializes an Error passed as a direct argument (name, message,
+			// stack frames, cause chain); wrapping it in an object yields {}.
 			if (detail instanceof Error) {
-				scopedLogger.error({ error: detail }, message);
+				scopedLogger.error(message, detail);
 			} else if (detail === undefined) {
 				scopedLogger.error(message);
 			} else {
