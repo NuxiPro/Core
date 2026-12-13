@@ -32,3 +32,5 @@ local/
 .tanstack/
 .vscode
 cert/
+Caddyfile.local
+site
