@@ -154,7 +154,13 @@ export const auth = betterAuth({
 		useSecureCookies: true,
 		ipAddress: {
 			ipAddressHeaders: ["x-forwarded-for"],
-			trustedProxies: [],
+			// Caddy is the only hop that appends X-Forwarded-For; the backend
+			// publishes no port, so nothing can reach it without going through
+			// Caddy. Entries are stripped right-to-left up to the first untrusted
+			// hop, so this must name Caddy alone: using the whole subnet would
+			// also match real clients (docker-proxy reports 172.20.0.1), leaving
+			// no untrusted hop and collapsing every caller onto one bucket.
+			trustedProxies: ["172.20.0.2"],
 		},
 	},
 	socialProviders: {

@@ -24,8 +24,9 @@ export const Route = createFileRoute("/onboarding")({
 		const error = new URLSearchParams(queryString).get("error");
 
 		// Expired or invalid magic link: dedicated feedback page.
+		// Carry the code through — otherwise /link-expired can only guess.
 		if (error) {
-			throw redirect({ to: "/link-expired" });
+			throw redirect({ to: "/link-expired", search: { error } });
 		}
 		const session = await resolveSession();
 		if (!session) {

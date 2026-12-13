@@ -1,3 +1,27 @@
-localhost {
-	reverse_proxy backend:8080
+(secure) {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+}
+
+{$APP_DOMAINE} {
+    import secure
+    root * /srv/dist
+    try_files {path} /index.html
+    file_server
+}
+
+{$API_DOMAINE} {
+    import secure
+    @preflight method OPTIONS
+    handle @preflight {
+        reverse_proxy backend:8080
+    }
+    handle {
+        reverse_proxy backend:8080
+    }
 }

@@ -6,11 +6,12 @@ import type { Context } from "hono";
 import { compress } from "hono/compress";
 import { cors } from "hono/cors";
 import { csrf } from "hono/csrf";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
 import { auth } from "./auth";
 import { apiRateLimit } from "./lib/rate-limiting/api-rate-limit";
+import { magicLinkVerifyLogger } from "./lib/magic-link-verify-logger";
 import { securityAlert } from "./lib/security-alert";
 import { createLogger, httpLogger } from "./logique/logging/logger";
 import { projectsModule } from "./routes/projects";
@@ -37,7 +38,7 @@ const authRedirect = (path: string, withError: boolean) => (c: Context) => {
 	return c.redirect(error ? `${target}?error=${error}` : target);
 };
 
-export const authGuard = createMiddleware<AppEnv>(async (c, next) => {
+export const authGuard = defineMiddleware<AppEnv>(async (c, next) => {
 	const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
 	if (!session?.user) {
@@ -72,6 +73,7 @@ const app = new OpenAPIHono<AppEnv>({
 	.basePath("/api/v1")
 	.use("*", httpLogger())
 	.use("*", securityAlert())
+	.use("*", magicLinkVerifyLogger())
 	.use(
 		"*",
 		cors({
