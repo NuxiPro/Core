@@ -6,7 +6,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createProject, type Project } from "@/src/features/board/api/projects";
-import { getWorkspaces } from "@/src/features/board/api/workspaces";
+import {
+	getWorkspaces,
+	type Workspace,
+} from "@/src/features/board/api/workspaces";
 import { ProjectStep } from "@/src/features/onboarding/steps/ProjectStep";
 
 type WizardStep = "project" | "loading";
@@ -55,6 +58,9 @@ export function OnboardingWizard() {
 			const workspaces = await getWorkspaces();
 			const workspace = workspaces[0];
 			if (!workspace) throw new Error("No workspace available");
+
+			// Seed the cache: /kanban would otherwise skeleton on arrival.
+			queryClient.setQueryData<Workspace[]>(["workspaces"], workspaces);
 
 			const project = await createProject({
 				name,
@@ -107,9 +113,9 @@ export function OnboardingWizard() {
 							</div>
 						</div>
 
-						{/* Project name */}
-						<div className="relative h-12">
-							<h1 className="text-2xl font-semibold tracking-tight text-text-primary absolute inset-0">
+						{/* Project name — min-h keeps the 48px slot without clipping */}
+						<div className="min-h-12 flex items-center justify-center">
+							<h1 className="text-2xl font-semibold tracking-tight text-text-primary">
 								{t("onboarding.creatingProject", { name: projectName })}
 							</h1>
 						</div>

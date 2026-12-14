@@ -1,15 +1,54 @@
 #!/usr/bin/env bash
 # =============================================================================
 # NuxiPro - Dev environment launcher
-# 1. Check Docker, install Bun if it is missing
-# 2. Install dependencies
-# 3. Create/update ignored .env.development files, leaving container .env untouched
-# 4. Start PostgreSQL (Docker) and wait until it is ready
-# 5. Open backend and frontend in the default terminal
-# Run once: chmod +x open_NuxiPro_dev.sh   then: ./open_NuxiPro_dev.sh
+#
+# Default — local development, NO reverse proxy:
+#   1. Check Docker, install Bun if it is missing
+#   2. Install dependencies
+#   3. Create/update every ignored .env file (backend, frontend, reverse proxy)
+#   4. Start PostgreSQL (Docker), wait until it is ready, apply migrations
+#   5. Open backend and frontend in the default terminal (hot reload)
+#
+# With --stack — deployment rehearsal behind Caddy:
+#   1-4 as above
+#   5. Build the frontend and publish it to app/caddy/site/
+#   6. Start the Docker stack (backend + Caddy); no dev terminal is opened
+#
+# The two modes are mutually exclusive on purpose. Local mode talks to
+# PostgreSQL on localhost; the stack talks to the deployment database. Running
+# both at once means two backends, two frontends and two different sets of
+# users — which is where the reverse-proxy confusion came from.
+#
+# Run once: chmod +x open_NuxiPro_dev.sh
+#   ./open_NuxiPro_dev.sh           # local hot reload (default)
+#   ./open_NuxiPro_dev.sh --stack   # Caddy + backend in Docker
 # =============================================================================
 
 set -Eeuo pipefail
+
+# --- Mode ---------------------------------------------------------------------
+# Default: local hot reload (PostgreSQL + backend + frontend), no reverse proxy.
+# --stack:  build the frontend, then run backend + Caddy in Docker instead.
+STACK=0
+TOTAL=5
+for arg in "$@"; do
+  case "$arg" in
+    --stack)
+      STACK=1
+      TOTAL=6
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--stack]"
+      echo "  (no option)  local dev: PostgreSQL + backend + frontend, hot reload"
+      echo "  --stack      build the frontend, run backend + Caddy in Docker"
+      exit 0
+      ;;
+    *)
+      echo "ERROR: unknown option: $arg (supported: --stack, --help)"
+      exit 1
+      ;;
+  esac
+done
 
 # The script lives in Core/, next to docker-compose.dev.yml
 CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,6 +58,15 @@ FRONTEND_DIR="$CORE_DIR/app/web-frontend"
 BACKEND_DEV_ENV="$BACKEND_DIR/.env.development"
 FRONTEND_DEV_ENV="$FRONTEND_DIR/.env.development"
 APP_ENV="$APP_DIR/.env"
+# Deployment-mode files: these are the ones Docker Compose and `bun run build`
+# read, as opposed to the .env.development files above.
+BACKEND_ENV="$BACKEND_DIR/.env"
+BACKEND_ENV_EXAMPLE="$BACKEND_DIR/.env.example"
+FRONTEND_ENV="$FRONTEND_DIR/.env"
+CADDY_DIR="$APP_DIR/caddy"
+CADDY_ENV="$CADDY_DIR/.env"
+CADDY_ENV_EXEMPLE="$CADDY_DIR/.env.exemple"
+CADDY_SITE="$CADDY_DIR/site"
 
 echo "===
 ▗▖  ▗▖▗▖ ▗▖▗▖  ▗▖▗▄▄▄▖▗▄▄▖ ▗▄▄▖  ▗▄▖
@@ -35,7 +83,7 @@ if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
 fi
 
 # --- 1. Prerequisites --------------------------------------------------------
-echo "[1/5] Checking prerequisites..."
+echo "[1/$TOTAL] Checking prerequisites..."
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "ERROR: Docker is not installed. Install it and run this script again."
@@ -76,12 +124,12 @@ fi
 echo "  Node.js OK ($(node --version))"
 
 # --- 2. Dependencies ---------------------------------------------------------
-echo "[2/5] Installing dependencies..."
+echo "[2/$TOTAL] Installing dependencies..."
 cd "$CORE_DIR"
 bun install
 
 # --- 3. .env files -----------------------------------------------------------
-echo "[3/5] Creating .env files..."
+echo "[3/$TOTAL] Creating .env files..."
 
 # Read one value from an .env file (inline comments removed).
 env_val() {
@@ -197,15 +245,103 @@ chmod 600 "$APP_ENV" "$FRONTEND_DEV_ENV"
 
 FRONT_URL="http://localhost:8787"
 
+# --- Reverse proxy (Caddy) ----------------------------------------------------
+# The Caddyfile reads {$APP_DOMAINE} / {$API_DOMAINE} straight from
+# app/caddy/.env, and docker-compose.yml loads that file as the caddy service's
+# env_file. Without it the stack cannot start.
+if [ ! -f "$CADDY_ENV_EXEMPLE" ]; then
+  cat > "$CADDY_ENV_EXEMPLE" <<'EOF'
+# Domains served by Caddy. The Caddyfile reads these as {$APP_DOMAINE} and
+# {$API_DOMAINE}; a DNS A record must point at this host for automatic HTTPS.
+APP_DOMAINE=app.dev.localhost
+API_DOMAINE=api.dev.localhost
+EOF
+  echo "  Created caddy/.env.exemple"
+fi
+
+if [ ! -f "$CADDY_ENV" ]; then
+  cp "$CADDY_ENV_EXEMPLE" "$CADDY_ENV"
+  echo "  Copied .env.exemple to caddy/.env"
+fi
+
+APP_DOM="$(env_val APP_DOMAINE "$CADDY_ENV")"
+API_DOM="$(env_val API_DOMAINE "$CADDY_ENV")"
+APP_DOM="${APP_DOM:-app.dev.localhost}"
+API_DOM="${API_DOM:-api.dev.localhost}"
+set_env_val "$CADDY_ENV" APP_DOMAINE "$APP_DOM"
+set_env_val "$CADDY_ENV" API_DOMAINE "$API_DOM"
+chmod 600 "$CADDY_ENV"
+echo "  Reverse proxy env ready: https://${APP_DOM} + https://${API_DOM} (started only with --stack)"
+
+# --- Deployment-mode backend env ----------------------------------------------
+if [ ! -f "$BACKEND_ENV" ]; then
+  cp "$BACKEND_ENV_EXAMPLE" "$BACKEND_ENV"
+  echo "  Created backend/.env from .env.example — set POSTGRES_* for your database"
+fi
+
+BACKEND_SECRET="$(env_val BETTER_AUTH_SECRET "$BACKEND_ENV")"
+if [ -z "$BACKEND_SECRET" ] || [[ "$BACKEND_SECRET" == *"openssl rand"* ]]; then
+  set_env_val "$BACKEND_ENV" BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
+  echo "  BETTER_AUTH_SECRET generated in backend/.env"
+fi
+
+# Keep these in step with the reverse proxy domains: better-auth validates the
+# frontend origin against FRONTEND_URL_ALLOWED, and that origin is the
+# APP_DOMAINE site. Written only when they differ, so an existing file (and any
+# comment on the line) is left untouched.
+WANT_AUTH_URL="https://${API_DOM}/api/v1/auth"
+if [ "$(env_val BETTER_AUTH_URL "$BACKEND_ENV")" != "$WANT_AUTH_URL" ]; then
+  set_env_val "$BACKEND_ENV" BETTER_AUTH_URL "$WANT_AUTH_URL"
+  echo "  BETTER_AUTH_URL set to ${WANT_AUTH_URL}"
+fi
+
+WANT_ALLOWED="https://${APP_DOM}"
+if [ "$(env_val FRONTEND_URL_ALLOWED "$BACKEND_ENV")" != "$WANT_ALLOWED" ]; then
+  set_env_val "$BACKEND_ENV" FRONTEND_URL_ALLOWED "$WANT_ALLOWED"
+  echo "  FRONTEND_URL_ALLOWED set to ${WANT_ALLOWED}"
+fi
+chmod 600 "$BACKEND_ENV"
+
+# --- Deployment-mode frontend env ---------------------------------------------
+# `bun run build` inlines these into the bundle Caddy serves. Vite loads .env in
+# every mode and .env.development on top of it in dev, so the host-native dev
+# server keeps its localhost URLs while the built bundle gets the proxy ones.
+if [ ! -f "$FRONTEND_ENV" ]; then
+  cp "$FRONTEND_DIR/.env.exemple" "$FRONTEND_ENV"
+  echo "  Created web-frontend/.env (deployment mode)"
+fi
+
+WANT_API_URL="https://${API_DOM}/"
+if [ "$(env_val BACKEND_API_URL "$FRONTEND_ENV")" != "$WANT_API_URL" ]; then
+  set_env_val "$FRONTEND_ENV" BACKEND_API_URL "$WANT_API_URL"
+  echo "  BACKEND_API_URL set to ${WANT_API_URL}"
+fi
+
+WANT_FRONT_AUTH="https://${API_DOM}/api/v1/auth"
+if [ "$(env_val BACKEND_AUTH_URL "$FRONTEND_ENV")" != "$WANT_FRONT_AUTH" ]; then
+  set_env_val "$FRONTEND_ENV" BACKEND_AUTH_URL "$WANT_FRONT_AUTH"
+  echo "  BACKEND_AUTH_URL set to ${WANT_FRONT_AUTH}"
+fi
+chmod 600 "$FRONTEND_ENV"
+
 # --- 4. Database (Docker) ----------------------------------------------------
-echo "[4/5] Starting PostgreSQL (Docker)..."
+echo "[4/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
 docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" up -d db
 
-# Wait for the database port (30 seconds max).
+# Wait for the database to be READY, not merely reachable. Docker's port proxy
+# opens the host port as soon as the container starts, so a bare TCP check
+# succeeds while PostgreSQL is still initializing inside — which is exactly how
+# the first `bun db:deploy` after a fresh volume failed.
 printf "  Waiting for the database"
 DB_READY=0
+DB_STATUS="unknown"
 for i in $(seq 1 30); do
-  if (echo > "/dev/tcp/${PG_HOST}/${PG_PORT}") >/dev/null 2>&1; then
+  DB_CID="$(docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" ps -q db 2>/dev/null || true)"
+  DB_STATUS="$(
+    docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+      "$DB_CID" 2>/dev/null || echo unknown
+  )"
+  if [ "$DB_STATUS" = "healthy" ]; then
     DB_READY=1
     break
   fi
@@ -214,11 +350,65 @@ for i in $(seq 1 30); do
 done
 echo
 if [ "$DB_READY" -ne 1 ]; then
-  echo "ERROR: PostgreSQL did not become ready at ${PG_HOST}:${PG_PORT}."
+  echo "ERROR: PostgreSQL did not become ready (last status: ${DB_STATUS})."
   docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" logs --tail=50 db
   exit 1
 fi
 echo "  PostgreSQL ready at ${PG_HOST}:${PG_PORT}"
+
+# Apply pending migrations instead of leaving that as a manual step. The
+# backend resolves which database this targets from its own env files, so
+# there is nothing extra to configure here.
+echo "  Applying database migrations (bun db:deploy)..."
+(cd "$BACKEND_DIR" && bun db:deploy)
+
+if [ "$STACK" -eq 1 ]; then
+  # --- 5. Frontend bundle for Caddy --------------------------------------------
+  echo "[5/$TOTAL] Building the frontend..."
+  cd "$FRONTEND_DIR"
+  bun run build
+
+  # The proxy URLs are inlined at build time, so assert that the bundle really
+  # carries the reverse-proxy origin. (Scanning for "localhost" would false
+  # positive on library fallbacks such as `window.origin ?? "http://localhost"`.)
+  if ! grep -rqF "https://${API_DOM}/" "$FRONTEND_DIR/dist/assets"; then
+    echo "ERROR: the bundle does not contain https://${API_DOM}/."
+    echo "Check $FRONTEND_ENV (BACKEND_API_URL / BACKEND_AUTH_URL), then rerun."
+    exit 1
+  fi
+
+  # app/caddy/site is bind-mounted at /srv in the Caddy container. Purge and copy
+  # from the host: `docker cp` would make the directory root-owned, and the
+  # container runs with cap_drop: ALL, so it could never delete it again.
+  if ! rm -rf "$CADDY_SITE/dist" 2>/dev/null; then
+    echo "ERROR: cannot purge $CADDY_SITE/dist — it is root-owned by an older 'docker cp'."
+    echo "Fix it once (throwaway container, no cap_drop):"
+    echo "  docker run --rm --entrypoint sh -v \"\$PWD/app/caddy/site:/srv\" \\"
+    echo "    \"\$(docker inspect caddy --format '{{.Image}}')\" -c 'rm -rf /srv/dist'"
+    exit 1
+  fi
+  mkdir -p "$CADDY_SITE"
+  cp -R "$FRONTEND_DIR/dist" "$CADDY_SITE/dist"
+  echo "  Published $(ls "$CADDY_SITE/dist/assets" | wc -l) assets to app/caddy/site/dist"
+  echo "  Bundle: $(ls "$CADDY_SITE/dist/assets" | grep -E '^index-.*\.js$' | head -1)"
+
+  # --- 6. Docker stack -----------------------------------------------------------
+  echo "[6/$TOTAL] Starting backend + Caddy..."
+  cd "$CORE_DIR"
+  docker compose up -d --build
+  echo "  Stack up: https://${APP_DOM}"
+
+  echo
+  echo "=== Done (stack mode) ==="
+  echo "Frontend: https://${APP_DOM}"
+  echo "Backend:  https://${API_DOM}"
+  echo "No dev terminal was opened: this mode runs the containers, not hot reload."
+  echo "Stop it with: docker compose stop"
+  exit 0
+fi
+
+# --- 5. Default terminal + launch --------------------------------------------
+echo "[5/$TOTAL] Opening backend and frontend..."
 
 # Avoid silently starting Vite on a fallback port: CORS is intentionally pinned
 # to the development origin http://localhost:8787.
@@ -232,8 +422,15 @@ for port_name in "backend:$API_PORT" "frontend:8787"; do
   fi
 done
 
-# --- 5. Default terminal + launch --------------------------------------------
-echo "[5/5] Opening backend and frontend..."
+# Local mode must not leave the reverse proxy running: it serves another origin
+# and another database, which is exactly the confusion this mode avoids.
+# `stop` keeps the containers and the volumes — `docker compose start` (or a
+# rerun with --stack) brings them back.
+if docker ps --format '{{.Names}}' | grep -qx caddy ||
+  docker ps --format '{{.Names}}' | grep -qx backend; then
+  echo "  Stopping the Docker stack (caddy, backend) — local mode does not use it."
+  docker compose stop
+fi
 
 echo
 echo "=== Done ==="

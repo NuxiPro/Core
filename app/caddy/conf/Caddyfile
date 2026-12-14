@@ -1,27 +1,46 @@
 (secure) {
-    encode zstd gzip
-    header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Content-Type-Options nosniff
-        Referrer-Policy strict-origin-when-cross-origin
-        -Server
-    }
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		-Server
+	}
 }
 
 {$APP_DOMAINE} {
-    import secure
-    root * /srv/dist
-    try_files {path} /index.html
-    file_server
+	import secure
+
+	handle /oauth2/* {
+		reverse_proxy oauth2-proxy:4180 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Uri {uri}
+		}
+	}
+
+	handle {
+		forward_auth oauth2-proxy:4180 {
+			uri /oauth2/auth
+			header_up X-Real-IP {remote_host}
+			# copy_headers X-Auth-Request-User X-Auth-Request-Email
+		}
+
+	root * /srv/dist
+	try_files {path} /index.html
+	file_server
+    }
 }
 
 {$API_DOMAINE} {
-    import secure
-    @preflight method OPTIONS
-    handle @preflight {
-        reverse_proxy backend:8080
-    }
-    handle {
-        reverse_proxy backend:8080
-    }
+	import secure
+	@preflight method OPTIONS
+	handle @preflight {
+		reverse_proxy backend:8080
+	}
+	handle {
+		reverse_proxy backend:8080
+	}
 }
