@@ -52,9 +52,33 @@ services:
       caddy.forward_auth.copy_headers: Remote-User Remote-Name Remote-Email Remote-Groups
     networks:
       - internal-net
+      - auth_net
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    container_name: oauth2-proxy
+    env_file: app/caddy/.env
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 256m
+    volumes:
+      - ./allowed-emails.txt:/etc/oauth2-proxy/allowed-emails.txt:ro
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      OAUTH2_PROXY_PROVIDER: "google"
+      OAUTH2_PROXY_CLIENT_ID: "${OAUTH2_PROXY_CLIENT_ID}"
+      OAUTH2_PROXY_CLIENT_SECRET: "${OAUTH2_PROXY_CLIENT_SECRET}"
+      OAUTH2_PROXY_COOKIE_SECRET: "${OAUTH2_PROXY_COOKIE_SECRET}"
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_AUTHENTICATED_EMAILS_FILE: "/etc/oauth2-proxy/allowed-emails.txt"
+    networks:
+      - auth_net
 
 networks:
   internal-net:
+    driver: bridge
+  auth_net:
     driver: bridge
 
 volumes:

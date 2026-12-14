@@ -460,6 +460,20 @@ html {
     transform: translateY(0);
   }
 }
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
 /* Archive exit — the card is filed away, not deleted: it pauses for a
    beat, then lifts gently and glides out. Deliberately slower and softer
    than the delete animation, it should feel calm, never destructive.

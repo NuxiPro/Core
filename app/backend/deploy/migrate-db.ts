@@ -10,11 +10,23 @@ import { createLogger } from "../src/logique/logging/logger";
 const log = createLogger("migrate");
 
 // Same connection resolution as the backend
-const { connectionString } = resolveDatabaseConfig();
+const { connectionString, host } = resolveDatabaseConfig();
+
+// Local development PostgreSQL runs with `ssl = off`, so demanding a
+// certificate there only breaks the connection. Anything that is not loopback
+// is a deployment target, where TLS is mandatory — and the CA must exist.
+const isLocal = ["localhost", "127.0.0.1", "::1"].includes(host);
 const caPath = process.env.DATABASE_CA_PATH;
 
-if (!caPath || !fs.existsSync(caPath)) {
-	throw new Error(`Database CA certificate not found at path: ${caPath}`);
+let ssl: { rejectUnauthorized: true; ca: Buffer } | undefined;
+if (isLocal) {
+	console.log("Local database — TLS disabled");
+} else {
+	if (!caPath || !fs.existsSync(caPath)) {
+		throw new Error(`Database CA certificate not found at path: ${caPath}`);
+	}
+	console.log("Deployment database — TLS required");
+	ssl = { rejectUnauthorized: true, ca: fs.readFileSync(caPath) };
 }
 
 // Resolved from this file's location, not from the current working directory
@@ -24,7 +36,7 @@ const pool = new Pool({
 	connectionString,
 	max: 2,
 	connectionTimeoutMillis: 10_000,
-	ssl: { rejectUnauthorized: true, ca: fs.readFileSync(caPath) },
+	...(ssl ? { ssl } : {}),
 });
 
 try {

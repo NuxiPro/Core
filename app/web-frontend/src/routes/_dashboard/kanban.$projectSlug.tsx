@@ -6,15 +6,11 @@
  */
 
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
-import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
+import { KanbanBoard } from "@/src/features/board/components/KanbanBoard";
 
-const KanbanBoard = lazy(() =>
-	import("../../features/board/components/KanbanBoard").then((m) => ({
-		default: m.KanbanBoard,
-	})),
-);
-
+// Static import on purpose: lazy() committed the route without the board and
+// fell back to KanbanSkeleton — a flash on every project open. TaskModal and
+// the tiptap editor stay lazy inside Column.
 export const Route = createFileRoute("/_dashboard/kanban/$projectSlug")({
 	component: KanbanRoute,
 });
@@ -31,11 +27,7 @@ function KanbanRoute() {
 
 	return (
 		<>
-			{!isFullPageOpen && (
-				<Suspense fallback={<KanbanSkeleton />}>
-					<KanbanBoard />
-				</Suspense>
-			)}
+			{!isFullPageOpen && <KanbanBoard />}
 			<Outlet />
 		</>
 	);
