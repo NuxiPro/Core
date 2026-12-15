@@ -31,20 +31,23 @@ I simply chose to do exactly the opposite of other tools by creating a simple so
 
 ## Quick start
 
-Requirements: [Bun](https://bun.sh) + Docker (local database).
+Requirements: Docker (running), Node.js `^22.18`, `^24.11` or `>=26`, `curl`, `openssl`. The script installs Bun for you if it is missing.
 
 ```bash
 git clone https://codeberg.org/NuxiPro/Core.git
 cd Core
-chmod +x open_NuxiPro_dev.sh   # once
-./open_NuxiPro_dev.sh
+chmod +x NuxiPro_CLI.sh   # once
+./NuxiPro_CLI.sh
 ```
 
-The script does everything: installs Bun if missing, runs `bun install`, creates the `.env` files (existing ones are never overwritten), starts PostgreSQL in Docker, and opens the backend and frontend in separate terminal windows.
+The script first asks what to run — **choose with the keyboard only** (`↑`/`↓` or `1`/`2`, then `Enter`; `Ctrl+C` quits without doing anything):
+
+- **Local development** — to test the tool: installs Bun if missing, runs `bun install`, creates the `.env` files (existing ones are never overwritten), starts PostgreSQL in Docker, applies the migrations, and opens the backend and frontend in separate terminal windows.
+- **Production deployment** — to deploy the project: lists the steps, waits for `Enter`, then builds the frontend and starts the backend + Caddy containers.
 
 Open **http://localhost:8787** and create an account. **No email is sent locally:** copy the magic-link URL from the backend terminal (`[dev] magic link for <email>: <url>`) and open it.
 
-Stuck? `TERMINAL=kitty ./open_NuxiPro_dev.sh` picks a terminal, `NUXIPRO_DIR=/path/to/Core` points to the project.
+Stuck? Terminals are detected from the installed `.desktop` files (category `TerminalEmulator`); if no window can be opened, both services run in the current terminal.
 
 ## Manual setup
 
@@ -63,12 +66,14 @@ Minimum in `app/backend/.env.development`:
 
 ```bash
 DATABASE_URL=postgresql://dev:dev@localhost:5432/nuxipro
-BETTER_AUTH_SECRET= # openssl rand -base64 32
+BETTER_AUTH_SECRET= # openssl rand -hex 32
 ```
 
-Then run both servers:
+Then apply the migrations and run both servers:
 
 ```bash
+(cd app/backend && bun db:migrate)     # tables in the local database
+
 cd app/backend && bun run dev          # terminal 1 — API on :8080
 cd app/web-frontend && bun run dev     # terminal 2 — app on :8787
 ```
@@ -82,9 +87,9 @@ Core/
 ├── app/
 │   ├── backend/          # Bun + Hono API (/api/v1)
 │   ├── web-frontend/     # React + Vite app
-│   └── global-doc/       # docs (frontend/ + backend/)
+│   └── global-doc/       # docs (infra/ + frontend/ + backend/)
 ├── packages/shared/      # shared types, config, logger
-├── open_NuxiPro_dev.sh   # one-command dev launcher
+├── NuxiPro_CLI.sh        # interactive dev/deploy launcher
 ├── LICENSE               # AGPL v3
 ├── CLA.md                # Contributor License Agreement
 └── CONTRIBUTING.md       # contribution guidelines

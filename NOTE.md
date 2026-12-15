@@ -4,13 +4,13 @@ Journal de travail du projet. **Une section par jour**, la plus récente en haut
 séparée par `---`. Chaque section suit le même squelette :
 
 ```
-### 🎯 Objectif      — ce qu'on voulait obtenir
-### 🔧 Fait          — ce qui a été accompli
-### 📁 Fichiers      — ce qui a bougé
-### ✅ Tests         — comment on sait que ça marche
-### 🧠 Décisions     — le pourquoi (à lire avant de toucher au sujet)
-### ⏭️ Ouvert        — ce qui reste à faire
-### ⚠️ À ne pas reproduire — pièges connus, garde-fous
+### Objectif            — ce qu'on voulait obtenir
+### Fait                — ce qui a été accompli
+### Fichiers            — ce qui a bougé
+### Tests               — comment on sait que ça marche
+### Décisions           — le pourquoi (à lire avant de toucher au sujet)
+### Ouvert              — ce qui reste à faire
+### À ne pas reproduire — pièges connus, garde-fous
 ```
 
 > Ne jamais commettre sans autorisation explicite.
@@ -18,15 +18,223 @@ séparée par `---`. Chaque section suit le même squelette :
 
 ---
 
+## 15 décembre 2026 — mardi
+
+### Objectif
+
+Poursuivre le durcissement du lanceur `NuxiPro_CLI.sh` (prérequis avant le
+menu, directive filtrée par mode, migrations par mode), tenir
+`app/global-doc/` aligné sur le code, et corriger les deux problèmes
+d'animation relevés au passage.
+
+### Fait
+
+**1. Gate de prérequis déplacé avant le menu**
+
+Lecture seule, ~0,16 s, n'écrit rien au disque :
+
+- `docker` (+ `docker info`), `node` (+ version), `openssl` : toujours.
+- `curl` : **seulement si `bun` manque** — il n'existe que pour le télécharger.
+- `bun` : non bloquant, installé à l'étape 1, donc **après** le choix.
+
+Un outil absent fait sortir avec son lien de téléchargement **avant** le menu,
+en ne nommant que ce qui manque.
+
+**2. Menu au clavier uniquement**
+
+`↑`/`↓` ou `1`/`2` + `Enter` ; `j`/`k` retirés. `Ctrl+C`, `q` et `Esc` rendent
+`Nothing was done.` — aucun conteneur, aucun `.env` et aucune base touchés
+avant un choix. `--stack` remplacé par `--prod`. Sans terminal et sans flag →
+exit 2.
+
+**3. Directive filtrée par mode**
+
+| Mode | Fichiers listés |
+|---|---|
+| local | `app/backend/.env.development`, `app/web-frontend/.env.development` |
+| prod | `app/caddy/.env`, `app/backend/.env`, `app/web-frontend/.env`, `app/backend/cert/ca.pem` |
+
+Le titre, la phrase « Everything else is done by the script. » et le lien
+`env-files.md` sont **identiques** dans les deux modes.
+
+**4. Migrations par mode — régression corrigée**
+
+L'étape était devenue inconditionnelle : un `--prod` aurait migré la **base
+locale** au lieu de la base de déploiement.
+
+```bash
+if [ "$STACK" -eq 1 ]; then
+  bun db:deploy   # prod  → app/backend/.env
+else
+  bun db:migrate  # local → app/backend/.env.development
+fi
+```
+
+**5. `app/global-doc/infrastructure.md` créé** (162 lignes) : runtimes,
+workspace, backend, frontend, les deux bases et leurs outils de migration,
+les conteneurs avec leurs digests, Caddy, oauth2-proxy, durcissement,
+réseaux, CI Forgejo, observabilité. Indexé dans `global-doc/README.md`.
+
+**6. `oauth2-proxy` marqué temporaire** dans `deployment.md` (ligne de
+topologie, règle « three containers », étape 6, `ps -a`, tableau des logs) et
+dans `infrastructure.md`.
+
+**7. Doc migrations corrigée** — voir Décisions c).
+
+**8. Correction onboarding n°5** — voir Décisions f).
+
+**9. Animation d'entree de la sheet** — voir Décisions d), e), g).
+
+**10. Test de bout en bout `--prod`** — exit 0, voir Tests.
+
+### Fichiers
+
+```
+ M NuxiPro_CLI.sh                        gate avant le menu, migrations par mode
+ M README.md                             Requirements + db:migrate en setup manuel
+ M app/backend/package.json              db:migrate épinglé à .env.development
+ M app/global-doc/README.md              index + infrastructure.md
+ M app/global-doc/deployment.md          oauth2-proxy temporaire, gate, 3 conteneurs
+ M app/global-doc/backend/README.md
+ M app/web-frontend/global.css           +4 keyframes slideIn*, −9 lignes de liste morte
+ M app/web-frontend/src/routes/_dashboard.tsx                    motion-safe:
+ M app/web-frontend/src/features/onboarding/OnboardingWizard.tsx  motion-safe: ×2
+ M app/web-frontend/src/features/archive/ArchiveTaskDialog.tsx    motion-safe:
+ M app/web-frontend/src/layout/components/ui/sheet.tsx            SHEET_ENTER par côté
+ ?? app/global-doc/NuxiPro_CLI.md        nouveau
+ ?? app/global-doc/env-files.md          nouveau
+ ?? app/global-doc/infrastructure.md     nouveau
+```
+
+Déjà en attente avant la session (travail de l'utilisateur, non commité) :
+`.dockerignore`, `.gitignore`, le renommage `open_NuxiPro_dev.sh →
+NuxiPro_CLI.sh`, `TODO.md`, `app/caddy/conf/Caddyfile`, `docker-compose.yml`.
+
+### Tests
+
+| Test | Résultat |
+|---|---|
+| `bash -n NuxiPro_CLI.sh` | OK |
+| gate : tous les outils présents | `Tools OK` avant le menu |
+| gate : `docker` absent | erreur + lien, exit 1, **avant** le menu |
+| gate : `bun` absent, `curl` présent | `Tools OK` — `curl` non requis |
+| gate : `bun` **et** `curl` absents | `missing required tool(s): curl` |
+| gate : daemon injoignable | `Docker is not running…`, exit 1 |
+| `--help` | aucun gate, exit 0 |
+| sans terminal / `Ctrl+C` | exit 2 / exit 130 |
+| option inconnue `--stack` | `unknown option`, exit 1 |
+| run local complet | `[1/4]` → `[4/4]`, `bun db:migrate` exécuté |
+| **`--prod` de bout en bout** | **exit 0** — gate, directive prod, `bun db:deploy`, build, publication, 3 conteneurs Up |
+| Aiven `drizzle.journal` avant/après le test | 3 lignes → 3 lignes, hashes identiques (0 migration en attente) |
+| `https://app.dev.localhost/` | `302 → /oauth2/sign_in` → `200` |
+| `https://api.dev.localhost/api/v1/` | `404` avec en-têtes Hono = backend joignable |
+| liens `](./….md)` dans `global-doc/` | 5/5 OK |
+| domaine de prod réel cité | aucun (que `app.example.com` / `api.example.com`) |
+| `typecheck` + `build` frontend | OK |
+| biome | 0 nouvelle erreur (`global.css` : 7 avant, 7 après) |
+| git | **rien commité** (dernier commit `cb22394`) |
+
+### Décisions
+
+**a) `command -v a b` écarté**
+
+bash renvoie **0 dès qu'au moins un argument est trouvé** :
+
+```
+$ command -v outil_absent node   → /usr/bin/node   exit 0   ← absent, pourtant 0
+$ command -v node outil_absent   → /usr/bin/node   exit 0
+$ command -v a b (les 2 absents) →                 exit 1
+```
+
+Le gate ne se serait jamais déclenché, et n'aurait jamais dit *lequel* manque.
+D'où la boucle sur un seul outil à la fois — 3 appels coûtent 0,002 s.
+
+**b) Le gate ne touche jamais au disque**
+
+`bun` n'y figure pas : il est installé à l'étape 1, **après** le choix. Le gate
+reste strictement en lecture seule, y compris `docker info`.
+
+**c) Deux outils, une seule table de journal**
+
+`deploy/migrate-db.ts` force `migrationsTable: "journal"` et
+`migrationsSchema: "drizzle"` → **`drizzle.journal`**, exactement comme
+drizzle-kit. L'ancien document disait `drizzle.__drizzle_migrations` : **faux**,
+corrigé dans `infrastructure.md` et `NuxiPro_CLI.md`.
+
+La séparation vient de la **base**, pas de la table. Preuve : Aiven `defaultdb`
+et le conteneur local portent les **mêmes 3 hashes** que les 3 fichiers de
+`drizzle/`.
+
+**d) Les keyframes de la sheet animent `translate`, pas `transform`**
+
+Tailwind v4 écrit la propriété CSS **`translate`** :
+
+```
+.-translate-x-full { --tw-translate-x:-100%; translate: var(--tw-translate-x) … }
+```
+
+`translate` s'applique **avant** `transform`, et les deux se composent. Avec
+des keyframes en `transform`, la fermeture aurait totalisé −100 % + −100 % =
+**−200 %** : le panneau aurait disparu d'un coup au lieu de glisser.
+
+**e) `_reverse` plutôt que des keyframes `slideOut*`**
+
+Motif déjà présent juste au-dessus avec `overlayShow_…_reverse` : 4 keyframes
+(`slideInTop/Bottom/Left/Right`) suffisent pour 8 états ouverture/fermeture.
+
+**f) `motion-safe:` plutôt qu'une liste de classes en dur**
+
+L'ancien bloc reduced-motion de `global.css` neutralisait **5 classes codées en
+dur qui n'existaient nulle part** — du CSS mort à 100 % — pendant que 7 vraies
+animations `fadeIn` tournaient encore pour les utilisateurs sensibles. Chaque
+site est maintenant protégé à la source, et la liste morte a été supprimée.
+
+**g) Durée d'animation alignée sur la transition**
+
+`0.3s` = `duration-300`, pour que transition et animation ne se coupent pas
+mutuellement au démontage du panneau.
+
+### Ouvert
+
+- [ ] **Vérifier à l'œil** la sidebar mobile : elle doit *glisser* à l'entrée
+      et à la sortie, puis apparaître instantanément avec « réduire les
+      animations » activé. Aucun navigateur pendant les tests — le raisonnement
+      est solide mais l'œil reste juge.
+- [ ] **Rien n'est commité** — en attente d'autorisation explicite.
+- [ ] **`trustedProxies` en prod** : la valeur lue par Caddy est l'IP de *son*
+      pair. Derrière un port publié Docker, ce pair peut être la passerelle du
+      bridge pour **tous** les clients → rate-limit en **bucket global**. À
+      constater une fois en production.
+- [ ] **Étape 7 du script** : les terminaux dev (`:8080` + `:8787`) s'ouvrent
+      **en plus** de la stack Docker → deux frontends, deux backends. À décider.
+- [ ] `file:///` : erreur Firefox signalée hier, **jamais reproduite**, fermée
+      pour l'instant. À rouvrir si elle réapparaît.
+
+### À ne pas reproduire
+
+- `nuxipro-postgres` est le service `db` de `docker-compose.dev.yml` (nom
+  forcé). Le warning « orphan containers » est **normal**. **Ne jamais** passer
+  `--remove-orphans` : ça supprimerait la base de dev.
+- Ne jamais installer `certutil` (le warning `failed to install root
+  certificate` est connu et délibérément laissé tel quel).
+- Ne jamais toucher à `minLevel: "ERROR"` du logger backend.
+- Ne jamais coder en dur une liste de classes dans `global.css` pour gérer le
+  reduced-motion : elle devient fausse au premier changement de durée. Utiliser
+  `motion-safe:` à la source.
+- Ne jamais animer `transform` là où les utilitaires Tailwind écrivent
+  `translate` : les deux propriétés se composent.
+
+---
+
 ## 14 décembre 2026 — lundi
 
-### 🎯 Objectif
+### Objectif
 
 Faire fonctionner de bout en bout le stack de préproduction
 (magic link → cookie de session → frontend), puis le durcir en vue de la
 production.
 
-### 🔧 Fait
+### Fait
 
 **1. Domaines de dev renommés → même-site, comme en prod**
 
@@ -141,7 +349,7 @@ Cause : **Docker ouvre le port hôte dès le démarrage du conteneur**, avant qu
 PostgreSQL soit prêt *à l'intérieur*. Le script attend désormais le
 **healthcheck** (`pg_isready`) du compose dev.
 
-### 📁 Fichiers
+### Fichiers
 
 ```
  M app/backend/src/auth.ts           retrait de trustedProxies
@@ -154,7 +362,7 @@ PostgreSQL soit prêt *à l'intérieur*. Le script attend désormais le
 Modifications des `.env` (non suivis par git) :
 `app/caddy/.env`, `app/backend/.env`, `app/web-frontend/.env`.
 
-### ✅ Tests
+### Tests
 
 | Test | Résultat |
 |---|---|
@@ -170,7 +378,7 @@ Modifications des `.env` (non suivis par git) :
 | script complet (étapes 1→6) | OK, `72 assets` publiés |
 | **idempotence du script** | **les 5 `.env` strictement identiques** après exécution |
 
-### 🧠 Décisions
+### Décisions
 
 **a) Deux domaines en dev plutôt qu'un proxy same-origin (option A')**
 
@@ -216,7 +424,7 @@ fallbacks de bibliothèque (`window.origin ?? "http://localhost"`) et les
 `*.dev.localhost`. On vérifie à la place que le bundle **contient bien**
 l'origin du proxy.
 
-### ⏭️ Ouvert
+### Ouvert
 
 - [ ] **Étape 7 du script** : les terminaux dev (`:8080` + `:8787`) s'ouvrent
       **en plus** de la stack Docker → deux frontends, deux backends.
@@ -231,7 +439,7 @@ l'origin du proxy.
       fermée pour l'instant (« inutile, le magic link marche maintenant »).
       À rouvrir si elle réapparaît.
 
-### ⚠️ À ne pas reproduire
+### À ne pas reproduire
 
 - `nuxipro-postgres` est le service `db` de `docker-compose.dev.yml`
   (nom forcé). Le warning « orphan containers » est **normal**.

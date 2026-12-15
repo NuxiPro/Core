@@ -383,6 +383,47 @@ html {
   }
 }
 
+/* The sheet panel. A transition never runs on the first render, and the panel is
+   mounted already open — so the entrance has to be an animation, keyed by the
+   side it comes from. The exit reuses the same keyframes reversed.
+
+   These animate the `translate` property, not `transform`: Tailwind's
+   `-translate-x-full` also writes `translate`, and the two properties compose
+   (translate is applied first, then transform). Animating `transform` here
+   would add up to the class and throw the panel to -200% on close. */
+@keyframes slideInTop {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes slideInBottom {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes slideInLeft {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes slideInRight {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
 /* The archive sheet enters from and exits toward the right edge. */
 @keyframes archive-sheet-enter {
   from {
@@ -561,15 +602,9 @@ html {
   *::after {
     transition: none !important;
   }
-  .animate-\[fadeIn_0\.5s_ease-out_0\.15s_forwards\],
-  .animate-\[fadeInUp_0\.6s_ease-out_0\.3s_forwards\],
-  .animate-\[fadeIn_0\.5s_ease-out_0\.5s_forwards\],
-  .animate-\[fadeInUp_0\.6s_ease-out_0\.7s_forwards\],
-  .animate-\[fadeIn_0\.5s_ease-out_0\.7s_forwards\] {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
+  /* Every fade above is guarded at its source with `motion-safe:`, so there is
+     no hardcoded class list here: a list goes stale the moment a duration
+     changes, and silently stops protecting reduced-motion users. */
   /* Archive exit: no lift, just a plain fade for motion-sensitive users. */
   .task-card--archiving {
     animation-name: task-archive-fade;

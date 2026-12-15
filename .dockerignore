@@ -2,7 +2,7 @@
 .forgejo
 **/*.md
 first-view.png
-open_NuxiPro_dev.sh
+NuxiPro_CLI.sh
 site
 app/global-doc
 app/caddy

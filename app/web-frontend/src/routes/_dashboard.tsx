@@ -29,7 +29,7 @@ function DashboardLayout() {
 	}, []);
 
 	return (
-		<div className="animate-[fadeIn_0.4s_ease-out_forwards] w-full h-full flex">
+		<div className="motion-safe:animate-[fadeIn_0.4s_ease-out_forwards] w-full h-full flex">
 			<TooltipProvider delayDuration={0}>
 				<WorkspaceSelectionProvider>
 					<SidebarProvider>

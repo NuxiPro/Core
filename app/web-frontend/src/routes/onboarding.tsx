@@ -9,11 +9,14 @@ import { lazy, Suspense } from "react";
 import { resolveSession } from "@/src/shared/lib/auth-guard";
 import { getProjects } from "../features/board/api/projects";
 
-const OnboardingWizard = lazy(() =>
-	import("../features/onboarding/OnboardingWizard").then((m) => ({
-		default: m.OnboardingWizard,
-	})),
+// Start the chunk fetch now, not on first render: routeTree.gen.ts imports
+// this module statically, so the download runs while #root-loader still
+// covers the screen. Without it the wizard loads after the overlay fades.
+const wizardChunk = import("../features/onboarding/OnboardingWizard").then(
+	(m) => ({ default: m.OnboardingWizard }),
 );
+
+const OnboardingWizard = lazy(() => wizardChunk);
 
 export const Route = createFileRoute("/onboarding")({
 	validateSearch: (search: Record<string, unknown>) => ({

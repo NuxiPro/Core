@@ -220,7 +220,7 @@ export function ArchiveTaskDialog({
 				<DialogTitle className="sr-only">{task.title}</DialogTitle>
 				{/* Grace delay: if the detail arrives fast, this block vanishes
             before being visible — no loading flash. */}
-				<div className="px-5 py-8 flex flex-col items-center gap-3 animate-[fadeIn_0.3s_ease_0.2s_both]">
+				<div className="px-5 py-8 flex flex-col items-center gap-3 motion-safe:animate-[fadeIn_0.3s_ease_0.2s_both]">
 					<p className="text-[15px] font-medium text-foreground text-center">
 						{task.title}
 					</p>
