@@ -14,7 +14,8 @@ bun run test
 
 # Database
 bun run db:generate  # create a migration from schema changes
-bun run db:deploy    # apply migrations
+bun run db:migrate   # apply migrations locally (drizzle-kit, .env.development)
+bun run db:deploy    # apply migrations on the deployment database
 bun run db:push      # push schema directly (drizzle-kit)
 bun run db:studio    # visual DB explorer
 ```

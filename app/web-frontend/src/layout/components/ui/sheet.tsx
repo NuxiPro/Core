@@ -11,6 +11,21 @@ function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
 	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+type SheetSide = "top" | "right" | "bottom" | "left";
+
+/* Entrance, per side: `transition-transform` below only fires on a state change,
+   never on the first render, and the panel is mounted already open — so the
+   slide-in has to be an animation. The exit plays the same keyframes reversed,
+   at the same 300ms as the transition so the two cannot cut each other short. */
+const SHEET_ENTER: Record<SheetSide, string> = {
+	top: "data-[side=top]:data-[state=open]:motion-safe:animate-[slideInTop_0.3s_ease-out_forwards] data-[side=top]:data-[state=closed]:motion-safe:animate-[slideInTop_0.3s_ease-out_forwards_reverse]",
+	bottom:
+		"data-[side=bottom]:data-[state=open]:motion-safe:animate-[slideInBottom_0.3s_ease-out_forwards] data-[side=bottom]:data-[state=closed]:motion-safe:animate-[slideInBottom_0.3s_ease-out_forwards_reverse]",
+	left: "data-[side=left]:data-[state=open]:motion-safe:animate-[slideInLeft_0.3s_ease-out_forwards] data-[side=left]:data-[state=closed]:motion-safe:animate-[slideInLeft_0.3s_ease-out_forwards_reverse]",
+	right:
+		"data-[side=right]:data-[state=open]:motion-safe:animate-[slideInRight_0.3s_ease-out_forwards] data-[side=right]:data-[state=closed]:motion-safe:animate-[slideInRight_0.3s_ease-out_forwards_reverse]",
+};
+
 function SheetContent({
 	className,
 	children,
@@ -18,7 +33,7 @@ function SheetContent({
 	showCloseButton = true,
 	...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
-	side?: "top" | "right" | "bottom" | "left";
+	side?: SheetSide;
 	showCloseButton?: boolean;
 }) {
 	const { t } = useTranslation();
@@ -33,7 +48,8 @@ function SheetContent({
 				data-slot="sheet-content"
 				data-side={side}
 				className={cn(
-					"fixed inset-y-0 z-50 flex flex-col transition-transform duration-300 ease-out data-[side=right]:right-0 data-[side=left]:left-0 data-[side=left]:data-[state=closed]:-translate-x-full data-[side=left]:data-[state=open]:translate-x-0 data-[side=right]:data-[state=closed]:translate-x-full data-[side=right]:data-[state=open]:translate-x-0 data-[side=top]:data-[state=closed]:-translate-y-full data-[side=bottom]:data-[state=closed]:translate-y-full data-[state=open]:animate-[slideInRight_0.35s_ease-out_forwards] data-[state=closed]:animate-[slideOutRight_0.35s_ease-out_forwards]",
+					"fixed inset-y-0 z-50 flex flex-col transition-transform duration-300 ease-out data-[side=right]:right-0 data-[side=left]:left-0 data-[side=left]:data-[state=closed]:-translate-x-full data-[side=left]:data-[state=open]:translate-x-0 data-[side=right]:data-[state=closed]:translate-x-full data-[side=right]:data-[state=open]:translate-x-0 data-[side=top]:data-[state=closed]:-translate-y-full data-[side=bottom]:data-[state=closed]:translate-y-full",
+					SHEET_ENTER[side],
 					className,
 				)}
 				{...props}

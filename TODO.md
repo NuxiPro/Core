@@ -9,8 +9,8 @@
 
 ---
 
-[] Rendre fonctionnel le magic link
-[] Bosser sur la containisation docker du backend
+[X] Rendre fonctionnel le magic link
+[X] Bosser sur la containisation docker du backend
 
 ---
 
@@ -98,7 +98,7 @@ restent courtes, non bloquantes et ne pilotent jamais la mutation.
 [X] Ajouter un teste be for (Ajouter un teste pour savoir ou sa casse)
 
 [] Ajouter un moyen visuel pour comprendre que mon compte est en mode restrint donc l'user doit le savoir imédiatement
-[] Terminée la connection avec plunk et tester plunk en mode usage réel pour savoir si sa marche ou pas pour la prod 
+[X] Terminée la connection avec plunk et tester plunk en mode usage réel pour savoir si sa marche ou pas pour la prod 
 
 ---
 

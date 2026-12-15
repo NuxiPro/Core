@@ -1,54 +1,138 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NuxiPro - Dev environment launcher
+# NuxiPro - environment launcher (interactive CLI)
 #
-# Default — local development, NO reverse proxy:
-#   1. Check Docker, install Bun if it is missing
-#   2. Install dependencies
-#   3. Create/update every ignored .env file (backend, frontend, reverse proxy)
-#   4. Start PostgreSQL (Docker), wait until it is ready, apply migrations
-#   5. Open backend and frontend in the default terminal (hot reload)
+#   ./NuxiPro_CLI.sh               menu: choose the mode with the keyboard
+#   ./NuxiPro_CLI.sh --local       local hot reload, no prompt
+#   ./NuxiPro_CLI.sh --prod        production deployment, no prompt
 #
-# With --stack — deployment rehearsal behind Caddy:
-#   1-4 as above
-#   5. Build the frontend and publish it to app/caddy/site/
-#   6. Start the Docker stack (backend + Caddy); no dev terminal is opened
+# The menu is keyboard only (arrows / 1 2 / Enter) and is shown before
+# anything runs: Ctrl+C, q or Esc quit without touching a container, a .env file
+# or the database. Production deployment lists its steps and waits for a final
+# Enter before starting.
+#
+# Both modes start with the same read-only gate, shown before the menu:
+#   - Docker (running), Node.js, openssl: missing = exit before the menu
+#   - curl only when Bun has to be downloaded
+#
+# Local — local development, NO reverse proxy:
+#   1. Install Bun if missing, then dependencies
+#   2. Create/update every ignored .env file (backend, frontend, reverse proxy)
+#   3. Start PostgreSQL (Docker), wait until it is ready, apply migrations
+#   4. Open backend and frontend in the default terminal (hot reload)
+#
+# Production (--prod) — deployment behind Caddy:
+#   1-3 as above
+#   4. Build the frontend and publish it to app/caddy/site/
+#   5. Start the Docker stack (backend + Caddy); no dev terminal is opened
 #
 # The two modes are mutually exclusive on purpose. Local mode talks to
 # PostgreSQL on localhost; the stack talks to the deployment database. Running
 # both at once means two backends, two frontends and two different sets of
 # users — which is where the reverse-proxy confusion came from.
 #
-# Run once: chmod +x open_NuxiPro_dev.sh
-#   ./open_NuxiPro_dev.sh           # local hot reload (default)
-#   ./open_NuxiPro_dev.sh --stack   # Caddy + backend in Docker
+# Run once: chmod +x NuxiPro_CLI.sh
 # =============================================================================
 
 set -Eeuo pipefail
 
+# --- Traps and shared state ---------------------------------------------------
+# Cleanup runs on every exit path (including Ctrl+C): restore the terminal and
+# stop the backend started in the fallback path.
+BACKEND_PID=""
+STTY_SAVED=""
+STARTED=0
+
+cleanup() {
+  if [ -n "${STTY_SAVED:-}" ]; then
+    stty "$STTY_SAVED" 2>/dev/null || true
+  fi
+  if [ -n "${BACKEND_PID:-}" ] && kill -0 "$BACKEND_PID" 2>/dev/null; then
+    kill "$BACKEND_PID" 2>/dev/null || true
+  fi
+}
+
+# Line number only — the failing command itself can contain a password
+# (set_env_val writes POSTGRES_PASSWORD and DATABASE_URL).
+on_error() {
+  # A subshell failure reports in the subshell and again in the parent
+  # (set -E): report once, the script is about to exit anyway.
+  if [ "${ERR_REPORTED:-0}" -eq 0 ]; then
+    ERR_REPORTED=1
+    echo "ERROR: command failed at line $1" >&2
+  fi
+}
+
+# Used by Ctrl+C before anything ran, and by q/Esc in the menu.
+quit_without_action() {
+  echo
+  echo "Nothing was done."
+  echo "Choose 'Local development' to test the tool, or 'Production deployment' to deploy the project."
+  exit "${1:-130}"
+}
+
+on_interrupt() {
+  echo
+  if [ "${STARTED:-0}" -eq 0 ]; then
+    quit_without_action 130
+  fi
+  if [ "${STACK:-0}" -eq 1 ]; then
+    echo "Interrupted during the deployment — check: docker compose ps -a"
+  else
+    echo "Interrupted."
+  fi
+  exit 130
+}
+
+trap cleanup EXIT
+trap on_interrupt INT TERM
+trap 'on_error "$LINENO"' ERR
+
+# Abort with a clear message instead of letting `cp` fail halfway.
+require_file() {
+  if [ ! -f "$1" ]; then
+    echo "ERROR: $2 not found: $1"
+    exit 1
+  fi
+}
+
 # --- Mode ---------------------------------------------------------------------
-# Default: local hot reload (PostgreSQL + backend + frontend), no reverse proxy.
-# --stack:  build the frontend, then run backend + Caddy in Docker instead.
+# -1: not chosen yet (interactive menu), 0: local, 1: production stack.
+MODE_CHOICE=-1
 STACK=0
-TOTAL=5
+TOTAL=4
+MODE_FLAG=""
 for arg in "$@"; do
   case "$arg" in
-    --stack)
-      STACK=1
-      TOTAL=6
+    --prod|--local)
+      if [ -n "$MODE_FLAG" ] && [ "$MODE_FLAG" != "$arg" ]; then
+        echo "ERROR: --local and --prod cannot be combined."
+        exit 1
+      fi
+      MODE_FLAG="$arg"
       ;;
     -h|--help)
-      echo "Usage: $0 [--stack]"
-      echo "  (no option)  local dev: PostgreSQL + backend + frontend, hot reload"
-      echo "  --stack      build the frontend, run backend + Caddy in Docker"
+      echo "Usage: $0 [--local|--prod]"
+      echo "  (no option)  menu: choose the mode with the keyboard"
+      echo "  --local      local dev: PostgreSQL + backend + frontend, hot reload"
+      echo "  --prod       build the frontend, run backend + Caddy in Docker"
+      echo
+      echo "Documentation: app/global-doc/infra/NuxiPro_CLI.md"
       exit 0
       ;;
     *)
-      echo "ERROR: unknown option: $arg (supported: --stack, --help)"
+      echo "ERROR: unknown option: $arg (supported: --local, --prod, --help)"
       exit 1
       ;;
   esac
 done
+if [ -n "$MODE_FLAG" ]; then
+  if [ "$MODE_FLAG" = "--prod" ]; then
+    MODE_CHOICE=1
+  else
+    MODE_CHOICE=0
+  fi
+fi
 
 # The script lives in Core/, next to docker-compose.dev.yml
 CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -57,7 +141,6 @@ BACKEND_DIR="$CORE_DIR/app/backend"
 FRONTEND_DIR="$CORE_DIR/app/web-frontend"
 BACKEND_DEV_ENV="$BACKEND_DIR/.env.development"
 FRONTEND_DEV_ENV="$FRONTEND_DIR/.env.development"
-APP_ENV="$APP_DIR/.env"
 # Deployment-mode files: these are the ones Docker Compose and `bun run build`
 # read, as opposed to the .env.development files above.
 BACKEND_ENV="$BACKEND_DIR/.env"
@@ -74,7 +157,7 @@ echo "===
 ▐▌ ▝▜▌▐▌ ▐▌  ▐▌    █  ▐▛▀▘ ▐▛▀▚▖▐▌ ▐▌
 ▐▌  ▐▌▝▚▄▞▘▗▞▘▝▚▖▗▄█▄▖▐▌   ▐▌ ▐▌▝▚▄▞▘
 
-=== preparing the dev environment ==="
+=== NuxiPro environment launcher ==="
 echo "Project: $CORE_DIR"
 
 if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
@@ -82,54 +165,187 @@ if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
   exit 1
 fi
 
-# --- 1. Prerequisites --------------------------------------------------------
-echo "[1/$TOTAL] Checking prerequisites..."
+# --- Prerequisites, before the menu ------------------------------------------
+# Both modes need Docker, Node.js and openssl, so a missing tool is reported
+# here instead of after the user has already picked a mode. Everything below is
+# read-only: `command -v` is a shell builtin, the whole gate costs about 0.16 s,
+# and nothing is written to disk before a choice is made.
+echo "Checking prerequisites..."
 
-if ! command -v docker >/dev/null 2>&1; then
-  echo "ERROR: Docker is not installed. Install it and run this script again."
+MISSING=""
+for tool in docker node openssl; do
+  command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
+done
+# curl exists only to download Bun: skip it when Bun is already installed.
+if ! bun -v >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
+  command -v curl >/dev/null 2>&1 || MISSING="$MISSING curl"
+fi
+
+if [ -n "$MISSING" ]; then
+  echo "ERROR: missing required tool(s):${MISSING}"
+  for tool in $MISSING; do
+    case "$tool" in
+      docker)  echo "  docker   https://docs.docker.com/engine/install/" ;;
+      node)    echo "  node     https://nodejs.org (^22.18, ^24.11 or >=26)" ;;
+      openssl) echo "  openssl  https://www.openssl.org/source/" ;;
+      curl)    echo "  curl     https://curl.se/download.html" ;;
+    esac
+  done
+  echo "Install them, then run this script again."
   exit 1
 fi
+
 if ! docker info >/dev/null 2>&1; then
   echo "ERROR: Docker is not running or this user cannot access it."
+  echo "Start it (systemctl start docker, or Docker Desktop) and run this script again."
   exit 1
 fi
-echo "  Docker OK"
-
-for tool in curl openssl; do
-  if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "ERROR: $tool is required. Install it and run this script again."
-    exit 1
-  fi
-done
-
-# Install Bun if it is missing
-if ! command -v bun >/dev/null 2>&1; then
-  echo "  Bun is not installed. Installing Bun..."
-  curl -fsSL https://bun.sh/install | bash
-  # Make bun available now, and in the terminals opened below
-  export BUN_INSTALL="$HOME/.bun"
-  export PATH="$BUN_INSTALL/bin:$PATH"
-fi
-echo "  Bun OK ($(bun --version))"
 
 # Vite+ runs on Node.js even though Bun remains the package manager/runtime.
-if ! command -v node >/dev/null 2>&1; then
-  echo "ERROR: Vite+ requires Node.js ^22.18, ^24.11, or >=26. Install a supported version."
-  exit 1
-fi
 if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit((major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 26 ? 0 : 1)'; then
   echo "ERROR: Node.js $(node --version) is unsupported by Vite+. Use ^22.18, ^24.11, or >=26."
   exit 1
 fi
-echo "  Node.js OK ($(node --version))"
 
-# --- 2. Dependencies ---------------------------------------------------------
-echo "[2/$TOTAL] Installing dependencies..."
+echo "  Tools OK"
+
+# --- Mode selection -----------------------------------------------------------
+# The menu is the first thing that can change anything: until an option is
+# selected the script has started no container, written no .env file and
+# touched no database.
+draw_menu() {
+  local i mark
+  printf '%s\n\n' "NuxiPro — choose what to run"
+  for i in 0 1; do
+    if [ "$i" -eq "$1" ]; then mark="●"; else mark="○"; fi
+    if [ "$i" -eq 0 ]; then
+      printf '  %s Local development       to test the tool (hot reload)\n' "$mark"
+    else
+      printf '  %s Production deployment   to deploy the project (Docker)\n' "$mark"
+    fi
+  done
+  printf '\n  %s\n' "↑/↓ or 1/2 · Enter to select · Ctrl+C to quit"
+}
+
+# Keyboard only: arrows (or 1/2), Enter to select. Ctrl+C, q and Esc leave
+# without running anything.
+choose_mode() {
+  local sel=0 key rest
+  STTY_SAVED="$(stty -g 2>/dev/null || true)"
+  stty -echo -icanon min 1 time 0 2>/dev/null || true
+  draw_menu "$sel"
+  while true; do
+    if IFS= read -rsn1 key; then
+      :
+    else
+      key=""
+    fi
+    case "$key" in
+      "" | $'\r' | $'\n') break ;;
+      $'\e')
+        rest=""
+        IFS= read -rsn2 -t 0.2 rest || rest=""
+        if [ -z "$rest" ]; then
+          quit_without_action 0
+        fi
+        if [ "$rest" = "[A" ] || [ "$rest" = "[B" ]; then
+          sel=$(( (sel + 1) % 2 ))
+        fi
+        ;;
+      1) sel=0 ;;
+      2) sel=1 ;;
+      q | Q) quit_without_action 0 ;;
+      *) ;;
+    esac
+    printf '\033[6A\r\033[J'
+    draw_menu "$sel"
+  done
+  if [ -n "$STTY_SAVED" ]; then
+    stty "$STTY_SAVED" 2>/dev/null || true
+    STTY_SAVED=""
+  fi
+  MODE_CHOICE=$sel
+}
+
+if [ "$MODE_CHOICE" -eq -1 ]; then
+  if [ ! -t 0 ]; then
+    echo "ERROR: no terminal attached, so the menu cannot be shown."
+    echo "Run it with --local or --prod when there is no keyboard."
+    exit 2
+  fi
+  choose_mode
+fi
+
+if [ "$MODE_CHOICE" -eq 1 ]; then
+  STACK=1
+  TOTAL=5
+else
+  STACK=0
+  TOTAL=4
+fi
+
+# Same directive in both modes, but only the files this mode actually reads:
+# pointing at files that do not exist yet just wastes the user's time.
+if [ "$STACK" -eq 1 ]; then
+  cat <<'EOF'
+
+Before you start — the only thing to check yourself: the .env files.
+  app/caddy/.env              Caddy domains (APP_DOMAINE / API_DOMAINE)
+  app/backend/.env            DB + auth URLs (POSTGRES_*, BETTER_AUTH_URL)
+  app/web-frontend/.env       API URLs inlined into the bundle
+  app/backend/cert/ca.pem     database CA (required off localhost)
+
+Everything else is done by the script.
+What every file is for: app/global-doc/infra/env-files.md
+
+EOF
+else
+  cat <<'EOF'
+
+Before you start — the only thing to check yourself: the .env files.
+  app/backend/.env.development      local DB + auth URLs (created for you)
+  app/web-frontend/.env.development local API URLs (created for you)
+
+Everything else is done by the script.
+What every file is for: app/global-doc/infra/env-files.md
+
+EOF
+fi
+
+# Interactive only: the flags (--local / --prod) are the non-interactive path
+# and must not wait for a key.
+if [ -z "$MODE_FLAG" ]; then
+  printf "Press Enter to start, Ctrl+C to quit: "
+  if ! IFS= read -r _confirm; then
+    quit_without_action 130
+  fi
+fi
+
+STARTED=1
+
+# --- 1. Dependencies ---------------------------------------------------------
+echo "[1/$TOTAL] Installing dependencies..."
+
+# The gate above only looked: this is the first step allowed to write, so Bun is
+# installed here and never before the menu.
+if ! bun -v >/dev/null 2>&1; then
+  if [ -x "$HOME/.bun/bin/bun" ]; then
+    export PATH="$HOME/.bun/bin:$PATH" # installed, just not in this shell's PATH
+  else
+    echo "  Bun is not installed. Installing Bun..."
+    curl -fsSL https://bun.sh/install | bash
+    # Make bun available now, and in the terminals opened below
+    export BUN_INSTALL="$HOME/.bun"
+    export PATH="$BUN_INSTALL/bin:$PATH"
+  fi
+fi
+echo "  Bun OK ($(bun -v))"
+
 cd "$CORE_DIR"
 bun install
 
-# --- 3. .env files -----------------------------------------------------------
-echo "[3/$TOTAL] Creating .env files..."
+# --- 2. .env files ------------------------------------------------------------
+echo "[2/$TOTAL] Creating .env files..."
 
 # Read one value from an .env file (inline comments removed).
 env_val() {
@@ -171,6 +387,7 @@ set_env_val() {
 # Backend development settings are separate from app/backend/.env, which the
 # Docker/Caddy deployment uses.
 if [ ! -f "$BACKEND_DEV_ENV" ]; then
+  require_file "$BACKEND_DIR/.env.example" "backend env template"
   cp "$BACKEND_DIR/.env.example" "$BACKEND_DEV_ENV"
   echo "  Copied .env.example to backend/.env.development"
 fi
@@ -194,6 +411,20 @@ PG_HOST="${PG_HOST:-localhost}"
 PG_PORT="${PG_PORT:-5432}"
 PG_DB="${PG_DB:-nuxipro}"
 API_PORT="${API_PORT:-8080}"
+
+# Both are used in a URL and in a /dev/tcp probe: reject anything else.
+case "$PG_PORT" in
+  '' | *[!0-9]*)
+    echo "ERROR: POSTGRES_PORT must be a number, got: $PG_PORT"
+    exit 1
+    ;;
+esac
+case "$API_PORT" in
+  '' | *[!0-9]*)
+    echo "ERROR: PORT must be a number, got: $API_PORT"
+    exit 1
+    ;;
+esac
 
 set_env_val "$BACKEND_DEV_ENV" POSTGRES_USER "$PG_USER"
 set_env_val "$BACKEND_DEV_ENV" POSTGRES_PASSWORD "$PG_PASS"
@@ -222,15 +453,10 @@ set_env_val "$BACKEND_DEV_ENV" BETTER_AUTH_URL "http://localhost:${API_PORT}/api
 set_env_val "$BACKEND_DEV_ENV" FRONTEND_URL_ALLOWED "http://localhost:8787"
 chmod 600 "$BACKEND_DEV_ENV"
 
-# Keep the app-level env file expected by the backend launcher.
-if [ ! -f "$APP_ENV" ]; then
-  cp "$FRONTEND_DIR/.env.exemple" "$APP_ENV"
-  echo "  Copied frontend env template to app/.env"
-fi
-
 # Frontend development settings are mode-specific, so production builds do not
 # inherit localhost URLs from this launcher.
 if [ ! -f "$FRONTEND_DEV_ENV" ]; then
+  require_file "$FRONTEND_DIR/.env.exemple" "frontend env template"
   cp "$FRONTEND_DIR/.env.exemple" "$FRONTEND_DEV_ENV"
   echo "  Copied .env.exemple to web-frontend/.env.development"
 fi
@@ -239,9 +465,7 @@ AUTH_URL="$(env_val BETTER_AUTH_URL "$BACKEND_DEV_ENV")"
 # Hono RPC client adds the /api/v1 route prefix itself.
 set_env_val "$FRONTEND_DEV_ENV" BACKEND_API_URL "http://localhost:${API_PORT}/"
 set_env_val "$FRONTEND_DEV_ENV" BACKEND_AUTH_URL "$AUTH_URL"
-set_env_val "$APP_ENV" BACKEND_API_URL "http://localhost:${API_PORT}/"
-set_env_val "$APP_ENV" BACKEND_AUTH_URL "$AUTH_URL"
-chmod 600 "$APP_ENV" "$FRONTEND_DEV_ENV"
+chmod 600 "$FRONTEND_DEV_ENV"
 
 FRONT_URL="http://localhost:8787"
 
@@ -268,10 +492,22 @@ APP_DOM="$(env_val APP_DOMAINE "$CADDY_ENV")"
 API_DOM="$(env_val API_DOMAINE "$CADDY_ENV")"
 APP_DOM="${APP_DOM:-app.dev.localhost}"
 API_DOM="${API_DOM:-api.dev.localhost}"
+
+# These two become Caddy site blocks: reject anything that is not a hostname
+# before it reaches the Caddyfile.
+for domain_name in "$APP_DOM" "$API_DOM"; do
+  case "$domain_name" in
+    '' | .* | *- | *. | *[!A-Za-z0-9.-]*)
+      echo "ERROR: invalid domain in $CADDY_ENV: $domain_name"
+      exit 1
+      ;;
+  esac
+done
+
 set_env_val "$CADDY_ENV" APP_DOMAINE "$APP_DOM"
 set_env_val "$CADDY_ENV" API_DOMAINE "$API_DOM"
 chmod 600 "$CADDY_ENV"
-echo "  Reverse proxy env ready: https://${APP_DOM} + https://${API_DOM} (started only with --stack)"
+echo "  Reverse proxy env ready: https://${APP_DOM} + https://${API_DOM} (started only with --prod)"
 
 # --- Deployment-mode backend env ----------------------------------------------
 if [ ! -f "$BACKEND_ENV" ]; then
@@ -307,6 +543,7 @@ chmod 600 "$BACKEND_ENV"
 # every mode and .env.development on top of it in dev, so the host-native dev
 # server keeps its localhost URLs while the built bundle gets the proxy ones.
 if [ ! -f "$FRONTEND_ENV" ]; then
+  require_file "$FRONTEND_DIR/.env.exemple" "frontend env template"
   cp "$FRONTEND_DIR/.env.exemple" "$FRONTEND_ENV"
   echo "  Created web-frontend/.env (deployment mode)"
 fi
@@ -324,14 +561,14 @@ if [ "$(env_val BACKEND_AUTH_URL "$FRONTEND_ENV")" != "$WANT_FRONT_AUTH" ]; then
 fi
 chmod 600 "$FRONTEND_ENV"
 
-# --- 4. Database (Docker) ----------------------------------------------------
-echo "[4/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
+# --- 3. Database (Docker) -----------------------------------------------------
+echo "[3/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
 docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" up -d db
 
 # Wait for the database to be READY, not merely reachable. Docker's port proxy
 # opens the host port as soon as the container starts, so a bare TCP check
 # succeeds while PostgreSQL is still initializing inside — which is exactly how
-# the first `bun db:deploy` after a fresh volume failed.
+# the first migration after a fresh volume failed.
 printf "  Waiting for the database"
 DB_READY=0
 DB_STATUS="unknown"
@@ -356,15 +593,20 @@ if [ "$DB_READY" -ne 1 ]; then
 fi
 echo "  PostgreSQL ready at ${PG_HOST}:${PG_PORT}"
 
-# Apply pending migrations instead of leaving that as a manual step. The
-# backend resolves which database this targets from its own env files, so
-# there is nothing extra to configure here.
-echo "  Applying database migrations (bun db:deploy)..."
-(cd "$BACKEND_DIR" && bun db:deploy)
+# Each mode migrates its own database: drizzle-kit reads .env.development
+# (local container), migrate-db.ts reads .env (deployment database). The two use
+# different journal tables, so one migration is never applied to the other.
+if [ "$STACK" -eq 1 ]; then
+  echo "  Applying database migrations (bun db:deploy)..."
+  (cd "$BACKEND_DIR" && bun db:deploy)
+else
+  echo "  Applying database migrations (bun db:migrate)..."
+  (cd "$BACKEND_DIR" && bun db:migrate)
+fi
 
 if [ "$STACK" -eq 1 ]; then
-  # --- 5. Frontend bundle for Caddy --------------------------------------------
-  echo "[5/$TOTAL] Building the frontend..."
+  # --- 4. Frontend bundle for Caddy --------------------------------------------
+  echo "[4/$TOTAL] Building the frontend..."
   cd "$FRONTEND_DIR"
   bun run build
 
@@ -380,6 +622,15 @@ if [ "$STACK" -eq 1 ]; then
   # app/caddy/site is bind-mounted at /srv in the Caddy container. Purge and copy
   # from the host: `docker cp` would make the directory root-owned, and the
   # container runs with cap_drop: ALL, so it could never delete it again.
+  # Never purge a path outside this checkout: CADDY_SITE comes from this file,
+  # but an empty or wrong value must not turn `rm -rf` loose.
+  case "${CADDY_SITE:-}" in
+    "$CORE_DIR"/*) ;;
+    *)
+      echo "ERROR: refusing to purge an unexpected path: ${CADDY_SITE:-<empty>}"
+      exit 1
+      ;;
+  esac
   if ! rm -rf "$CADDY_SITE/dist" 2>/dev/null; then
     echo "ERROR: cannot purge $CADDY_SITE/dist — it is root-owned by an older 'docker cp'."
     echo "Fix it once (throwaway container, no cap_drop):"
@@ -392,9 +643,11 @@ if [ "$STACK" -eq 1 ]; then
   echo "  Published $(ls "$CADDY_SITE/dist/assets" | wc -l) assets to app/caddy/site/dist"
   echo "  Bundle: $(ls "$CADDY_SITE/dist/assets" | grep -E '^index-.*\.js$' | head -1)"
 
-  # --- 6. Docker stack -----------------------------------------------------------
-  echo "[6/$TOTAL] Starting backend + Caddy..."
+  # --- 5. Docker stack -----------------------------------------------------------
+  echo "[5/$TOTAL] Starting backend + Caddy..."
   cd "$CORE_DIR"
+  # Refuse to start from a Compose file that does not parse.
+  docker compose config --quiet
   docker compose up -d --build
   echo "  Stack up: https://${APP_DOM}"
 
@@ -407,8 +660,8 @@ if [ "$STACK" -eq 1 ]; then
   exit 0
 fi
 
-# --- 5. Default terminal + launch --------------------------------------------
-echo "[5/$TOTAL] Opening backend and frontend..."
+# --- 4. Default terminal + launch --------------------------------------------
+echo "[4/$TOTAL] Opening backend and frontend..."
 
 # Avoid silently starting Vite on a fallback port: CORS is intentionally pinned
 # to the development origin http://localhost:8787.
@@ -425,7 +678,7 @@ done
 # Local mode must not leave the reverse proxy running: it serves another origin
 # and another database, which is exactly the confusion this mode avoids.
 # `stop` keeps the containers and the volumes — `docker compose start` (or a
-# rerun with --stack) brings them back.
+# rerun with --prod) brings them back.
 if docker ps --format '{{.Names}}' | grep -qx caddy ||
   docker ps --format '{{.Names}}' | grep -qx backend; then
   echo "  Stopping the Docker stack (caddy, backend) — local mode does not use it."
@@ -554,6 +807,5 @@ if [ "$OPENED" -ne 0 ]; then
   echo "No terminal could be opened, running in this terminal (Ctrl+C stops everything)."
   (cd "$BACKEND_DIR" && bun run dev) &
   BACKEND_PID=$!
-  trap 'kill $BACKEND_PID 2>/dev/null' EXIT
   cd "$FRONTEND_DIR" && bun run dev
 fi

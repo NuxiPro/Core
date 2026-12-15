@@ -88,7 +88,7 @@ export function OnboardingWizard() {
 			{step === "project" && (
 				<div
 					key="project"
-					className="w-full animate-[fadeIn_0.35s_ease-out_forwards]"
+					className="w-full motion-safe:animate-[fadeIn_0.35s_ease-out_forwards]"
 				>
 					<ProjectStep
 						initialName={projectName}
@@ -100,7 +100,7 @@ export function OnboardingWizard() {
 			{step === "loading" && (
 				<div
 					key="loading"
-					className="flex flex-col items-center justify-center h-full w-full px-6 animate-[fadeIn_0.35s_ease-out_forwards]"
+					className="flex flex-col items-center justify-center h-full w-full px-6 motion-safe:animate-[fadeIn_0.35s_ease-out_forwards]"
 				>
 					<div className="max-w-md w-full mx-auto space-y-8 text-center">
 						{/* Progress bar */}
