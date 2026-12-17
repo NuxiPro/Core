@@ -62,6 +62,10 @@ const app = new OpenAPIHono<AppEnv>({
 	},
 })
 
+	// Liveness probe for the Docker HEALTHCHECK — registered before the
+	// middleware chain so the 30s probe skips logs, CORS and CSRF.
+	.get("/health", (c) => c.json({ status: "ok" }))
+
 	/**
 	 * These elements are deprecated — do not modify directly!
 	 */

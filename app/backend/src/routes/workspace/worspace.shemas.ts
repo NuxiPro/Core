@@ -6,9 +6,7 @@ export const createWorkspaceSchema = z.object({
 		.trim()
 		.min(1, "Name is required")
 		.max(30, "Workspace name must not exceed 30 characters")
-		.refine((val) => !/[<>]/.test(val), {
-			message: "Characters < and > are not allowed",
-		}),
+    .transform((val) => val.replace(/\u0000/g, "")),
 });
 
 export const WorkspaceReponse = z.object({

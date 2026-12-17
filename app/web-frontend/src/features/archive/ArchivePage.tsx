@@ -1,13 +1,13 @@
 import type { ArchivedTaskSummary } from "@packages/shared/types/task/task";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowLeft, Archive, Search, SearchX, X } from "lucide-react";
+import { Archive, ArrowLeft, Search, SearchX, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/src/layout/components/ui/button";
 import { Input } from "@/src/layout/components/ui/input";
-import { formatMeta, groupOf, startOfDay } from "./archive-dates";
 import { ArchiveListSkeleton } from "./ArchiveListSkeleton";
 import { ArchiveRow, type RestoreState, ROW_HEIGHT } from "./ArchiveRow";
+import { formatMeta, groupOf, startOfDay } from "./archive-dates";
 import { GroupHeader, HEADER_HEIGHT } from "./GroupHeader";
 
 // How long the ✓ stays on screen before the row leaves the list after a
@@ -268,7 +268,7 @@ export function ArchivePage({
 								onClick={onExit}
 								aria-label={t("archive.back")}
 								title={t("archive.back")}
-								className="shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								className="shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:size-9"
 							>
 								<ArrowLeft className="size-4" aria-hidden="true" />
 							</Button>
@@ -322,7 +322,7 @@ export function ArchivePage({
 								searchRef.current?.focus();
 							}}
 							aria-label={t("archive.clearSearch")}
-							className="absolute right-2.5 top-2.5 grid size-5 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							className="absolute right-2.5 top-2.5 grid size-5 max-md:size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							<X className="size-3.5" aria-hidden="true" />
 						</button>

@@ -14,7 +14,7 @@ export const CreateTaskInput = z.object({
 
 export const CreateTaskResponse = z.object({
 	id: z.uuid({ version: "v7" }),
-	title: z.string(),
+	title: z.string().trim().min(1, { message: "Title must not be empty" }).max(255),
 	colId: z.enum(COLUMN_IDS),
 	createdAt: z.string(),
 	positionString: z.string(),
@@ -57,8 +57,11 @@ export const TaskIdParam = z.object({
 
 // 2. Schema to validate updates (JSON body)
 export const UpdateTaskBody = z.object({
-	title: z.string().min(1).max(255).optional(),
-	description: z.string().max(50000).optional(),
+	title: z.string().min(1).max(255).trim().optional(),
+  description: z.string()
+    .max(50000)
+    .transform((val) => val.replace(/\u0000/g, "")) // sanitize data input
+    .optional(),
 	priority: z
 		.enum(Object.keys(priorityStyles) as [string, ...string[]])
 		.optional(),
@@ -66,7 +69,6 @@ export const UpdateTaskBody = z.object({
 	// zod v4: z.iso.datetime() replaces the deprecated z.string().datetime().
 	dueDate: z.iso.datetime({ offset: true }).nullish(),
 });
-// ===
 
 // Position / drag & drop handling ===
 export const TaskPositionParam = z.object({

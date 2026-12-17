@@ -83,12 +83,12 @@ export function OnboardingWizard() {
 	};
 
 	return (
-		<div className="h-full w-full bg-surface-root flex items-center justify-center">
+		<div className="h-full w-full bg-surface-root flex items-center justify-center overflow-y-auto">
 			{/* Project setup */}
 			{step === "project" && (
 				<div
 					key="project"
-					className="w-full motion-safe:animate-[fadeIn_0.35s_ease-out_forwards]"
+					className="w-full my-auto motion-safe:animate-[fadeIn_0.35s_ease-out_forwards]"
 				>
 					<ProjectStep
 						initialName={projectName}

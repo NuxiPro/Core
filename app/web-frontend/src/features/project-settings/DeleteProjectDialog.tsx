@@ -93,7 +93,7 @@ export function DeleteProjectDialog({
 			<DialogContent
 				showCloseButton={false}
 				overlayClassName="bg-black/60 backdrop-blur-sm"
-				className="dark:[color-scheme:dark] [--dialog-bg:var(--surface-root)] [--dialog-border:var(--border)] w-[calc(100%-2rem)] max-w-md p-5 bg-[var(--surface-root)] border border-[var(--border)] rounded-xl shadow-2xl"
+				className="dark:[color-scheme:dark] [--dialog-bg:var(--surface-root)] [--dialog-border:var(--border)] w-[calc(100%-2rem)] max-w-md max-h-[85dvh] overflow-y-auto p-5 bg-[var(--surface-root)] border border-[var(--border)] rounded-xl shadow-2xl"
 			>
 				<div className="flex items-start gap-3">
 					<div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">

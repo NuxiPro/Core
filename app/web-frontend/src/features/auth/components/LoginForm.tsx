@@ -22,7 +22,7 @@ const SOCIAL_BUTTON =
 	"h-14 w-24 flex items-center justify-center rounded-lg bg-card text-card-foreground hover:bg-accent border border-border active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-ring";
 
 const INPUT =
-	"h-11 rounded-lg bg-card border-border pl-3 pr-24 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
+	"h-11 rounded-lg bg-card border-border pl-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring";
 
 export default function LoginForm() {
 	const { t } = useTranslation();
@@ -142,7 +142,12 @@ export default function LoginForm() {
 										aria-label={t("auth.emailAddress")}
 										placeholder={t("auth.emailPlaceholder")}
 										autoComplete="email"
-										className={INPUT}
+										// pr-24 only reserves room for the badge when it renders.
+										className={`${INPUT} ${
+											lastUsed && lastUsed !== "google" && lastUsed !== "github"
+												? "pr-24"
+												: "pr-3"
+										}`}
 										{...register("email")}
 									/>
 									{lastUsed &&

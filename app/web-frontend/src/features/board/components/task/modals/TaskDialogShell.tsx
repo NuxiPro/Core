@@ -49,7 +49,7 @@ export function TaskDialogShell({
 						<button
 							type="button"
 							onClick={() => onOpenChange(false)}
-							className="size-7 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+							className="size-7 max-md:size-9 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
 							aria-label={closeLabel}
 						>
 							<X className="size-4" />

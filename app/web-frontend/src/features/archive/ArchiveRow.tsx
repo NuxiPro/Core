@@ -128,7 +128,7 @@ export function ArchiveRow({
 				onClick={() => onRestore(task.id)}
 				aria-label={t("archive.restoreLabel", { title: task.title })}
 				title={t("archive.restore")}
-				className="shrink-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:opacity-100"
+				className="shrink-0 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:opacity-100 max-md:size-9"
 			>
 				<RotateCcw className="size-4" aria-hidden="true" />
 			</Button>

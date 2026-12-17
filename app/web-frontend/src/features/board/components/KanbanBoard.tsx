@@ -6,8 +6,8 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BoardScrollContainer } from "@/src/features/board/components/BoardScrollContainer";
-import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 import Column from "@/src/features/board/components/column/Column";
+import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
 import TaskCardView from "@/src/features/board/components/task/card/TaskCardView";
 import { useProjects } from "@/src/features/board/hooks/useProjects";
 import { useReorderTask } from "@/src/features/board/hooks/useReorderTask";
@@ -117,6 +117,7 @@ export function KanbanBoard() {
 								onAdd={addTask}
 								onUpdate={updateTask}
 								onDelete={deleteTask}
+								onMove={moveTask}
 								isLoading={isLoading}
 								activeTaskId={activeTask?.id ?? null}
 								archivingTaskIds={archivingIds}

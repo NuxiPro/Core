@@ -225,7 +225,9 @@ export default function MarkdownEditor({
 				{/* Pas de focus() forcé au clic : le clic natif sur ProseMirror
             positionne déjà le caret au bon endroit, et un focus() officieux
             casserait la fermeture des popovers (clic dehors = focus = ré-ouvert). */}
-				<EditorContent editor={editor} />
+				{/* className : TipTap v3 rend ce wrapper en div nu — c'est lui
+            qui doit remplir la boîte, sinon toute la zone n'est pas cliquable. */}
+				<EditorContent editor={editor} className="editor-content" />
 			</EditorContext.Provider>
 		</div>
 	);

@@ -7,13 +7,28 @@
   règle est scopée sous ".notion-editor" pour éviter tout mélange
   avec les styles généraux de l'application (global.css).
 */
+/* Flex column : la toolbar occupe le haut, tout le reste revient à
+   ProseMirror. Sans ça, le vide sous un texte court (~55px sur une
+   boîte de 160px) n'atterit ni focus ni caret au clic. */
 .notion-editor {
+	display: flex;
+	flex-direction: column;
 	background-color: transparent; /* S'adapte au fond du parent */
 	border: 1px solid var(--border);
 	border-radius: 8px;
 	transition: all 0.2s ease-in-out;
 	padding: 0; /* la toolbar occupe la première ligne, le contenu gère son padding */
 	overflow: auto;
+}
+
+/* Wrapper d'EditorContent (div nu en TipTap v3, d'où la classe posée
+   dans le JSX) : remplit la hauteur restante sous la toolbar.
+   flex: 1 0 auto = grow sans shrink — un contenu long déborde et fait
+   scroller .notion-editor, il n'est jamais comprimé. */
+.notion-editor > .editor-content {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
 }
 
 /* Effet de focus subtil et élégant (var()/10% n'existe pas : color-mix) */
@@ -33,6 +48,7 @@
 	outline: none;
 	padding: 12px 16px;
 	min-height: 60px;
+	flex: 1 0 auto; /* même hauteur que le wrapper : tout le bas est cliquable */
 }
 
 /* ------------------------------------------------------------------

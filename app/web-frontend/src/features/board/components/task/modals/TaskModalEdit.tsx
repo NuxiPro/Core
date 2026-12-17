@@ -1,7 +1,9 @@
+import type { ColumnId } from "@packages/shared/config/index";
+import { COLUMN_IDS } from "@packages/shared/config/index-frontend";
 import type { TaskModalEditProps } from "@packages/shared/types/components";
 import type { PriorityLabel } from "@packages/shared/types/task/priority-level";
 import type { Task } from "@packages/shared/types/task/task";
-import { FileText } from "lucide-react";
+import { ArrowRight, FileText } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DatePicker } from "@/src/layout/components/ui/date-picker";
@@ -48,6 +50,45 @@ function TaskDetailsSkeleton({ label }: { label: string }) {
 	);
 }
 
+// Column picker, touch twin of drag & drop (native <select> = the phone's
+// own picker, keyboard/screen-reader support for free).
+// value = column the task is in; onChange = column picked by the user.
+function MoveToColumn({
+	value,
+	onChange,
+}: {
+	value: ColumnId;
+	onChange: (colId: ColumnId) => void;
+}) {
+	const { t } = useTranslation();
+
+	return (
+		// Hidden from md up: on desktop drag & drop already covers this.
+		<div className="hidden max-md:flex items-center gap-1.5">
+			<ArrowRight
+				className="size-3.5 shrink-0 text-muted-foreground"
+				aria-hidden="true"
+			/>
+			<select
+				aria-label={t("task.moveTo")}
+				value={value}
+				onChange={(e) => {
+					// e.target.value is a string: keep only the known column ids.
+					const colId = COLUMN_IDS.find((id) => id === e.target.value);
+					if (colId) onChange(colId);
+				}}
+				className="cursor-pointer rounded-xl border border-border-subtle bg-card px-2.5 py-1.5 max-md:py-2.5 text-[13px] font-medium text-foreground shadow-sm transition-all duration-300 ease-spring hover:border-border-column focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:border-border dark:hover:border-border-subtle"
+			>
+				{COLUMN_IDS.map((colId) => (
+					<option key={colId} value={colId}>
+						{t(`column.title.${colId}`)}
+					</option>
+				))}
+			</select>
+		</div>
+	);
+}
+
 function DescriptionField({
 	description,
 	setDescription,
@@ -74,7 +115,7 @@ function DescriptionField({
 					</span>
 				)}
 			</div>
-			<fieldset className="ml-6 flex flex-col rounded-lg border border-border bg-card focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 transition-all duration-300">
+			<fieldset className="ml-6 min-w-0 flex flex-col rounded-lg border border-border bg-card focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 transition-all duration-300">
 				<LazyTipTapEditorWithSuspense
 					value={description}
 					onChange={(v) =>
@@ -86,7 +127,12 @@ function DescriptionField({
 	);
 }
 
-export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
+export function TaskModalEdit({
+	task,
+	onClose,
+	onUpdate,
+	onMove,
+}: TaskModalEditProps) {
 	const { t } = useTranslation();
 	const handleUpdate = onUpdate
 		? (
@@ -133,6 +179,23 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
 	const finishClose = useCallback(() => onClose(), [onClose]);
 	const colTitle = task ? t(`column.title.${task.colId}`) : "";
 
+	// Same payload as a drop on the target column → reuses the board's
+	// optimistic move (splice + rollback + archive). colId = picked column.
+	const handleMoveTo = useCallback(
+		(colId: ColumnId) => {
+			if (!task || !onMove) return;
+			void onMove({
+				taskId: task.id, // task being moved
+				colId, // destination column
+				overTaskId: null, // null = append at the end of that column
+				insertBefore: false, // ignored while overTaskId is null
+			}).catch(() => {
+				// Failed: the optimistic move already rolled back.
+			});
+		},
+		[task, onMove],
+	);
+
 	useEffect(() => {
 		if (!task) return;
 		const h = (e: KeyboardEvent) => {
@@ -164,7 +227,7 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
 				badge={badge}
 				closeLabel={t("task.close")}
 				onCloseAutoFocus={finishClose}
-				className="flex flex-col max-h-[85vh]"
+				className="flex flex-col max-h-[85dvh]"
 			>
 				<DialogTitle className="sr-only">{task.title}</DialogTitle>
 				<TaskDetailsSkeleton label={t("common.loading")} />
@@ -180,7 +243,7 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
 			badge={badge}
 			closeLabel={t("task.close")}
 			onCloseAutoFocus={finishClose}
-			className="flex flex-col max-h-[85vh]"
+			className="flex flex-col max-h-[85dvh]"
 		>
 			<DialogTitle className="sr-only">
 				{title || t("task.taskDetails")}
@@ -219,8 +282,11 @@ export function TaskModalEdit({ task, onClose, onUpdate }: TaskModalEditProps) {
 						date={dueDate ? new Date(dueDate) : undefined}
 						onSelect={(d) => setDueDate(toUTCNoonISO(d))}
 						placeholder={t("task.selectDate")}
-						triggerClassName="h-8 w-auto text-[13px] rounded-xl"
+						triggerClassName="h-8 max-md:h-10 w-auto text-[13px] rounded-xl"
 					/>
+					{task && onMove && (
+						<MoveToColumn value={task.colId} onChange={handleMoveTo} />
+					)}
 				</div>
 
 				<DescriptionField

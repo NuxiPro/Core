@@ -128,7 +128,7 @@ export function NewProjectDialog({
 				</DialogTrigger>
 			)}
 			<DialogContent
-				className="w-full max-w-[420px] bg-surface-card border border-border-subtle rounded-lg shadow-2xl overflow-hidden p-0 focus:outline-none"
+				className="w-[min(92vw,420px)] bg-surface-card border border-border-subtle rounded-lg shadow-2xl overflow-hidden p-0 focus:outline-none"
 				overlayClassName="bg-black/40 backdrop-blur-sm"
 				showCloseButton={false}
 				onOpenAutoFocus={(e) => {
@@ -140,7 +140,7 @@ export function NewProjectDialog({
 				<DialogClose asChild>
 					<button
 						type="button"
-						className="absolute top-3 right-3 z-10 p-1 rounded-md text-text-muted-hard hover:text-text-primary hover:bg-surface-hover transition-colors"
+						className="absolute top-3 right-3 z-10 p-1 max-md:p-2 rounded-md text-text-muted-hard hover:text-text-primary hover:bg-surface-hover transition-colors"
 					>
 						<XIcon className="w-4 h-4" />
 						<span className="sr-only">{t("common.close")}</span>

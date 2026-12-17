@@ -72,7 +72,7 @@ export function ProfileTab({
 				className="bg-[var(--surface-card)] border border-[var(--border)] rounded-xl p-4 space-y-4"
 				aria-label={t("settings.profile.personalInfo")}
 			>
-				<div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
+				<div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0 py-3 first:pt-0 last:pb-0">
 					<div className="space-y-0.5 pr-4">
 						<label
 							htmlFor="profile-email"
@@ -89,7 +89,7 @@ export function ProfileTab({
 						type="email"
 						value={email}
 						onChange={(e) => setEmail(e.target.value)}
-						className="shrink-0 w-64 bg-[var(--dialog-input-bg)] border border-[var(--dialog-input-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 hover:border-[var(--border-subtle)] transition-colors"
+						className="w-full md:w-64 bg-[var(--dialog-input-bg)] border border-[var(--dialog-input-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 hover:border-[var(--border-subtle)] transition-colors"
 					/>
 				</div>
 			</section>

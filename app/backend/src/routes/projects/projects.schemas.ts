@@ -7,16 +7,13 @@ export const createProjetInput = z.object({
 		.trim()
 		.min(1, { message: "At least 1 character" })
 		.max(30)
-		.refine((val) => !/[<>]/.test(val), {
-			message: "Characters < and > are not allowed",
-		}),
+    .transform((val) => val.replace(/\u0000/g, "")),
 	description: z
-		.string()
-		.max(200, { message: "Description too long" })
-		.default("")
-		.refine((val) => !/[<>]/.test(val), {
-			message: "Characters < and > are not allowed in the description",
-		}),
+    .string()
+		.trim()
+    .max(200, { message: "Description too long" })
+		.transform((val) => val.replace(/\u0000/g, ""))
+		.default(""),
 	workspaceId: z.string(),
 });
 
