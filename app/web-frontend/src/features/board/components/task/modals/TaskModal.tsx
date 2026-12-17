@@ -9,6 +9,7 @@ export default function TaskModal(props: TaskModalProps) {
 				task={props.task}
 				onClose={props.onClose}
 				onUpdate={props.onUpdate}
+				onMove={props.onMove}
 			/>
 		);
 	return (

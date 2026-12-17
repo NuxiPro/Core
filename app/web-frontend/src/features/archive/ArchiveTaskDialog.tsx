@@ -215,7 +215,7 @@ export function ArchiveTaskDialog({
 				maxW="max-w-[480px]"
 				badge={badge}
 				closeLabel={t("task.close")}
-				className="flex flex-col max-h-[85vh]"
+				className="flex flex-col max-h-[85dvh]"
 			>
 				<DialogTitle className="sr-only">{task.title}</DialogTitle>
 				{/* Grace delay: if the detail arrives fast, this block vanishes
@@ -238,7 +238,7 @@ export function ArchiveTaskDialog({
 			maxW="max-w-[480px] sm:max-w-[560px]"
 			badge={badge}
 			closeLabel={t("task.close")}
-			className="flex flex-col max-h-[85vh]"
+			className="flex flex-col max-h-[85dvh]"
 		>
 			<DialogTitle className="sr-only">
 				{title || t("task.taskDetails")}
@@ -281,7 +281,7 @@ export function ArchiveTaskDialog({
 						date={dueDate ? new Date(dueDate) : undefined}
 						onSelect={(d) => setDueDate(toUTCNoonISO(d))}
 						placeholder={t("task.selectDate")}
-						triggerClassName="h-8 w-auto text-[13px] rounded-xl"
+						triggerClassName="h-8 max-md:h-10 w-auto text-[13px] rounded-xl"
 					/>
 				</div>
 
@@ -301,7 +301,7 @@ export function ArchiveTaskDialog({
 			{/* Footer: delete on its own side, save actions on the other.
           The save-hint chip is gone: it showed a hardcoded "⌘↵" while
           the shortcut is plain Enter now. */}
-			<div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background/60 px-5 py-3">
+			<div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background/60 px-5 py-3 max-md:flex-wrap">
 				<button
 					type="button"
 					onClick={handleDelete}
@@ -317,7 +317,7 @@ export function ArchiveTaskDialog({
 						? t("archive.deleteConfirm")
 						: t("archive.deleteTask")}
 				</button>
-				<div className="flex items-center gap-2">
+				<div className="flex items-center gap-2 max-md:ml-auto">
 					<button
 						type="button"
 						onClick={onClose}

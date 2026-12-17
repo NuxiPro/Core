@@ -55,8 +55,17 @@ export const ArchivedTaskSummaryResponse = z.object({
 
 // Body: edit an archived task in place (the row stays in archived_cards).
 export const UpdateArchiveBody = z.object({
-	title: z.string().min(1).max(255).optional(),
-	description: z.string().max(50000).optional(),
+  title: z
+    .string()
+    .min(1)
+    .max(255)
+    .transform((val) => val.replace(/\u0000/g, ""))
+    .optional(),
+  description: z
+    .string()
+    .max(50000)
+    .transform((val) => val.replace(/\u0000/g, ""))
+    .optional(),
 	priority: z
 		.enum(Object.keys(priorityStyles) as [string, ...string[]])
 		.optional(),

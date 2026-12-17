@@ -9,6 +9,13 @@ export type TaskUpdateHandler = (
 ) => Promise<unknown>;
 export type TaskDeleteHandler = (taskId: TaskId) => void;
 export type TaskSelectHandler = (taskId: TaskId) => void;
+// Move = the drag & drop payload, also usable from the task modal.
+export type TaskMoveHandler = (variables: {
+  taskId: TaskId; // task to move
+  colId: ColumnId; // target column
+  overTaskId: string | null; // neighbour to insert against; null = end of column
+  insertBefore: boolean; // true = before the neighbour, false = after it
+}) => Promise<unknown>;
 
 // Colonnes
 export interface ColumnHeaderProps {
@@ -24,6 +31,7 @@ export interface TaskColumnProps {
   onAdd: (data: CreateTaskInput) => void;
   onUpdate?: TaskUpdateHandler | undefined;
   onDelete: TaskDeleteHandler;
+  onMove?: TaskMoveHandler | undefined;
   isLoading?: boolean | undefined;
   prefix?: string | undefined;
   activeTaskId?: TaskId | null | undefined;
@@ -88,6 +96,8 @@ export interface TaskModalEditProps {
   task: Task | TaskSummary | null;
   onClose: () => void;
   onUpdate?: TaskUpdateHandler | undefined;
+  // Optional: absent in the archive dialog, where a task cannot be moved.
+  onMove?: TaskMoveHandler | undefined;
 }
 
 export type TaskModalProps =

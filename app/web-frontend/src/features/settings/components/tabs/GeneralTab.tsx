@@ -35,7 +35,7 @@ export function GeneralTab({
 				aria-label={t("settings.general.preferences")}
 			>
 				{/* Langue */}
-				<div className="flex items-center justify-between py-3 border-b border-[var(--border)]/40 first:pt-0 last:pb-0">
+				<div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0 py-3 border-b border-[var(--border)]/40 first:pt-0 last:pb-0">
 					<div className="space-y-0.5 pr-4">
 						<h4
 							className="text-sm font-medium text-[var(--text-primary)]"
@@ -53,7 +53,7 @@ export function GeneralTab({
 						onChange={(e) =>
 							isLanguage(e.target.value) && setLanguage(e.target.value)
 						}
-						className="shrink-0 w-48 bg-[var(--dialog-input-bg)] border border-[var(--dialog-input-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 hover:border-[var(--border-subtle)] transition-colors"
+						className="w-full md:w-48 bg-[var(--dialog-input-bg)] border border-[var(--dialog-input-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 hover:border-[var(--border-subtle)] transition-colors"
 					>
 						<option value="fr">{t("common.french")}</option>
 						<option value="en">{t("common.english")}</option>
@@ -61,7 +61,7 @@ export function GeneralTab({
 				</div>
 
 				{/* Thème */}
-				<div className="flex items-center justify-between py-3 border-b border-[var(--border)]/40 first:pt-0 last:pb-0">
+				<div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0 py-3 border-b border-[var(--border)]/40 first:pt-0 last:pb-0">
 					<div className="space-y-0.5 pr-4">
 						<h4 className="text-sm font-medium text-[var(--text-primary)]">
 							{t("settings.general.theme")}
@@ -70,7 +70,7 @@ export function GeneralTab({
 							{t("settings.general.themeDesc")}
 						</p>
 					</div>
-					<div className="shrink-0 grid grid-cols-3 gap-2 w-64">
+					<div className="grid grid-cols-3 gap-2 w-full md:w-64">
 						{(["light", "dark", "system"] as const).map((value) => (
 							<button
 								key={value}

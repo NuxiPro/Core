@@ -153,7 +153,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 							trigger={
 								<button
 									type="button"
-									className="rounded p-0.5 cursor-pointer transition-colors hover:bg-sidebar-accent"
+									className="rounded p-0.5 max-md:p-2 cursor-pointer transition-colors hover:bg-sidebar-accent"
 									aria-label={t("sidebar.newProject")}
 								>
 									<Plus

@@ -23,6 +23,7 @@ function ColumnInner({
 	onAdd,
 	onUpdate,
 	onDelete,
+	onMove,
 	isLoading = false,
 	activeTaskId = null,
 	archivingTaskIds = EMPTY_ARCHIVING,
@@ -88,7 +89,7 @@ function ColumnInner({
 					<button
 						type="button"
 						onClick={handleAddTask}
-						className="flex cursor-pointer w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+						className="flex cursor-pointer w-full items-center gap-2 rounded-lg px-2.5 py-2 max-md:py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
 					>
 						<Plus width={15} height={15} strokeWidth={2.5} />
 						{t("column.addTask")}
@@ -120,6 +121,7 @@ function ColumnInner({
 						}
 						onClose={clearSelectedTask}
 						onUpdate={onUpdate}
+						onMove={onMove}
 					/>
 				</Suspense>
 			)}

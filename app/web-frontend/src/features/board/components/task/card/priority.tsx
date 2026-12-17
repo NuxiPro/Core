@@ -81,6 +81,8 @@ export const PrioritySelect = memo(function PrioritySelect({
 							? "w-auto px-2.5 py-1.5 text-[13px]"
 							: "w-full px-3 py-2 text-sm",
 						"transition-all duration-300 ease-spring",
+						// Touch: the compact trigger is ~30px tall; 40px below md.
+						"max-md:py-2.5",
 						"focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
 						"cursor-pointer",
 						"bg-card border border-border-subtle dark:border-border hover:border-border-column dark:hover:border-border-subtle hover:shadow-sm shadow-sm",

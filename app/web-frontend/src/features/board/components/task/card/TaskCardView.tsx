@@ -196,7 +196,7 @@ const TaskCardView = memo(function TaskCardView({
 							size="icon-xs"
 							onClick={handleDelete}
 							onPointerDown={(e) => e.stopPropagation()}
-							className="shrink-0 text-text-muted-hard hover:text-destructive transition-all duration-[300ms] ease-spring rounded-md w-5 h-5 opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+							className="shrink-0 text-text-muted-hard hover:text-destructive transition-all duration-[300ms] ease-spring rounded-md w-5 h-5 max-md:size-7 opacity-0 group-hover/card:opacity-100 max-md:opacity-100 focus-visible:opacity-100"
 							aria-label="Supprimer la tâche"
 						>
 							<Trash width={10} height={10} strokeWidth={2} />

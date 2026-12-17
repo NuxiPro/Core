@@ -43,7 +43,7 @@ export function SettingsNavigation({
 	const { t } = useTranslation();
 
 	return (
-		<aside className="w-56 shrink-0 border-r border-[var(--border)] p-3 space-y-1">
+		<aside className="hidden md:block w-56 shrink-0 border-r border-[var(--border)] p-3 space-y-1">
 			{/* En-tête de section */}
 			<div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[var(--text-label)] uppercase tracking-wider">
 				<Settings className="size-3.5 shrink-0" />
@@ -94,5 +94,63 @@ export function SettingsNavigation({
 				);
 			})}
 		</aside>
+	);
+}
+
+// Mobile counterpart of the side nav: below md the 224px sidebar would leave
+// the content panel about 100px wide, so the same tabs become a horizontal
+// strip. From md up the side nav is rendered unchanged.
+export function SettingsTabBar({
+	activeTab,
+	onTabChange,
+}: {
+	activeTab: SettingsTab;
+	onTabChange: (tab: SettingsTab) => void;
+}) {
+	const { t } = useTranslation();
+
+	return (
+		<div className="md:hidden shrink-0 flex gap-1 overflow-x-auto border-b border-[var(--border)] py-1.5 pl-2 pr-10">
+			{NAV_ITEMS.map((item) => {
+				const isActive = activeTab === item.id;
+				return (
+					<button
+						key={item.id}
+						type="button"
+						data-tab={item.id}
+						disabled={item.soon}
+						onClick={() => onTabChange(item.id)}
+						className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border-b-2 px-3 py-3 text-sm font-medium transition-all duration-150 ${
+							item.soon
+								? "border-transparent text-[var(--text-label)] opacity-60 cursor-not-allowed"
+								: isActive
+									? "bg-[var(--surface-hover)] text-primary border-primary"
+									: "border-transparent text-[var(--text-label)] hover:bg-[var(--surface-hover)]/80 hover:text-[var(--text-primary)]"
+						}`}
+					>
+						<svg
+							className="size-3.5 shrink-0"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<title>{item.iconTitle}</title>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth="2"
+								d={item.path}
+							/>
+						</svg>
+						<span>{t(item.labelKey)}</span>
+						{item.soon && (
+							<span className="shrink-0 rounded-full bg-[var(--surface-hover)] px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-[var(--text-label)]">
+								{t("settings.archiving.timeModeStatus")}
+							</span>
+						)}
+					</button>
+				);
+			})}
+		</div>
 	);
 }

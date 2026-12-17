@@ -7,7 +7,11 @@ import {
 	DialogTitle,
 } from "@/src/layout/components/ui/dialog";
 import { useSettings } from "../hooks/useSettings";
-import { SettingsNavigation, type SettingsTab } from "./SettingsNavigation";
+import {
+	SettingsNavigation,
+	type SettingsTab,
+	SettingsTabBar,
+} from "./SettingsNavigation";
 import { ArchivingTab } from "./tabs/ArchivingTab";
 import { GeneralTab } from "./tabs/GeneralTab";
 import { ProfileTab } from "./tabs/ProfileTab";
@@ -43,7 +47,9 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 
 				{/* Panneau droit : en-tête de vue + cartes + footer sticky */}
 				<div className="flex-1 flex flex-col min-w-0 min-h-0">
-					<div className="flex-1 p-6 space-y-6 overflow-y-auto max-h-[85vh] scrollbar-thin">
+					{/* Onglets horizontaux — sous md la latérale est masquée */}
+					<SettingsTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+					<div className="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto max-h-[85dvh] scrollbar-thin">
 						{/* En-tête de vue — un seul titre par onglet, pas de
 						    sous-titre : il doublonnait le titre. */}
 						<DialogTitle className="text-lg font-semibold text-[var(--text-primary)]">
@@ -102,7 +108,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 				<button
 					type="button"
 					onClick={() => onOpenChange(false)}
-					className="absolute top-3 right-3 p-1.5 rounded-lg text-[var(--text-label)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+					className="absolute top-3 right-3 p-1.5 max-md:p-2.5 rounded-lg text-[var(--text-label)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
 					aria-label={t("common.close")}
 				>
 					<X width={15} height={15} strokeWidth={1.5} />

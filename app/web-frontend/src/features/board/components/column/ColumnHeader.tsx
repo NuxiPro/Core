@@ -51,7 +51,7 @@ export default function ColumnHeader({
 							aria-label={t("archive.view")}
 							// relative so the pulse ring (::after) anchors to the button.
 							className={cn(
-								"relative size-7 text-muted-foreground hover:text-foreground",
+								"relative size-7 max-md:size-9 text-muted-foreground hover:text-foreground",
 								archivePulse && "archive-button--pulse",
 							)}
 						>
