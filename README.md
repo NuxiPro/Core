@@ -31,7 +31,14 @@ I simply chose to do exactly the opposite of other tools by creating a simple so
 
 ## Quick start
 
-Requirements: Docker (running), Node.js `^22.18`, `^24.11` or `>=26`, `curl`, `openssl`. The script installs Bun for you if it is missing.
+### Requirements
+
+- **Docker** — running daemon
+- **Node.js** — `^22.18`, `^24.11` or `>=26`
+- **curl** and **openssl**
+- **Bun** — installed for you by the script if it is missing
+
+Then clone and launch:
 
 ```bash
 git clone https://codeberg.org/NuxiPro/Core.git
@@ -40,14 +47,34 @@ chmod +x NuxiPro_CLI.sh   # once
 ./NuxiPro_CLI.sh
 ```
 
-The script first asks what to run — **choose with the keyboard only** (`↑`/`↓` or `1`/`2`, then `Enter`; `Ctrl+C` quits without doing anything):
+### The menu
+
+The script first asks what to run — **choose with the keyboard only** (`↑`/`↓` or `1`/`2`/`3`, then `Enter`; `Ctrl+C` quits without doing anything):
 
 - **Local development** — to test the tool: installs Bun if missing, runs `bun install`, creates the `.env` files (existing ones are never overwritten), starts PostgreSQL in Docker, applies the migrations, and opens the backend and frontend in separate terminal windows.
 - **Production deployment** — to deploy the project: lists the steps, waits for `Enter`, then builds the frontend and starts the backend + Caddy containers.
+- **System setup** — to install the missing system tools: same as `./NuxiPro_CLI.sh --setup`.
 
 Open **http://localhost:8787** and create an account. **No email is sent locally:** copy the magic-link URL from the backend terminal (`[dev] magic link for <email>: <url>`) and open it.
 
 Stuck? Terminals are detected from the installed `.desktop` files (category `TerminalEmulator`); if no window can be opened, both services run in the current terminal.
+
+### System setup — `--setup`
+
+Installs anything missing from the requirements above, shows the plan and waits for your confirmation before asking for sudo:
+
+```bash
+./NuxiPro_CLI.sh --setup               # plan, confirm, then install
+./NuxiPro_CLI.sh --setup --dry-run     # print the plan, change nothing
+./NuxiPro_CLI.sh --setup --yes         # skip the confirmation (sudo still asked)
+./NuxiPro_CLI.sh --setup --help        # usage of this mode
+```
+
+> **For now, this automatic installation is only for Debian.** On any other
+> system (including Arch — pacman comes later), the launcher reports exactly
+> which tools are missing so you can install them by hand, then run it again.
+
+Everything it touches system-wide, its security model and how to extend it are documented in [`app/global-doc/infra/setup.md`](./app/global-doc/infra/setup.md).
 
 ## Manual setup
 
@@ -89,11 +116,24 @@ Core/
 │   ├── web-frontend/     # React + Vite app
 │   └── global-doc/       # docs (infra/ + frontend/ + backend/)
 ├── packages/shared/      # shared types, config, logger
-├── NuxiPro_CLI.sh        # interactive dev/deploy launcher
+├── NuxiPro_CLI.sh        # interactive dev/deploy launcher (only entry point)
+├── scripts/              # auxiliary scripts run by the launcher (setup.sh)
 ├── LICENSE               # AGPL v3
 ├── CLA.md                # Contributor License Agreement
 └── CONTRIBUTING.md       # contribution guidelines
 ```
+
+`NuxiPro_CLI.sh` is the only entry point: it forwards its arguments to `scripts/`, which are never run directly.
+
+## Documentation
+
+Everything lives in [`app/global-doc/`](./app/global-doc/README.md):
+
+- [`infra/NuxiPro_CLI.md`](./app/global-doc/infra/NuxiPro_CLI.md) — the launcher: menu, flags, prerequisite gate, security checks, exit codes.
+- [`infra/setup.md`](./app/global-doc/infra/setup.md) — `scripts/setup.sh` behind `--setup`: flow, the apt path (pacman comes later), what it writes system-wide, how to extend it.
+- [`infra/deployment.md`](./app/global-doc/infra/deployment.md) — production topology: Docker containers, Caddy reverse proxy, only Caddy exposes ports.
+- [`infra/env-files.md`](./app/global-doc/infra/env-files.md) — the five `.env` files: which program reads which, local vs production.
+- [`frontend/`](./app/global-doc/frontend/README.md) and [`backend/`](./app/global-doc/backend/README.md) — both sides of the app.
 
 ## Tests
 

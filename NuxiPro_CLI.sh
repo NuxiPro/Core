@@ -3,17 +3,23 @@
 # NuxiPro - environment launcher (interactive CLI)
 #
 #   ./NuxiPro_CLI.sh               menu: choose the mode with the keyboard
+#   ./NuxiPro_CLI.sh --setup       install the missing system tools (scripts/)
 #   ./NuxiPro_CLI.sh --local       local hot reload, no prompt
 #   ./NuxiPro_CLI.sh --prod        production deployment, no prompt
 #
-# The menu is keyboard only (arrows / 1 2 / Enter) and is shown before
+# Auxiliary scripts live in scripts/ and are never run directly by the user:
+# this file is the only entry point and forwards its arguments to them.
+#
+# The menu is keyboard only (arrows / 1 2 3 / Enter) and is shown before
 # anything runs: Ctrl+C, q or Esc quit without touching a container, a .env file
 # or the database. Production deployment lists its steps and waits for a final
 # Enter before starting.
 #
-# Both modes start with the same read-only gate, shown before the menu:
-#   - Docker (running), Node.js, openssl: missing = exit before the menu
+# Local and production then pass the same read-only gate:
+#   - Docker (running), Node.js, openssl: missing = exit, pointing at --setup
 #   - curl only when Bun has to be downloaded
+# The gate runs AFTER the menu, not before: "System setup" must be reachable
+# exactly when a tool is missing.
 #
 # Local — local development, NO reverse proxy:
 #   1. Install Bun if missing, then dependencies
@@ -30,6 +36,14 @@
 # PostgreSQL on localhost; the stack talks to the deployment database. Running
 # both at once means two backends, two frontends and two different sets of
 # users — which is where the reverse-proxy confusion came from.
+#
+# Setup (--setup) — scripts/setup.sh, a separate file with its own traps:
+#   1. Detects the distribution, its package manager and every tool, read-only
+#   2. Prints what is missing, why NuxiPro needs it, and the exact plan
+#   3. Waits for one confirmation, then requests sudo and installs
+#   The prerequisite gate below is skipped in this mode: a missing tool is
+#   exactly what this mode fixes. Every argument after --setup is forwarded,
+#   so this file stays the only entry point (see scripts/setup.sh --help).
 #
 # Run once: chmod +x NuxiPro_CLI.sh
 # =============================================================================
@@ -67,7 +81,8 @@ on_error() {
 quit_without_action() {
   echo
   echo "Nothing was done."
-  echo "Choose 'Local development' to test the tool, or 'Production deployment' to deploy the project."
+  echo "Choose 'Local development' to test the tool, 'Production deployment' to deploy the project,"
+  echo "or 'System setup' to install the missing system tools."
   exit "${1:-130}"
 }
 
@@ -97,13 +112,25 @@ require_file() {
 }
 
 # --- Mode ---------------------------------------------------------------------
-# -1: not chosen yet (interactive menu), 0: local, 1: production stack.
+# -1: not chosen yet (interactive menu), 0: local, 1: production stack,
+# 2: system setup (scripts/setup.sh, chosen in the menu or with --setup).
 MODE_CHOICE=-1
 STACK=0
 TOTAL=4
 MODE_FLAG=""
+# --setup forwards every argument to scripts/setup.sh, so the whole list is
+# scanned first: any order works (--setup --dry-run and --dry-run --setup are
+# both passed through), while --local/--prod still conflict with it.
+SETUP_FLAG=0
+for arg in "$@"; do
+  if [ "$arg" = "--setup" ]; then
+    SETUP_FLAG=1
+  fi
+done
 for arg in "$@"; do
   case "$arg" in
+    --setup)
+      ;;
     --prod|--local)
       if [ -n "$MODE_FLAG" ] && [ "$MODE_FLAG" != "$arg" ]; then
         echo "ERROR: --local and --prod cannot be combined."
@@ -112,20 +139,34 @@ for arg in "$@"; do
       MODE_FLAG="$arg"
       ;;
     -h|--help)
-      echo "Usage: $0 [--local|--prod]"
-      echo "  (no option)  menu: choose the mode with the keyboard"
-      echo "  --local      local dev: PostgreSQL + backend + frontend, hot reload"
-      echo "  --prod       build the frontend, run backend + Caddy in Docker"
-      echo
-      echo "Documentation: app/global-doc/infra/NuxiPro_CLI.md"
-      exit 0
+      # With --setup the help belongs to scripts/setup.sh: stay quiet here
+      # and let the forwarded arguments print it.
+      if [ "$SETUP_FLAG" -eq 0 ]; then
+        echo "Usage: $0 [--setup] [--local|--prod]"
+        echo "  (no option)  menu: choose the mode with the keyboard"
+        echo "  --setup      install the missing system tools (plan, then sudo)"
+        echo "               forward its own flags: --setup --help / --dry-run / --yes"
+        echo "  --local      local dev: PostgreSQL + backend + frontend, hot reload"
+        echo "  --prod       build the frontend, run backend + Caddy in Docker"
+        echo
+        echo "Documentation: app/global-doc/infra/NuxiPro_CLI.md"
+        exit 0
+      fi
       ;;
     *)
-      echo "ERROR: unknown option: $arg (supported: --local, --prod, --help)"
-      exit 1
+      # Unknown options are only allowed after --setup: scripts/setup.sh
+      # validates them and reports the ones it does not know either.
+      if [ "$SETUP_FLAG" -eq 0 ]; then
+        echo "ERROR: unknown option: $arg (supported: --setup, --local, --prod, --help)"
+        exit 1
+      fi
       ;;
   esac
 done
+if [ "$SETUP_FLAG" -eq 1 ] && [ -n "$MODE_FLAG" ]; then
+  echo "ERROR: --setup cannot be combined with $MODE_FLAG."
+  exit 1
+fi
 if [ -n "$MODE_FLAG" ]; then
   if [ "$MODE_FLAG" = "--prod" ]; then
     MODE_CHOICE=1
@@ -165,49 +206,25 @@ if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
   exit 1
 fi
 
-# --- Prerequisites, before the menu ------------------------------------------
-# Both modes need Docker, Node.js and openssl, so a missing tool is reported
-# here instead of after the user has already picked a mode. Everything below is
-# read-only: `command -v` is a shell builtin, the whole gate costs about 0.16 s,
-# and nothing is written to disk before a choice is made.
-echo "Checking prerequisites..."
+# --- Setup mode ---------------------------------------------------------------
+# One place runs scripts/setup.sh, whether it came from the flag or from the
+# menu: this file stays the only entry point and scripts/ is never run
+# directly by the user. Its own traps apply from here on.
+run_setup() {
+  if [ ! -f "$CORE_DIR/scripts/setup.sh" ]; then
+    echo "ERROR: scripts/setup.sh not found in $CORE_DIR."
+    echo "Restore it (git checkout scripts/setup.sh), then run this script again."
+    exit 1
+  fi
+  exec bash "$CORE_DIR/scripts/setup.sh" "$@"
+}
 
-MISSING=""
-for tool in docker node openssl; do
-  command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
-done
-# curl exists only to download Bun: skip it when Bun is already installed.
-if ! bun -v >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
-  command -v curl >/dev/null 2>&1 || MISSING="$MISSING curl"
+# --setup leaves this file for scripts/setup.sh: the prerequisite gate below
+# must not run, because a missing tool is exactly what this mode fixes. Every
+# argument is forwarded, so any order works (--setup --dry-run included).
+if [ "$SETUP_FLAG" -eq 1 ]; then
+  run_setup "$@"
 fi
-
-if [ -n "$MISSING" ]; then
-  echo "ERROR: missing required tool(s):${MISSING}"
-  for tool in $MISSING; do
-    case "$tool" in
-      docker)  echo "  docker   https://docs.docker.com/engine/install/" ;;
-      node)    echo "  node     https://nodejs.org (^22.18, ^24.11 or >=26)" ;;
-      openssl) echo "  openssl  https://www.openssl.org/source/" ;;
-      curl)    echo "  curl     https://curl.se/download.html" ;;
-    esac
-  done
-  echo "Install them, then run this script again."
-  exit 1
-fi
-
-if ! docker info >/dev/null 2>&1; then
-  echo "ERROR: Docker is not running or this user cannot access it."
-  echo "Start it (systemctl start docker, or Docker Desktop) and run this script again."
-  exit 1
-fi
-
-# Vite+ runs on Node.js even though Bun remains the package manager/runtime.
-if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit((major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 26 ? 0 : 1)'; then
-  echo "ERROR: Node.js $(node --version) is unsupported by Vite+. Use ^22.18, ^24.11, or >=26."
-  exit 1
-fi
-
-echo "  Tools OK"
 
 # --- Mode selection -----------------------------------------------------------
 # The menu is the first thing that can change anything: until an option is
@@ -216,18 +233,18 @@ echo "  Tools OK"
 draw_menu() {
   local i mark
   printf '%s\n\n' "NuxiPro — choose what to run"
-  for i in 0 1; do
+  for i in 0 1 2; do
     if [ "$i" -eq "$1" ]; then mark="●"; else mark="○"; fi
-    if [ "$i" -eq 0 ]; then
-      printf '  %s Local development       to test the tool (hot reload)\n' "$mark"
-    else
-      printf '  %s Production deployment   to deploy the project (Docker)\n' "$mark"
-    fi
+    case "$i" in
+      0) printf '  %s Local development       to test the tool (hot reload)\n' "$mark" ;;
+      1) printf '  %s Production deployment   to deploy the project (Docker)\n' "$mark" ;;
+      2) printf '  %s System setup            install the missing system tools (sudo)\n' "$mark" ;;
+    esac
   done
-  printf '\n  %s\n' "↑/↓ or 1/2 · Enter to select · Ctrl+C to quit"
+  printf '\n  %s\n' "↑/↓ or 1/2/3 · Enter to select · Ctrl+C to quit"
 }
 
-# Keyboard only: arrows (or 1/2), Enter to select. Ctrl+C, q and Esc leave
+# Keyboard only: arrows (or 1/2/3), Enter to select. Ctrl+C, q and Esc leave
 # without running anything.
 choose_mode() {
   local sel=0 key rest
@@ -249,15 +266,17 @@ choose_mode() {
           quit_without_action 0
         fi
         if [ "$rest" = "[A" ] || [ "$rest" = "[B" ]; then
-          sel=$(( (sel + 1) % 2 ))
+          sel=$(( (sel + 1) % 3 ))
         fi
         ;;
       1) sel=0 ;;
       2) sel=1 ;;
+      3) sel=2 ;;
       q | Q) quit_without_action 0 ;;
       *) ;;
     esac
-    printf '\033[6A\r\033[J'
+    # 7 lines: title + blank + 3 entries + blank + hint.
+    printf '\033[7A\r\033[J'
     draw_menu "$sel"
   done
   if [ -n "$STTY_SAVED" ]; then
@@ -270,11 +289,73 @@ choose_mode() {
 if [ "$MODE_CHOICE" -eq -1 ]; then
   if [ ! -t 0 ]; then
     echo "ERROR: no terminal attached, so the menu cannot be shown."
-    echo "Run it with --local or --prod when there is no keyboard."
+    echo "Run it with --setup, --local or --prod when there is no keyboard."
     exit 2
   fi
   choose_mode
 fi
+
+# "System setup" from the menu: the same isolated script as --setup, no extra
+# argument, and no prerequisite gate in front of it — a missing tool is exactly
+# what this entry exists for. exec replaces this process, so nothing below
+# (.env files, database, containers) is ever reached from this entry.
+if [ "$MODE_CHOICE" -eq 2 ]; then
+  run_setup
+fi
+
+# --- Prerequisites, before anything runs --------------------------------------
+# Local and production need Docker, Node.js and openssl, so a missing tool is
+# reported here — after the menu, because "System setup" must stay reachable
+# when one is missing. Everything below is read-only: `command -v` is a shell
+# builtin, the whole gate costs about 0.16 s, and nothing is written to disk
+# before the final Enter.
+echo "Checking prerequisites..."
+
+MISSING=""
+for tool in docker node openssl; do
+  command -v "$tool" >/dev/null 2>&1 || MISSING="$MISSING $tool"
+done
+# curl exists only to download Bun: skip it when Bun is already installed.
+if ! bun -v >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
+  command -v curl >/dev/null 2>&1 || MISSING="$MISSING curl"
+fi
+
+if [ -n "$MISSING" ]; then
+  echo "ERROR: missing required tool(s):${MISSING}"
+  for tool in $MISSING; do
+    case "$tool" in
+      docker)  echo "  docker   https://docs.docker.com/engine/install/" ;;
+      node)    echo "  node     https://nodejs.org (^22.18, ^24.11 or >=26)" ;;
+      openssl) echo "  openssl  https://www.openssl.org/source/" ;;
+      curl)    echo "  curl     https://curl.se/download.html" ;;
+    esac
+  done
+  PRESENT=""
+  for tool in docker node openssl curl; do
+    case " $MISSING " in *" $tool "*) ;; *) PRESENT="$PRESENT $tool" ;; esac
+  done
+  echo "Present:${PRESENT}"
+  echo "Automated: ./NuxiPro_CLI.sh --setup — shows the plan, then sudo (Debian/Ubuntu"
+  echo "           only for now, pacman comes later)"
+  echo "Manual:    install the missing tools above from their links, then run this script again."
+  exit 1
+fi
+
+if ! docker info >/dev/null 2>&1; then
+  echo "ERROR: Docker is not running or this user cannot access it."
+  echo "Start it (systemctl start docker, or Docker Desktop), or run"
+  echo "./NuxiPro_CLI.sh --setup ('System setup' in the menu), then run this again."
+  exit 1
+fi
+
+# Vite+ runs on Node.js even though Bun remains the package manager/runtime.
+if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit((major === 22 && minor >= 18) || (major === 24 && minor >= 11) || major >= 26 ? 0 : 1)'; then
+  echo "ERROR: Node.js $(node --version) is unsupported by Vite+. Use ^22.18, ^24.11, or >=26."
+  echo "Run ./NuxiPro_CLI.sh --setup ('System setup' in the menu) to install one."
+  exit 1
+fi
+
+echo "  Tools OK"
 
 if [ "$MODE_CHOICE" -eq 1 ]; then
   STACK=1
@@ -333,7 +414,25 @@ if ! bun -v >/dev/null 2>&1; then
     export PATH="$HOME/.bun/bin:$PATH" # installed, just not in this shell's PATH
   else
     echo "  Bun is not installed. Installing Bun..."
-    curl -fsSL https://bun.sh/install | bash
+    # Same rule as scripts/setup.sh: download to a temp file, show its sha256,
+    # then run it — never pipe a download straight into bash.
+    bun_installer="$(mktemp "${TMPDIR:-/tmp}/nuxipro-bun.XXXXXX")"
+    if ! curl -fsSL --max-time 120 -o "$bun_installer" https://bun.sh/install; then
+      rm -f "$bun_installer"
+      echo "ERROR: cannot download https://bun.sh/install"
+      exit 1
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+      echo "  installer sha256: $(sha256sum "$bun_installer" | cut -d' ' -f1)"
+    elif command -v shasum >/dev/null 2>&1; then
+      echo "  installer sha256: $(shasum -a 256 "$bun_installer" | cut -d' ' -f1)"
+    fi
+    if ! bash "$bun_installer"; then
+      rm -f "$bun_installer"
+      echo "ERROR: the Bun installer failed"
+      exit 1
+    fi
+    rm -f "$bun_installer"
     # Make bun available now, and in the terminals opened below
     export BUN_INSTALL="$HOME/.bun"
     export PATH="$BUN_INSTALL/bin:$PATH"
