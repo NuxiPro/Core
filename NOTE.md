@@ -18,6 +18,237 @@ séparée par `---`. Chaque section suit le même squelette :
 
 ---
 
+## 18 décembre 2026 — vendredi
+
+### Objectif
+
+Réécrire l'installateur d'outils `scripts/setup.sh` en version KISS (≈1170 →
+129 lignes), le restreindre à **apt aujourd'hui, pacman plus tard**, puis
+remettre le `README.md` racine et `app/global-doc/` en cohérence avec le
+nouveau script — sans changer une seule phrase écrite par l'utilisateur.
+
+### Fait
+
+**1. `scripts/setup.sh` réécrit de zéro — 129 lignes**
+
+L'ancien fichier (~1170 lignes) devient un script à cinq temps
+(check → plan → confirm → install → verify), rien d'autre :
+
+- Flags : `--setup` accepté silencieusement (le lanceur le transmet),
+  `--dry-run`, `--yes`, `-h/--help` ; option inconnue → exit 1.
+- Codes : 0 (succès / `--dry-run` / `--help`), 1 (échec, PM non automatisé,
+  **pas de terminal pour confirmer** — « rerun with `--yes` »), 130
+  (Ctrl+C / refus). **L'exit 2 a disparu.**
+- Outils vérifiés : docker + compose v2 + daemon qui tourne, `node`
+  (`engines.node`), `bun` (`~/.bun`, jamais de sudo), `openssl`, `curl`.
+  **`git` n'est pas un outil de setup.**
+- `sudo` uniquement après la confirmation et seulement si `NEED_ROOT=1` : un
+  `bun` manquant seul ne demande **jamais** de sudo (il va dans `~/.bun`).
+- apt : `--no-install-recommends` + `DEBIAN_FRONTEND=noninteractive`.
+- `rm -rf` limité au propre `mktemp -d` du script (trap EXIT) — c'est le seul
+  `rm -rf` du fichier.
+- Fin : tableau de résumé + étapes suivantes (`./NuxiPro_CLI.sh` /
+  `./NuxiPro_CLI.sh --prod`).
+- Anglais uniquement, `set -euo pipefail`.
+
+**2. apt aujourd'hui, pacman plus tard**
+
+- `build_plan` ne connaît plus que `docker.io` / `docker-compose-v2` ;
+  `install_pacman()` supprimé.
+- Détection : `apt-get` d'abord, `pacman` **uniquement pour se nommer dans le
+  message d'erreur**, sinon `PM` vide. Aucun fichier de distribution lu.
+- PM non automatisé → tableau des outils manquants + « install these missing
+  tools by hand, then rerun `--setup` » + exit 1. Ce qui n'est pas apt n'est
+  **jamais** touché.
+
+**3. Parser semver maison supprimé → une seule expression `node -e`**
+
+`node_ok()` est un unique `node -e` acceptant `22.18+`, `24.11+`, `>=26` — le
+miroir exact du gate de `NuxiPro_CLI.sh` et de `engines.node`. La plage n'est
+plus parsée depuis `package.json` : elle se **synchronise à la main** (voir
+Ouvert).
+
+**4. Correction NodeSource : le paquet s'appelle `nodejs`, pas `node`**
+
+`NODE_MAJOR="${NODE_MAJOR:-22}"` surchargeable par l'environnement ; la
+boucle de sondage réseau a été supprimée.
+
+**5. Sécurité conservée**
+
+Aucun `curl | bash` : l'installeur de Bun est téléchargé en temp, son sha256
+affiché, puis exécuté ; la clé NodeSource doit parser (`gpg --show-keys`) et
+est dearmorée dans `/etc/apt/keyrings/`. Les erreurs n'impriment jamais une
+ligne de commande (risque de mot de passe). Le fichier est **sourceable**
+(`main` gardé) pour les tests unitaires.
+
+**6. `README.md` racine refondu — phrases de l'utilisateur intactes**
+
+Nouvelle structure : `Requirements` (puces), le menu (3 entrées), section
+`--setup` (4 flags) et le bloc demandé :
+
+> **For now, this automatic installation is only for Debian.** On any other
+> system (including Arch — pacman comes later), the launcher reports exactly
+> which tools are missing …
+
++ une section `Documentation` vers `app/global-doc/`. Conservés **mot pour
+mot** : *Why I Built NuxiPro*, les puces du menu, *Stuck? Terminals…*,
+*Local dev runs backend…*, *Manual setup*, l'arborescence, *Tests*,
+*Security & Privacy* (bullets + bloc de report), *Contributing*, *License*,
+la signature.
+
+**7. Doc alignée sur le nouveau script**
+
+- `app/global-doc/infra/setup.md` (**nouveau**) : usage, outils + pourquoi,
+  flux en 5 temps, table des PM (apt = seul chemin automatisé, pacman = « not
+  automated yet »), section Node apt (candidate distro → NodeSource →
+  `nodejs` → revérification), modèle de sécurité, table de souveraineté,
+  codes 0/1/130, notes de maintenance (~130 lignes, dérives `engines.node`).
+- `NuxiPro_CLI.md` : détection = PM seulement, « one keyring + one list in
+  `/etc/apt` », plus de code 2 en mode setup, « pacman comes later ».
+- `global-doc/README.md` : index des deux fichiers mis à jour.
+
+**8. `NuxiPro_CLI.sh` : deux corrections repérées en relisant**
+
+- **Message du gate** (lignes 334-336) : disait encore « Debian/Ubuntu **and
+  Arch** are automated » → maintenant « Debian/Ubuntu only for now, pacman
+  comes later », cohérent avec `setup.sh` et le README.
+- **`curl | bash` remplacé** pour l'installation de repli de Bun (ligne 412) :
+  même méthode que `install_bun()` — fichier temp, sha256 affiché, exécution,
+  `rm -f` dans tous les cas (y compris échec). Portabilité `sha256sum` /
+  `shasum -a 256` pour macOS. Le lanceur reste donc sans aucun pipe vers bash.
+
+**9. Le gate dit ce qu'il a, ce qui manque, et les deux voies**
+
+Toujours le même comportement (menu d'abord, exit 1, rien d'écrit) — seuls les
+messages changent, aucune logique :
+
+- outil manquant → ligne `Present: docker node curl` (ce qui est là) puis
+  `Automated: ./NuxiPro_CLI.sh --setup …` et `Manual: install the missing
+  tools above from their links…` : le lanceur indique **lui-même** les deux
+  façons de corriger, sans passer par le menu.
+- daemon Docker inaccessible et Node.js trop vieux → pointerage explicite sur
+  `./NuxiPro_CLI.sh --setup` (« 'System setup' in the menu »).
+
+### Fichiers
+
+```
+ M README.md                             refonte : Requirements, menu, --setup, note Debian, Documentation
+ M app/global-doc/README.md              index setup.md / NuxiPro_CLI.md
+ M app/global-doc/infra/NuxiPro_CLI.md   détection PM, /etc/apt, codes du mode setup
+ ?? app/global-doc/infra/setup.md        nouveau : référence de maintenance de l'installateur
+ ?? scripts/setup.sh                     réécrit de zéro — 129 lignes
+ M NuxiPro_CLI.sh                        message du gate corrigé + Bun installé en fichier temp (plus de curl | bash)
+```
+
+### Tests
+
+| Test | Résultat |
+|---|---|
+| `bash -n scripts/setup.sh` + `bash -n NuxiPro_CLI.sh` | OK |
+| `--setup --help` | exit 0, mentionne « apt (Debian/Ubuntu) — pacman comes later » |
+| `--setup --bogus` | exit 1, `unknown option (supported: --dry-run, --yes, --help)` |
+| `--setup --local` (conflit) | exit 1, `--setup cannot be combined with --local` |
+| `--setup --dry-run` (tout est installé) | exit 0, « Everything is already installed » |
+| `--setup --yes --dry-run` (ordre des flags) | exit 0 |
+| hôte Arch simulé (pacman présent, outils manquants) | exit 1, « 'pacman' is not automated yet — apt only for now, pacman comes later » + `docker node openssl curl` |
+| PATH sans aucun PM | exit 1, « 'none detected' » + la même liste |
+| plan apt simulé (docker/openssl/node manquants) | 4 actions : `update`, `install … openssl docker.io`, NodeSource `node_22.x`, `systemctl enable` |
+| plage `node_ok` : 9 versions (22.17.9, 22.18.0, 24.10.0, 24.11.0, 26.0.0, 18.19.1, 23.0.0, 25.1.0, 26.15.0) | **9/9** |
+| menu `3` + `Enter` (pty) | exit 0 |
+| gate avec `openssl` absent (PATH restreint) | exit 1 + `Present: docker node curl` + Automated (`--setup`) / Manual |
+| gate : node fictif `v20.19.0` | exit 1 + « Run ./NuxiPro_CLI.sh --setup ('System setup' in the menu) » |
+| téléchargement `https://bun.sh/install` en temp | OK — sha256 `04882bf4…`, exécution séparée (pas de pipe) |
+| `--help` / `--setup --dry-run` après les 2 corrections | 0 / 0 |
+| taille finale de `setup.sh` | **129 lignes** |
+
+### Décisions
+
+**a) apt aujourd'hui, pacman plus tard — choix explicite**
+
+Le périmètre automatisé est Debian/Ubuntu. Sur Arch, le script sort en 1 avec
+la liste des manquants et des instructions manuelles. `pacman` reste détecté
+**uniquement** pour que l'erreur dise « 'pacman' » au lieu de « 'none
+detected' » — le plan et l'install ne s'exécutent que si `PM=apt-get`.
+
+**b) Une seule expression pour la version de node**
+
+Un parser semver maison, c'est ~40 lignes et un risque de divergence
+silencieuse. `node -e` avec la logique exacte du gate : la contrepartie est
+que le changement d'`engines.node` se fait à **trois** endroits —
+`app/web-frontend/package.json`, `node_ok()`, gate de `NuxiPro_CLI.sh` — et
+qu'aucun test ne les compare.
+
+**c) Plan et exécution doivent rester en miroir**
+
+Chaque ligne du plan décrit **exactement** la commande que la fonction
+d'install exécutera. D'où les cinq endroits à toucher ensemble pour un outil
+(header + `usage()`, `check_tools`, ligne `print_status`, `build_plan`,
+`install_*`) — documenté dans `setup.md`.
+
+**d) git hors du setup**
+
+Le clone est supposé déjà fait. Installer git depuis le script serait faux
+(l'utilisateur a cloné avec autre chose) et sortirait du périmètre « outils
+indispensables au projet ».
+
+**e) Exit 2 supprimé**
+
+« Pas de terminal pour confirmer » → exit 1 avec « rerun with `--yes` ». Un
+seul code d'échec, comme pour les autres erreurs.
+
+**f) README : tout réécrire sans toucher aux phrases**
+
+Le technique (structure, Requirements, flags, liens) est réécrit de fond en
+comble ; les phrases de l'utilisateur sont reprises **mot pour mot**, y
+compris les puces de menu et *Security & Privacy*.
+
+### Ouvert
+
+- [ ] **pacman (Arch)** : automatisation reportée — même shape à prévoir
+      (`build_plan` + `install_pacman`), quand on voudra.
+- [ ] **Dérive `engines.node`** : `package.json`, `node_ok()` et le gate de
+      `NuxiPro_CLI.sh` se synchronisent **à la main** — ajouter un test qui
+      compare les trois.
+- [ ] **Vérifier sur une vraie machine Debian/Ubuntu** : les chemins apt n'ont
+      été **simulés** que (détection, plans), jamais exécutés pour de vrai.
+- [ ] **Rien n'est commité** — en attente d'autorisation explicite.
+- [ ] **Vérifier à l'œil** la sidebar mobile : elle doit *glisser* à l'entrée
+      et à la sortie, puis apparaître instantanément avec « réduire les
+      animations » activé.
+- [ ] **Étape 7 du script** : les terminaux dev (`:8080` + `:8787`) s'ouvrent
+      **en plus** de la stack Docker → deux frontends, deux backends. À décider.
+- [ ] **`trustedProxies` en prod** : la valeur lue par Caddy est l'IP de *son*
+      pair. Derrière un port publié Docker, ce pair peut être la passerelle du
+      bridge pour **tous** les clients → rate-limit en **bucket global**. À
+      constater une fois en production.
+- [ ] `file:///` : erreur Firefox signalée le 14, **jamais reproduite**, fermée
+      pour l'instant. À rouvrir si elle réapparaît.
+
+### À ne pas reproduire
+
+- Ne jamais lancer `scripts/setup.sh` directement : toujours
+  `./NuxiPro_CLI.sh --setup` — le lanceur est le seul point d'entrée.
+- Ne jamais écrire `curl | bash` dans le setup : toujours un fichier temp
+  vérifié (sha256 pour Bun, `gpg --show-keys` pour NodeSource) **avant**
+  exécution.
+- Ne jamais `rm -rf` hors du `mktemp -d` propre au script.
+- Ne jamais re-parser `engines.node` avec du code maison : une seule
+  expression `node -e`, à garder identique au gate.
+- Ne jamais changer une phrase de l'utilisateur dans `README.md`.
+- `nuxipro-postgres` est le service `db` de `docker-compose.dev.yml` (nom
+  forcé). Le warning « orphan containers » est **normal**. **Ne jamais** passer
+  `--remove-orphans` : ça supprimerait la base de dev.
+- Ne jamais installer `certutil` (le warning `failed to install root
+  certificate` est connu et délibérément laissé tel quel).
+- Ne jamais toucher à `minLevel: "ERROR"` du logger backend.
+- Ne jamais coder en dur une liste de classes dans `global.css` pour gérer le
+  reduced-motion : elle devient fausse au premier changement de durée. Utiliser
+  `motion-safe:` à la source.
+- Ne jamais animer `transform` là où les utilitaires Tailwind écrivent
+  `translate` : les deux propriétés se composent.
+
+---
+
 ## 15 décembre 2026 — mardi
 
 ### Objectif

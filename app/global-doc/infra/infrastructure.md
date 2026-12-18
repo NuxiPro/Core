@@ -137,7 +137,9 @@ over HTTP (`:8080` and `:8787`) and the Docker stack is stopped.
 ## Launcher
 
 [`NuxiPro_CLI.md`](./NuxiPro_CLI.md) documents `NuxiPro_CLI.sh`: its menu, the
-`--local`, `--prod` and `--help` flags, and the prerequisite gate.
+`--setup`, `--local`, `--prod` and `--help` flags, and the prerequisite gate
+(which runs after the menu). The system setup installer itself is documented
+in [`setup.md`](./setup.md).
 
 ## CI — Forgejo Actions
 
@@ -168,3 +170,4 @@ Trivy report). It is excluded by `.dockerignore` and is not a Bun workspace.
 - [`deployment.md`](./deployment.md) — deploying and operating the production stack.
 - [`env-files.md`](./env-files.md) — the five `.env` files and who reads them.
 - [`NuxiPro_CLI.md`](./NuxiPro_CLI.md) — the launcher itself.
+- [`setup.md`](./setup.md) — the system setup installer behind `--setup`.

@@ -58,7 +58,7 @@ certificates on its own once port 80 and 443 are reachable.
 ```
 
 The launcher itself is documented in [`NuxiPro_CLI.md`](./NuxiPro_CLI.md). The
-menu is keyboard only (`↑`/`↓` or `1`/`2`, then `Enter`). In both modes the
+menu is keyboard only (`↑`/`↓` or `1`/`2`/`3`, then `Enter`). In both modes the
 script first prints the `.env` files to check — see [`env-files.md`](./env-files.md)
 — and interactive mode then waits for one `Enter`; `Ctrl+C`, `q` or `Esc` exit
 without touching a container, an `.env` file or the database.
@@ -67,9 +67,11 @@ same deployment.
 
 Whatever the way in, the deployment performs:
 
-1. Checks the prerequisites **before the menu** — Docker and its daemon,
-   Node.js, openssl, plus `curl` only when Bun has to be downloaded — then
-   installs Bun if it is missing.
+1. Checks the prerequisites **after the menu, before anything runs** — Docker
+   and its daemon, Node.js, openssl, plus `curl` only when Bun has to be
+   downloaded — then installs Bun if it is missing. A missing tool points at
+   the **System setup** menu entry (`./NuxiPro_CLI.sh --setup`), which shows a
+   plan before touching the system ([`setup.md`](./setup.md)).
 2. `bun install` at the repository root.
 3. Creates the three `.env` files listed above when they are missing (existing
    files are never overwritten) and aligns `BETTER_AUTH_URL`,
