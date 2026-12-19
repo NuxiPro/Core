@@ -86,11 +86,13 @@ that entry (or at `--setup`).
 
 ## What it does — production
 
-Steps 1-3 as above, **except that step 3 migrates with `bun db:deploy`**: it
-reads `app/backend/.env` and targets the deployment database, while local mode
-runs `bun db:migrate` on `.env.development`. Both record their work in
-`drizzle.journal`, but each in its own database — so a database is only ever
-migrated with the `.env` file of its own mode.
+Steps 1-2 as above, then step 3 differs twice: it **does not start the local
+PostgreSQL container** (`docker-compose.dev.yml` belongs to local mode only)
+and migrates with `bun db:deploy`, which reads `app/backend/.env` and targets
+the deployment database, while local mode runs `bun db:migrate` on
+`.env.development`. Both record their work in `drizzle.journal`, but each in
+its own database — so a database is only ever migrated with the `.env` file of
+its own mode.
 
 Then:
 
@@ -152,8 +154,9 @@ NuxiPro_CLI.sh            the only entry point: argument parsing, menu, gate
 | The `.env` files it needs, `docker-compose*.yml`, `app/caddy/conf/Caddyfile` | An `.env` only when it is missing (from the tracked template); the URL keys that must match the Caddy domains; `BETTER_AUTH_SECRET` once, if empty; `app/caddy/site/dist` | Your git history — it commits nothing; values already in an `.env` it did not create, except the URL keys above; data volumes; your database content (migrations only) |
 
 Setup mode is scoped separately in [`setup.md`](./setup.md): packages, at most
-one keyring + one list in `/etc/apt` (NodeSource, only if the distro nodejs is
-too old), the docker service, one group membership and `~/.bun` — nothing else.
+one keyring + one list in `/etc/apt` (Docker's official repository, only if
+Docker is missing), the docker service, one group membership, `~/.nvm` and
+`~/.bun` — nothing else.
 
 It phones nobody home: `bun.sh` is contacted only to install Bun when it is
 missing, then the package registry for `bun install` and Docker for images.

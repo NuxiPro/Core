@@ -77,11 +77,10 @@ Whatever the way in, the deployment performs:
    files are never overwritten) and aligns `BETTER_AUTH_URL`,
    `FRONTEND_URL_ALLOWED`, `BACKEND_API_URL` and `BACKEND_AUTH_URL` with the
    domains in `app/caddy/.env`.
-4. Starts the local PostgreSQL (`docker-compose.dev.yml`), waits for its
-   healthcheck, then applies migrations (`bun db:deploy`). The backend resolves
-   its target in this order — `DATABASE_URL`, then `POSTGRES_*`, then a local
-   fallback — so a configured `DATABASE_URL` (an external database) is what gets
-   migrated, even though the local container is started either way.
+4. Applies migrations (`bun db:deploy`) against the deployment database
+   (`app/backend/.env`: `DATABASE_URL`, else `POSTGRES_*`). The local
+   PostgreSQL (`docker-compose.dev.yml`) is **not** started here — that
+   container belongs to local mode only.
 5. `bun run build` in `app/web-frontend`, asserts the bundle really contains
    `https://<API_DOMAINE>/`, then purges `app/caddy/site/dist` **on the host** and
    copies `app/web-frontend/dist` over it.
