@@ -49,7 +49,7 @@ requests sudo and installs:
 ./NuxiPro_CLI.sh --setup --help        usage of this mode
 ```
 
-apt (Debian/Ubuntu) is automated end to end; pacman (Arch) comes later, and
+apt (Debian) is automated end to end; pacman (Arch) comes later, and
 any other system is reported with manual instructions and never touched.
 Every argument after `--setup` is forwarded in any order, so this file stays
 the only entry point.

@@ -193,18 +193,16 @@ CADDY_ENV="$CADDY_DIR/.env"
 CADDY_ENV_EXEMPLE="$CADDY_DIR/.env.exemple"
 CADDY_SITE="$CADDY_DIR/site"
 
-case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
-  *[Uu][Tt][Ff]-8* | *[Uu][Tt][Ff]8*)
-    echo "===
-▗▖  ▗▖▗▖ ▗▖▗▖  ▗▖▗▄▄▄▖▗▄▄▖ ▗▄▄▖  ▗▄▖
-▐▛▚▖▐▌▐▌ ▐▌ ▝▚▞▘   █  ▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌
-▐▌ ▝▜▌▐▌ ▐▌  ▐▌    █  ▐▛▀▘ ▐▛▀▚▖▐▌ ▐▌
-▐▌  ▐▌▝▚▄▞▘▗▞▘▝▚▖▗▄█▄▖▐▌   ▐▌ ▐▌▝▚▄▞▘
-
-=== NuxiPro environment launcher ==="
-    ;;
-  *) echo "=== NuxiPro environment launcher ===" ;;
-esac
+# ASCII banner on purpose: the same output on a Linux console (its font has no
+# Unicode block glyphs), a serial line, SSH or a GUI terminal — never boxes.
+cat <<'EOF'
+  _|      _|  _|    _|  _|      _|  _|_|_|  _|_|_|    _|_|_|      _|_|
+  _|_|    _|  _|    _|    _|  _|      _|    _|    _|  _|    _|  _|    _|
+  _|  _|  _|  _|    _|      _|        _|    _|_|_|    _|_|_|    _|    _|
+  _|    _|_|  _|    _|    _|  _|      _|    _|        _|    _|  _|    _|
+  _|      _|    _|_|    _|      _|  _|_|_|  _|        _|    _|    _|_|
+=== NuxiPro environment launcher ===
+EOF
 echo "Project: $CORE_DIR"
 
 if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
@@ -369,7 +367,7 @@ if [ -n "$MISSING" ]; then
     case " $MISSING " in *" $tool "*) ;; *) PRESENT="$PRESENT $tool" ;; esac
   done
   echo "Present:${PRESENT}"
-  echo "Automated: ./NuxiPro_CLI.sh --setup — shows the plan, then sudo (Debian/Ubuntu"
+  echo "Automated: ./NuxiPro_CLI.sh --setup — shows the plan, then sudo (Debian"
   echo "           only for now, pacman comes later)"
   echo "Manual:    install the missing tools above from their links, then run this script again."
   exit 1

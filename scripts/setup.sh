@@ -5,7 +5,7 @@
 # Centralizes all required tools in the TOOLS array below (KISS).
 # To add or remove a tool later, edit only TOOLS.
 #
-# Target: apt-get systems (Debian/Ubuntu). Never touches .env files, containers,
+# Target: Debian (apt-get). Never touches .env files, containers,
 # or databases.
 # Exit codes: 0 ok/--dry-run/--help, 1 failure, 130 Ctrl+C/SIGTERM/declined.
 
@@ -17,17 +17,26 @@ NODE_MAJOR="${NODE_MAJOR:-24}"
 NVM_VERSION="${NVM_VERSION:-v0.40.6}"
 
 # Centralized tool registry: "name|check_command|installer_type|target"
-# - installer_type: apt | nvm | bun
-# - target: apt package name (for apt), Node major (for nvm), or unused (for bun)
+# installer_type: apt | docker | nvm | bun — target: apt package, Node major,
+# or unused. To add or remove a tool, edit only TOOLS (+ DOCKER_PKGS for Docker).
+#
+# Docker comes from Docker's official apt repo only (docs.docker.com/engine/install):
+# distro docker.io / docker-compose-v2 conflict with docker-ce and are never installed.
 TOOLS=(
   "curl|have curl|apt|curl"
   "openssl|have openssl|apt|openssl"
   "unzip|have unzip|apt|unzip"
-  "docker|have docker|apt|docker.io"
-  "docker compose|compose_ok|apt|docker-compose-v2"
+  "docker|have docker|docker|"
+  "docker compose|compose_ok|docker|"
   "node|node_ok|nvm|${NODE_MAJOR}"
   "bun|bun_ok|bun|~/.bun"
 )
+
+# Official Docker Engine packages (the only other place declaring what to install).
+# No docker-buildx-plugin: this project never runs `docker buildx`.
+DOCKER_PKGS=(docker-ce docker-ce-cli containerd.io docker-compose-plugin)
+# Distro packages conflicting with docker-ce, removed before installing.
+DOCKER_CONFLICT_PKGS=(docker.io docker-compose docker-compose-v2 docker-doc docker-buildx containerd runc)
 
 # Runtime state
 
@@ -39,6 +48,8 @@ MISSING_ITEMS=()
 MISSING_NAMES=()
 APT_PKGS=()
 NEED_ROOT=0
+DOCKER_INSTALL=0
+DOCKER_CONFLICTS=""
 PLAN_N=0
 
 # Logging and helpers
@@ -108,8 +119,9 @@ usage() {
   cat <<'EOF'
 Usage: ./NuxiPro_CLI.sh --setup [--dry-run] [--yes] [--help]
 
-Installs the tools listed in TOOLS (inside scripts/setup.sh) on Debian/Ubuntu
-using apt-get, nvm, and the official Bun installer.
+Installs the tools listed in TOOLS (inside scripts/setup.sh) on Debian
+using apt-get, Docker's official apt repository, nvm, and the official Bun
+installer.
 
   --dry-run  print tool status and planned actions, exit 0
   --yes      skip the confirmation prompt (sudo is still requested if needed)
@@ -191,6 +203,7 @@ check_tools() {
   MISSING_NAMES=()
   APT_PKGS=()
   NEED_ROOT=0
+  DOCKER_INSTALL=0
 
   for item in "${TOOLS[@]}"; do
     IFS='|' read -r name check_cmd kind target <<< "$item"
@@ -200,9 +213,17 @@ check_tools() {
       if [ "$kind" = "apt" ]; then
         APT_PKGS+=("$target")
         NEED_ROOT=1
+      elif [ "$kind" = "docker" ]; then
+        DOCKER_INSTALL=1
+        NEED_ROOT=1 # repo (maybe) + packages + daemon + group
       fi
     fi
   done
+
+  # One computation, reused by build_plan and install_docker_engine.
+  if [ "$DOCKER_INSTALL" -eq 1 ]; then
+    DOCKER_CONFLICTS="$(installed_distro_pkgs "${DOCKER_CONFLICT_PKGS[@]}")"
+  fi
 
   if have docker && ! daemon_ok; then
     NEED_ROOT=1
@@ -248,6 +269,15 @@ build_plan() {
     plan "apt-get install --no-install-recommends ${APT_PKGS[*]}"
   fi
 
+  if [ "$DOCKER_INSTALL" -eq 1 ]; then
+    docker_repo_ready || plan "add Docker's official apt repository (GPG key + docker.sources)"
+    if [ -n "$DOCKER_CONFLICTS" ]; then
+      plan "remove packages conflicting with docker-ce: $DOCKER_CONFLICTS"
+    fi
+    plan "apt-get update"
+    plan "apt-get install --no-install-recommends ${DOCKER_PKGS[*]}"
+  fi
+
   for item in "${MISSING_ITEMS[@]}"; do
     IFS='|' read -r name check_cmd kind target <<< "$item"
     case "$kind" in
@@ -256,6 +286,10 @@ build_plan() {
     esac
   done
 
+  if [ "${#APT_PKGS[@]}" -gt 0 ] || [ "$DOCKER_INSTALL" -eq 1 ]; then
+    plan "clean temporary apt cache and lists"
+  fi
+
   if have docker || printf '%s\n' "${MISSING_NAMES[@]}" | grep -qx "docker"; then
     if ! daemon_ok; then
       plan "enable and start the Docker daemon"
@@ -263,10 +297,6 @@ build_plan() {
     if [ "$(id -u)" -ne 0 ] && ! in_docker_group; then
       plan "add $(id -un) to the docker group (log out and back in to apply)"
     fi
-  fi
-
-  if [ "${#APT_PKGS[@]}" -gt 0 ]; then
-    plan "clean temporary apt cache and lists"
   fi
 }
 
@@ -346,19 +376,97 @@ install_bun() {
 install_missing_tools() {
   local item name check_cmd kind target
 
-  # Batch all missing apt packages into a single update + install + cleanup pass.
+  # Batch installs, one pass each, then the per-tool installers.
   install_apt_packages
+  install_docker_engine # runs at most once; no-op unless DOCKER_INSTALL=1
 
-  # Handle non-apt tools one by one from the same centralized list.
   for item in "${MISSING_ITEMS[@]}"; do
     IFS='|' read -r name check_cmd kind target <<< "$item"
     case "$kind" in
-      apt) ;; # Already installed in batch above.
+      apt|docker) ;; # Already handled in batch above.
       nvm) install_node_nvm "$target" ;;
       bun) install_bun ;;
       *)   die "unknown installer type '$kind' for tool '$name'" ;;
     esac
   done
+}
+
+# Docker Engine — official apt repo only (docs.docker.com/engine/install).
+
+docker_repo_ready() {
+  [ -f /etc/apt/sources.list.d/docker.sources ]
+}
+
+installed_distro_pkgs() {
+  local pkg out=""
+  for pkg in "$@"; do
+    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+      out="$out $pkg"
+    fi
+  done
+  printf '%s' "${out# }"
+}
+
+require_debian() {
+  # The repo URL below is Debian's; no other distro is automated.
+  [ "$(. /etc/os-release && printf '%s' "${ID:-}")" = "debian" ] \
+    || die "Docker install supports Debian only"
+}
+
+# Writes: one keyring + /etc/apt/sources.list.d/docker.sources (skipped when
+# the file already exists). Reads: network, /etc/os-release.
+add_docker_repo() {
+  local repo_url="https://download.docker.com/linux/debian"
+  local suite
+  suite="$(. /etc/os-release && printf '%s' "${VERSION_CODENAME:-}")"
+  [ -n "$suite" ] || die "cannot read the Debian codename from /etc/os-release"
+
+  step "adding Docker's official apt repository (${repo_url})"
+  run_root apt-get update
+  run_root apt-get install -y --no-install-recommends ca-certificates curl \
+    || die "cannot install ca-certificates/curl for Docker's apt repository"
+
+  # Key via a temp file + PGP check, like every other installer here.
+  ensure_tmp
+  curl -fsSL --max-time 60 -o "$TMP_DIR/docker.asc" "$repo_url/gpg" \
+    || die "cannot download Docker's GPG key"
+  head -n 1 "$TMP_DIR/docker.asc" | grep -q "BEGIN PGP PUBLIC KEY BLOCK" \
+    || die "Docker's GPG key is not an ASCII-armored PGP public key"
+
+  run_root install -m 0755 -d /etc/apt/keyrings
+  run_root install -m 0644 "$TMP_DIR/docker.asc" /etc/apt/keyrings/docker.asc
+  run_root tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: $repo_url
+Suites: $suite
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+}
+
+# check -> remove conflicts -> repo -> install -> clean. Everything is
+# idempotent: rerunning --setup after a failure continues where it stopped.
+install_docker_engine() {
+  [ "$DOCKER_INSTALL" -eq 1 ] || return 0
+  require_debian
+
+  if [ -n "$DOCKER_CONFLICTS" ]; then
+    step "removing packages conflicting with docker-ce: $DOCKER_CONFLICTS"
+    # shellcheck disable=SC2086 # word-splitting the checked list is intended
+    run_root env DEBIAN_FRONTEND=noninteractive apt-get remove -y $DOCKER_CONFLICTS \
+      || die "could not remove: $DOCKER_CONFLICTS"
+  fi
+
+  docker_repo_ready || add_docker_repo
+
+  step "apt-get update"
+  run_root apt-get update
+  step "apt-get install --no-install-recommends ${DOCKER_PKGS[*]}"
+  run_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${DOCKER_PKGS[@]}" \
+    || die "docker engine installation failed: ${DOCKER_PKGS[*]}"
+
+  cleanup_apt_cache
 }
 
 ensure_docker() {
@@ -383,7 +491,7 @@ main() {
   parse_args "$@"
 
   if ! have apt-get; then
-    die "only apt-get (Debian/Ubuntu) is supported by this script"
+    die "only Debian (apt-get) is supported by this script"
   fi
 
   check_tools
@@ -402,7 +510,7 @@ main() {
   build_plan
 
   info ""
-  info "Scope: tools listed in TOOLS, Docker service/group, apt cache cleanup."
+  info "Scope: tools listed in TOOLS, Docker's official apt repository, Docker service/group, apt cache cleanup."
   info "Never touches: .env files, containers, databases."
 
   if [ "$DRY_RUN" -eq 1 ]; then
