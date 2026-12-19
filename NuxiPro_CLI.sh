@@ -10,10 +10,11 @@
 # Auxiliary scripts live in scripts/ and are never run directly by the user:
 # this file is the only entry point and forwards its arguments to them.
 #
-# The menu is keyboard only (arrows / 1 2 3 / Enter) and is shown before
-# anything runs: Ctrl+C, q or Esc quit without touching a container, a .env file
-# or the database. Production deployment lists its steps and waits for a final
-# Enter before starting.
+# The menu is keyboard only and is shown before anything runs: Ctrl+C, q or Esc
+# quit without touching a container, a .env file or the database. Keys work on
+# any layout (AZERTY included): arrows or j/k, 1/2/3 or l/p/s, then Enter.
+# Without a usable terminal (TERM=dumb) it falls back to a numbered prompt.
+# Production deployment lists its steps and waits for a final Enter to start.
 #
 # Local and production then pass the same read-only gate:
 #   - Docker (running), Node.js, openssl: missing = exit, pointing at --setup
@@ -192,13 +193,18 @@ CADDY_ENV="$CADDY_DIR/.env"
 CADDY_ENV_EXEMPLE="$CADDY_DIR/.env.exemple"
 CADDY_SITE="$CADDY_DIR/site"
 
-echo "===
+case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
+  *[Uu][Tt][Ff]-8* | *[Uu][Tt][Ff]8*)
+    echo "===
 ▗▖  ▗▖▗▖ ▗▖▗▖  ▗▖▗▄▄▄▖▗▄▄▖ ▗▄▄▖  ▗▄▖
 ▐▛▚▖▐▌▐▌ ▐▌ ▝▚▞▘   █  ▐▌ ▐▌▐▌ ▐▌▐▌ ▐▌
 ▐▌ ▝▜▌▐▌ ▐▌  ▐▌    █  ▐▛▀▘ ▐▛▀▚▖▐▌ ▐▌
 ▐▌  ▐▌▝▚▄▞▘▗▞▘▝▚▖▗▄█▄▖▐▌   ▐▌ ▐▌▝▚▄▞▘
 
 === NuxiPro environment launcher ==="
+    ;;
+  *) echo "=== NuxiPro environment launcher ===" ;;
+esac
 echo "Project: $CORE_DIR"
 
 if [ ! -f "$CORE_DIR/docker-compose.dev.yml" ]; then
@@ -230,60 +236,88 @@ fi
 # The menu is the first thing that can change anything: until an option is
 # selected the script has started no container, written no .env file and
 # touched no database.
+# Plain ASCII and lines under 80 columns: the same output on a Linux console,
+# a serial line, SSH or a GUI terminal, with no wrapping to break the redraw.
+# $1 = selected entry (0-2), -1 = none (numbered prompt).
 draw_menu() {
   local i mark
-  printf '%s\n\n' "NuxiPro — choose what to run"
+  printf '%s\n\n' "NuxiPro - choose what to run"
   for i in 0 1 2; do
-    if [ "$i" -eq "$1" ]; then mark="●"; else mark="○"; fi
+    if [ "$i" -eq "$1" ]; then mark=">"; else mark=" "; fi
     case "$i" in
-      0) printf '  %s Local development       to test the tool (hot reload)\n' "$mark" ;;
-      1) printf '  %s Production deployment   to deploy the project (Docker)\n' "$mark" ;;
-      2) printf '  %s System setup            install the missing system tools (sudo)\n' "$mark" ;;
+      0) printf ' %s 1) Local development       hot reload, to test the tool\n' "$mark" ;;
+      1) printf ' %s 2) Production deployment   Docker stack behind Caddy\n' "$mark" ;;
+      2) printf ' %s 3) System setup            install missing tools (sudo)\n' "$mark" ;;
     esac
   done
-  printf '\n  %s\n' "↑/↓ or 1/2/3 · Enter to select · Ctrl+C to quit"
 }
 
-# Keyboard only: arrows (or 1/2/3), Enter to select. Ctrl+C, q and Esc leave
-# without running anything.
-choose_mode() {
+# Arrows or j/k move, 1/2/3 or l/p/s jump (letters because digits need Shift on
+# AZERTY), Enter selects. Ctrl+C, q and Esc leave without running anything.
+choose_mode_keys() {
   local sel=0 key rest
-  STTY_SAVED="$(stty -g 2>/dev/null || true)"
   stty -echo -icanon min 1 time 0 2>/dev/null || true
   draw_menu "$sel"
+  printf '\n %s\n' "Up/Down j/k - 1/2/3 l/p/s - Enter: select - q: quit"
   while true; do
-    if IFS= read -rsn1 key; then
-      :
-    else
-      key=""
-    fi
+    # EOF (closed input) is not Enter: never start something by accident.
+    IFS= read -rsn1 key || quit_without_action 130
     case "$key" in
       "" | $'\r' | $'\n') break ;;
       $'\e')
+        # A lone Esc times out; arrows send "[A"/"[B" (or "OA"/"OB" in
+        # application mode). Whole seconds: bash 3.2 (macOS) has no fractions.
         rest=""
-        IFS= read -rsn2 -t 0.2 rest || rest=""
-        if [ -z "$rest" ]; then
-          quit_without_action 0
-        fi
-        if [ "$rest" = "[A" ] || [ "$rest" = "[B" ]; then
-          sel=$(( (sel + 1) % 3 ))
-        fi
+        IFS= read -rsn2 -t 1 rest || true
+        case "$rest" in
+          "")           quit_without_action 0 ;;
+          "[A" | "OA")  sel=$(( (sel + 2) % 3 )) ;;
+          "[B" | "OB")  sel=$(( (sel + 1) % 3 )) ;;
+        esac
         ;;
-      1) sel=0 ;;
-      2) sel=1 ;;
-      3) sel=2 ;;
+      k | K) sel=$(( (sel + 2) % 3 )) ;;
+      j | J) sel=$(( (sel + 1) % 3 )) ;;
+      1 | l | L) sel=0 ;;
+      2 | p | P) sel=1 ;;
+      3 | s | S) sel=2 ;;
       q | Q) quit_without_action 0 ;;
       *) ;;
     esac
     # 7 lines: title + blank + 3 entries + blank + hint.
     printf '\033[7A\r\033[J'
     draw_menu "$sel"
+    printf '\n %s\n' "Up/Down j/k - 1/2/3 l/p/s - Enter: select - q: quit"
   done
-  if [ -n "$STTY_SAVED" ]; then
-    stty "$STTY_SAVED" 2>/dev/null || true
-    STTY_SAVED=""
-  fi
   MODE_CHOICE=$sel
+}
+
+# No cursor control available (TERM=dumb, odd console, serial tool): same
+# choices, plain numbered prompt, nothing to redraw.
+choose_mode_numbered() {
+  local answer
+  draw_menu -1
+  while true; do
+    printf '\nChoice [1-3, q to quit]: '
+    IFS= read -r answer || quit_without_action 130
+    case "$answer" in
+      1 | l | L) MODE_CHOICE=0; return ;;
+      2 | p | P) MODE_CHOICE=1; return ;;
+      3 | s | S) MODE_CHOICE=2; return ;;
+      q | Q) quit_without_action 0 ;;
+    esac
+  done
+}
+
+choose_mode() {
+  STTY_SAVED="$(stty -g 2>/dev/null || true)"
+  if [ -z "$STTY_SAVED" ] || [ "${TERM:-dumb}" = "dumb" ]; then
+    STTY_SAVED=""
+    choose_mode_numbered
+    return
+  fi
+  choose_mode_keys
+  stty "$STTY_SAVED" 2>/dev/null || true
+  STTY_SAVED=""
 }
 
 if [ "$MODE_CHOICE" -eq -1 ]; then
@@ -396,10 +430,11 @@ fi
 # Interactive only: the flags (--local / --prod) are the non-interactive path
 # and must not wait for a key.
 if [ -z "$MODE_FLAG" ]; then
-  printf "Press Enter to start, Ctrl+C to quit: "
+  printf "Press Enter to start, q or Ctrl+C to quit: "
   if ! IFS= read -r _confirm; then
     quit_without_action 130
   fi
+  case "$_confirm" in q | Q) quit_without_action 0 ;; esac
 fi
 
 STARTED=1
@@ -866,6 +901,8 @@ TERM_BIN=""
 if [ "$(uname)" = "Darwin" ]; then
   MODE="mac"                                  # opens the default app for .command files
   TERM_LABEL="macOS default terminal"
+elif [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  MODE="none"                                 # SSH / server / TTY: no window can open
 elif command -v xdg-terminal-exec >/dev/null 2>&1; then
   MODE="xdg"                                  # freedesktop default terminal launcher
   TERM_LABEL="xdg-terminal-exec"
@@ -889,7 +926,7 @@ open_window() {
   esac
 }
 
-if [ "$MODE" = "generic" ] && [ -z "$TERM_BIN" ]; then
+if [ "$MODE" = "none" ] || { [ "$MODE" = "generic" ] && [ -z "$TERM_BIN" ]; }; then
   OPENED=1
 else
   echo "Default terminal: $TERM_LABEL"
@@ -903,7 +940,8 @@ fi
 
 # No terminal could be opened: run both services in the current terminal
 if [ "$OPENED" -ne 0 ]; then
-  echo "No terminal could be opened, running in this terminal (Ctrl+C stops everything)."
+  echo "No graphical terminal available: backend + frontend run in this terminal"
+  echo "(logs are mixed, Ctrl+C stops everything)."
   (cd "$BACKEND_DIR" && bun run dev) &
   BACKEND_PID=$!
   cd "$FRONTEND_DIR" && bun run dev
