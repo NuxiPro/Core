@@ -183,7 +183,11 @@ compose_ok() {
 }
 
 daemon_ok() {
-  have docker && docker info >/dev/null 2>&1
+  have docker || return 1
+  docker info >/dev/null 2>&1 && return 0
+  # This session may predate the docker group: sg grants it for one command,
+  # so a running daemon behind a freshly added group still counts as OK.
+  in_docker_group && have sg && sg docker -c 'docker info' >/dev/null 2>&1
 }
 
 in_docker_group() {
@@ -482,8 +486,32 @@ ensure_docker() {
   if [ "$(id -u)" -ne 0 ] && ! in_docker_group && have getent && getent group docker >/dev/null 2>&1; then
     step "usermod -aG docker $(id -un)"
     run_root usermod -aG docker "$(id -un)" || warn "could not add $(id -un) to the docker group"
-    info "    log out and log back in for the group membership to apply"
   fi
+}
+
+# Last step. A group added by usermod only applies to NEW logins (SSH, console),
+# not to this session nor to terminals opened inside a running desktop session.
+# Say so, and when a terminal is attached offer a shell where the group is already
+# active. Run it last: exec replaces this process, so the EXIT trap would not
+# fire — cleanup runs first. Declining (n / Ctrl+C) is a normal end, exit 0.
+# Note: newgrp makes docker the primary group of that shell, so files created in
+# it get the docker group; log out and back in instead when that matters (prod).
+offer_docker_shell() {
+  have docker && [ "$(id -u)" -ne 0 ] && in_docker_group || return 0
+  if id -nG | grep -qw docker; then return 0; fi # already active in this session
+
+  info ""
+  info "The docker group is not active in this session yet. New logins get it:"
+  info "log out and back in (or reconnect over SSH), or use the shell offered below."
+  [ "$ASSUME_YES" -eq 0 ] && [ -t 0 ] && [ -t 1 ] && have newgrp || return 0
+
+  printf '\nOpen a shell with the docker group active now? (type exit to leave it)\n'
+  printf 'Enter = yes, n or Ctrl+C = no: '
+  trap 'echo; exit 0' INT TERM
+  IFS= read -r answer || return 0
+  case "$answer" in n | N) return 0 ;; esac
+  cleanup
+  exec newgrp docker
 }
 
 # Main flow
@@ -502,6 +530,7 @@ main() {
     info ""
     info "Everything is already installed — nothing to do."
     info "Next: ./NuxiPro_CLI.sh (local) or ./NuxiPro_CLI.sh --prod"
+    offer_docker_shell
     exit 0
   fi
 
@@ -543,13 +572,14 @@ main() {
   fi
 
   if have docker && ! daemon_ok; then
-    die "docker daemon is not accessible — start it and log out/in if added to the docker group"
+    die "docker daemon is not accessible — start it with: systemctl start docker"
   fi
 
   info ""
-  info "Next: log out and back in if the docker group was added, then run:"
+  info "Next:"
   info "  ./NuxiPro_CLI.sh          local development"
   info "  ./NuxiPro_CLI.sh --prod   production deployment"
+  offer_docker_shell
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
