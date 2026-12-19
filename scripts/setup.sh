@@ -114,7 +114,6 @@ using apt-get, nvm, and the official Bun installer.
   --dry-run  print tool status and planned actions, exit 0
   --yes      skip the confirmation prompt (sudo is still requested if needed)
   --help     show this help and exit 0
-
 EOF
 }
 
