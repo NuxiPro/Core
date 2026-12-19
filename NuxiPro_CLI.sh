@@ -117,7 +117,8 @@ require_file() {
 # --- Mode ---------------------------------------------------------------------
 # -1: not chosen yet (interactive menu), 0: local, 1: production stack,
 # 2: system setup (scripts/setup.sh, chosen in the menu or with --setup).
-MODE_CHOICE=-1
+# NUXIPRO_MODE preselects an entry; it is set only by the sg re-exec in the gate.
+MODE_CHOICE="${NUXIPRO_MODE:--1}"
 STACK=0
 TOTAL=4
 MODE_FLAG=""
@@ -376,6 +377,15 @@ if [ -n "$MISSING" ]; then
 fi
 
 if ! docker info >/dev/null 2>&1; then
+  # In the docker group but this session predates it: sg grants the group to
+  # one command without a re-login, so rerun this script through it.
+  # NUXIPRO_SG_RETRY stops any loop if it still cannot reach the daemon.
+  if [ "${NUXIPRO_SG_RETRY:-0}" -eq 0 ] &&
+    command -v sg >/dev/null 2>&1 &&
+    getent group docker 2>/dev/null | grep -qw "$(id -un)"; then
+    echo "  Docker group not active in this session — restarting with sg docker..."
+    exec sg docker -c "NUXIPRO_MODE=$MODE_CHOICE NUXIPRO_SG_RETRY=1 $(printf '%q ' "$0" "$@")"
+  fi
   echo "ERROR: Docker is not running or this user cannot access it."
   echo "Start it (systemctl start docker, or Docker Desktop), or run"
   echo "./NuxiPro_CLI.sh --setup ('System setup' in the menu), then run this again."
