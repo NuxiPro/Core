@@ -29,7 +29,9 @@
 #   4. Open backend and frontend in the default terminal (hot reload)
 #
 # Production (--prod) — deployment behind Caddy:
-#   1-3 as above
+#   1-2 as above
+#   3. Apply migrations to the deployment database (the local PostgreSQL
+#      container is started by local mode only)
 #   4. Build the frontend and publish it to app/caddy/site/
 #   5. Start the Docker stack (backend + Caddy); no dev terminal is opened
 #
@@ -694,36 +696,44 @@ fi
 chmod 600 "$FRONTEND_ENV"
 
 # --- 3. Database (Docker) -----------------------------------------------------
-echo "[3/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
-docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" up -d db
+# Local mode starts its own PostgreSQL (docker-compose.dev.yml) and waits for
+# its healthcheck. Prod mode never touches that container: bun db:deploy reads
+# app/backend/.env and migrates the deployment database (often external), so
+# starting the dev container there would only waste RAM and wait for nothing.
+if [ "$STACK" -eq 0 ]; then
+  echo "[3/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
+  docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" up -d db
 
-# Wait for the database to be READY, not merely reachable. Docker's port proxy
-# opens the host port as soon as the container starts, so a bare TCP check
-# succeeds while PostgreSQL is still initializing inside — which is exactly how
-# the first migration after a fresh volume failed.
-printf "  Waiting for the database"
-DB_READY=0
-DB_STATUS="unknown"
-for i in $(seq 1 30); do
-  DB_CID="$(docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" ps -q db 2>/dev/null || true)"
-  DB_STATUS="$(
-    docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
-      "$DB_CID" 2>/dev/null || echo unknown
-  )"
-  if [ "$DB_STATUS" = "healthy" ]; then
-    DB_READY=1
-    break
+  # Wait for the database to be READY, not merely reachable. Docker's port proxy
+  # opens the host port as soon as the container starts, so a bare TCP check
+  # succeeds while PostgreSQL is still initializing inside — which is exactly how
+  # the first migration after a fresh volume failed.
+  printf "  Waiting for the database"
+  DB_READY=0
+  DB_STATUS="unknown"
+  for i in $(seq 1 30); do
+    DB_CID="$(docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" ps -q db 2>/dev/null || true)"
+    DB_STATUS="$(
+      docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+        "$DB_CID" 2>/dev/null || echo unknown
+    )"
+    if [ "$DB_STATUS" = "healthy" ]; then
+      DB_READY=1
+      break
+    fi
+    printf "."
+    sleep 1
+  done
+  echo
+  if [ "$DB_READY" -ne 1 ]; then
+    echo "ERROR: PostgreSQL did not become ready (last status: ${DB_STATUS})."
+    docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" logs --tail=50 db
+    exit 1
   fi
-  printf "."
-  sleep 1
-done
-echo
-if [ "$DB_READY" -ne 1 ]; then
-  echo "ERROR: PostgreSQL did not become ready (last status: ${DB_STATUS})."
-  docker compose --env-file "$BACKEND_DEV_ENV" -f "$CORE_DIR/docker-compose.dev.yml" logs --tail=50 db
-  exit 1
+  echo "  PostgreSQL ready at ${PG_HOST}:${PG_PORT}"
+else
+  echo "[3/$TOTAL] Migrating the deployment database (no local container)..."
 fi
-echo "  PostgreSQL ready at ${PG_HOST}:${PG_PORT}"
 
 # Each mode migrates its own database: drizzle-kit reads .env.development
 # (local container), migrate-db.ts reads .env (deployment database). The two use
