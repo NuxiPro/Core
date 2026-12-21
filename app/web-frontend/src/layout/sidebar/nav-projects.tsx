@@ -90,7 +90,7 @@ export function NavProjects({
 								className="rounded-md pr-9 transition-colors duration-200 hover:bg-sidebar-accent/60 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium"
 							>
 								<Link
-									to="/kanban/$projectSlug"
+									to="/p/$projectSlug"
 									params={{ projectSlug: item.slug ?? slugify(item.name) }}
 									preload="intent"
 									activeOptions={{ exact: false }}
@@ -125,7 +125,7 @@ export function NavProjects({
 									event.preventDefault();
 									event.stopPropagation();
 									navigate({
-										to: "/kanban/$projectSlug/settings",
+										to: "/p/$projectSlug/settings",
 										params: {
 											projectSlug: item.slug ?? slugify(item.name),
 										},

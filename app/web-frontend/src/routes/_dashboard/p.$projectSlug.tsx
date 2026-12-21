@@ -1,8 +1,8 @@
 /**
- * /kanban/$projectSlug Route
+ * /p/$projectSlug Route
  *
  * Route dynamique — le slug encode le nom du projet.
- * Ex: /kanban/marketing-q3-a671
+ * Ex: /p/marketing-q3-a671
  */
 
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
@@ -11,7 +11,7 @@ import { KanbanBoard } from "@/src/features/board/components/KanbanBoard";
 // Static import on purpose: lazy() committed the route without the board and
 // fell back to KanbanSkeleton — a flash on every project open. TaskModal and
 // the tiptap editor stay lazy inside Column.
-export const Route = createFileRoute("/_dashboard/kanban/$projectSlug")({
+export const Route = createFileRoute("/_dashboard/p/$projectSlug")({
 	component: KanbanRoute,
 });
 
@@ -21,8 +21,8 @@ function KanbanRoute() {
 	const matches = useMatches();
 	const isFullPageOpen = matches.some(
 		(match) =>
-			match.routeId === "/_dashboard/kanban/$projectSlug/settings" ||
-			match.routeId === "/_dashboard/kanban/$projectSlug/archive",
+			match.routeId === "/_dashboard/p/$projectSlug/settings" ||
+			match.routeId === "/_dashboard/p/$projectSlug/archive",
 	);
 
 	return (

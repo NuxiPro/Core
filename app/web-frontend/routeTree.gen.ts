@@ -16,11 +16,11 @@ import { Route as AuthLoginRouteImport } from './src/routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './src/routes/_auth/register'
 import { Route as AuthVerifyEmailRouteImport } from './src/routes/_auth/verify-email'
 import { Route as DashboardIndexRouteImport } from './src/routes/_dashboard/index'
-import { Route as DashboardKanbanRouteImport } from './src/routes/_dashboard/kanban'
-import { Route as DashboardKanbanIndexRouteImport } from './src/routes/_dashboard/kanban.index'
-import { Route as DashboardKanbanProjectSlugRouteImport } from './src/routes/_dashboard/kanban.$projectSlug'
-import { Route as DashboardKanbanProjectSlugArchiveRouteImport } from './src/routes/_dashboard/kanban.$projectSlug.archive'
-import { Route as DashboardKanbanProjectSlugSettingsRouteImport } from './src/routes/_dashboard/kanban.$projectSlug.settings'
+import { Route as DashboardPRouteImport } from './src/routes/_dashboard/p'
+import { Route as DashboardPIndexRouteImport } from './src/routes/_dashboard/p.index'
+import { Route as DashboardPProjectSlugRouteImport } from './src/routes/_dashboard/p.$projectSlug'
+import { Route as DashboardPProjectSlugArchiveRouteImport } from './src/routes/_dashboard/p.$projectSlug.archive'
+import { Route as DashboardPProjectSlugSettingsRouteImport } from './src/routes/_dashboard/p.$projectSlug.settings'
 
 const DashboardRoute = DashboardRouteImport.update({
   id: '/_dashboard',
@@ -56,33 +56,32 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardKanbanRoute = DashboardKanbanRouteImport.update({
-  id: '/kanban',
-  path: '/kanban',
+const DashboardPRoute = DashboardPRouteImport.update({
+  id: '/p',
+  path: '/p',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardKanbanIndexRoute = DashboardKanbanIndexRouteImport.update({
+const DashboardPIndexRoute = DashboardPIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DashboardKanbanRoute,
+  getParentRoute: () => DashboardPRoute,
 } as any)
-const DashboardKanbanProjectSlugRoute =
-  DashboardKanbanProjectSlugRouteImport.update({
-    id: '/$projectSlug',
-    path: '/$projectSlug',
-    getParentRoute: () => DashboardKanbanRoute,
-  } as any)
-const DashboardKanbanProjectSlugArchiveRoute =
-  DashboardKanbanProjectSlugArchiveRouteImport.update({
+const DashboardPProjectSlugRoute = DashboardPProjectSlugRouteImport.update({
+  id: '/$projectSlug',
+  path: '/$projectSlug',
+  getParentRoute: () => DashboardPRoute,
+} as any)
+const DashboardPProjectSlugArchiveRoute =
+  DashboardPProjectSlugArchiveRouteImport.update({
     id: '/archive',
     path: '/archive',
-    getParentRoute: () => DashboardKanbanProjectSlugRoute,
+    getParentRoute: () => DashboardPProjectSlugRoute,
   } as any)
-const DashboardKanbanProjectSlugSettingsRoute =
-  DashboardKanbanProjectSlugSettingsRouteImport.update({
+const DashboardPProjectSlugSettingsRoute =
+  DashboardPProjectSlugSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
-    getParentRoute: () => DashboardKanbanProjectSlugRoute,
+    getParentRoute: () => DashboardPProjectSlugRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -92,11 +91,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/verify-email': typeof AuthVerifyEmailRoute
-  '/kanban': typeof DashboardKanbanRouteWithChildren
-  '/kanban/$projectSlug': typeof DashboardKanbanProjectSlugRouteWithChildren
-  '/kanban/': typeof DashboardKanbanIndexRoute
-  '/kanban/$projectSlug/archive': typeof DashboardKanbanProjectSlugArchiveRoute
-  '/kanban/$projectSlug/settings': typeof DashboardKanbanProjectSlugSettingsRoute
+  '/p': typeof DashboardPRouteWithChildren
+  '/p/$projectSlug': typeof DashboardPProjectSlugRouteWithChildren
+  '/p/': typeof DashboardPIndexRoute
+  '/p/$projectSlug/archive': typeof DashboardPProjectSlugArchiveRoute
+  '/p/$projectSlug/settings': typeof DashboardPProjectSlugSettingsRoute
 }
 export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
@@ -105,10 +104,10 @@ export interface FileRoutesByTo {
   '/register': typeof AuthRegisterRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/': typeof DashboardIndexRoute
-  '/kanban/$projectSlug': typeof DashboardKanbanProjectSlugRouteWithChildren
-  '/kanban': typeof DashboardKanbanIndexRoute
-  '/kanban/$projectSlug/archive': typeof DashboardKanbanProjectSlugArchiveRoute
-  '/kanban/$projectSlug/settings': typeof DashboardKanbanProjectSlugSettingsRoute
+  '/p/$projectSlug': typeof DashboardPProjectSlugRouteWithChildren
+  '/p': typeof DashboardPIndexRoute
+  '/p/$projectSlug/archive': typeof DashboardPProjectSlugArchiveRoute
+  '/p/$projectSlug/settings': typeof DashboardPProjectSlugSettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -118,12 +117,12 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_auth/verify-email': typeof AuthVerifyEmailRoute
-  '/_dashboard/kanban': typeof DashboardKanbanRouteWithChildren
+  '/_dashboard/p': typeof DashboardPRouteWithChildren
   '/_dashboard/': typeof DashboardIndexRoute
-  '/_dashboard/kanban/$projectSlug': typeof DashboardKanbanProjectSlugRouteWithChildren
-  '/_dashboard/kanban/': typeof DashboardKanbanIndexRoute
-  '/_dashboard/kanban/$projectSlug/archive': typeof DashboardKanbanProjectSlugArchiveRoute
-  '/_dashboard/kanban/$projectSlug/settings': typeof DashboardKanbanProjectSlugSettingsRoute
+  '/_dashboard/p/$projectSlug': typeof DashboardPProjectSlugRouteWithChildren
+  '/_dashboard/p/': typeof DashboardPIndexRoute
+  '/_dashboard/p/$projectSlug/archive': typeof DashboardPProjectSlugArchiveRoute
+  '/_dashboard/p/$projectSlug/settings': typeof DashboardPProjectSlugSettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -134,11 +133,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/verify-email'
-    | '/kanban'
-    | '/kanban/$projectSlug'
-    | '/kanban/'
-    | '/kanban/$projectSlug/archive'
-    | '/kanban/$projectSlug/settings'
+    | '/p'
+    | '/p/$projectSlug'
+    | '/p/'
+    | '/p/$projectSlug/archive'
+    | '/p/$projectSlug/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/onboarding'
@@ -147,10 +146,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/verify-email'
     | '/'
-    | '/kanban/$projectSlug'
-    | '/kanban'
-    | '/kanban/$projectSlug/archive'
-    | '/kanban/$projectSlug/settings'
+    | '/p/$projectSlug'
+    | '/p'
+    | '/p/$projectSlug/archive'
+    | '/p/$projectSlug/settings'
   id:
     | '__root__'
     | '/_dashboard'
@@ -159,12 +158,12 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/register'
     | '/_auth/verify-email'
-    | '/_dashboard/kanban'
+    | '/_dashboard/p'
     | '/_dashboard/'
-    | '/_dashboard/kanban/$projectSlug'
-    | '/_dashboard/kanban/'
-    | '/_dashboard/kanban/$projectSlug/archive'
-    | '/_dashboard/kanban/$projectSlug/settings'
+    | '/_dashboard/p/$projectSlug'
+    | '/_dashboard/p/'
+    | '/_dashboard/p/$projectSlug/archive'
+    | '/_dashboard/p/$projectSlug/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -227,83 +226,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/kanban': {
-      id: '/_dashboard/kanban'
-      path: '/kanban'
-      fullPath: '/kanban'
-      preLoaderRoute: typeof DashboardKanbanRouteImport
+    '/_dashboard/p': {
+      id: '/_dashboard/p'
+      path: '/p'
+      fullPath: '/p'
+      preLoaderRoute: typeof DashboardPRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/kanban/': {
-      id: '/_dashboard/kanban/'
+    '/_dashboard/p/': {
+      id: '/_dashboard/p/'
       path: '/'
-      fullPath: '/kanban/'
-      preLoaderRoute: typeof DashboardKanbanIndexRouteImport
-      parentRoute: typeof DashboardKanbanRoute
+      fullPath: '/p/'
+      preLoaderRoute: typeof DashboardPIndexRouteImport
+      parentRoute: typeof DashboardPRoute
     }
-    '/_dashboard/kanban/$projectSlug': {
-      id: '/_dashboard/kanban/$projectSlug'
+    '/_dashboard/p/$projectSlug': {
+      id: '/_dashboard/p/$projectSlug'
       path: '/$projectSlug'
-      fullPath: '/kanban/$projectSlug'
-      preLoaderRoute: typeof DashboardKanbanProjectSlugRouteImport
-      parentRoute: typeof DashboardKanbanRoute
+      fullPath: '/p/$projectSlug'
+      preLoaderRoute: typeof DashboardPProjectSlugRouteImport
+      parentRoute: typeof DashboardPRoute
     }
-    '/_dashboard/kanban/$projectSlug/archive': {
-      id: '/_dashboard/kanban/$projectSlug/archive'
+    '/_dashboard/p/$projectSlug/archive': {
+      id: '/_dashboard/p/$projectSlug/archive'
       path: '/archive'
-      fullPath: '/kanban/$projectSlug/archive'
-      preLoaderRoute: typeof DashboardKanbanProjectSlugArchiveRouteImport
-      parentRoute: typeof DashboardKanbanProjectSlugRoute
+      fullPath: '/p/$projectSlug/archive'
+      preLoaderRoute: typeof DashboardPProjectSlugArchiveRouteImport
+      parentRoute: typeof DashboardPProjectSlugRoute
     }
-    '/_dashboard/kanban/$projectSlug/settings': {
-      id: '/_dashboard/kanban/$projectSlug/settings'
+    '/_dashboard/p/$projectSlug/settings': {
+      id: '/_dashboard/p/$projectSlug/settings'
       path: '/settings'
-      fullPath: '/kanban/$projectSlug/settings'
-      preLoaderRoute: typeof DashboardKanbanProjectSlugSettingsRouteImport
-      parentRoute: typeof DashboardKanbanProjectSlugRoute
+      fullPath: '/p/$projectSlug/settings'
+      preLoaderRoute: typeof DashboardPProjectSlugSettingsRouteImport
+      parentRoute: typeof DashboardPProjectSlugRoute
     }
   }
 }
 
-interface DashboardKanbanProjectSlugRouteChildren {
-  DashboardKanbanProjectSlugArchiveRoute: typeof DashboardKanbanProjectSlugArchiveRoute
-  DashboardKanbanProjectSlugSettingsRoute: typeof DashboardKanbanProjectSlugSettingsRoute
+interface DashboardPProjectSlugRouteChildren {
+  DashboardPProjectSlugArchiveRoute: typeof DashboardPProjectSlugArchiveRoute
+  DashboardPProjectSlugSettingsRoute: typeof DashboardPProjectSlugSettingsRoute
 }
 
-const DashboardKanbanProjectSlugRouteChildren: DashboardKanbanProjectSlugRouteChildren =
-  {
-    DashboardKanbanProjectSlugArchiveRoute:
-      DashboardKanbanProjectSlugArchiveRoute,
-    DashboardKanbanProjectSlugSettingsRoute:
-      DashboardKanbanProjectSlugSettingsRoute,
-  }
+const DashboardPProjectSlugRouteChildren: DashboardPProjectSlugRouteChildren = {
+  DashboardPProjectSlugArchiveRoute: DashboardPProjectSlugArchiveRoute,
+  DashboardPProjectSlugSettingsRoute: DashboardPProjectSlugSettingsRoute,
+}
 
-const DashboardKanbanProjectSlugRouteWithChildren =
-  DashboardKanbanProjectSlugRoute._addFileChildren(
-    DashboardKanbanProjectSlugRouteChildren,
+const DashboardPProjectSlugRouteWithChildren =
+  DashboardPProjectSlugRoute._addFileChildren(
+    DashboardPProjectSlugRouteChildren,
   )
 
-interface DashboardKanbanRouteChildren {
-  DashboardKanbanProjectSlugRoute: typeof DashboardKanbanProjectSlugRouteWithChildren
-  DashboardKanbanIndexRoute: typeof DashboardKanbanIndexRoute
+interface DashboardPRouteChildren {
+  DashboardPProjectSlugRoute: typeof DashboardPProjectSlugRouteWithChildren
+  DashboardPIndexRoute: typeof DashboardPIndexRoute
 }
 
-const DashboardKanbanRouteChildren: DashboardKanbanRouteChildren = {
-  DashboardKanbanProjectSlugRoute: DashboardKanbanProjectSlugRouteWithChildren,
-  DashboardKanbanIndexRoute: DashboardKanbanIndexRoute,
+const DashboardPRouteChildren: DashboardPRouteChildren = {
+  DashboardPProjectSlugRoute: DashboardPProjectSlugRouteWithChildren,
+  DashboardPIndexRoute: DashboardPIndexRoute,
 }
 
-const DashboardKanbanRouteWithChildren = DashboardKanbanRoute._addFileChildren(
-  DashboardKanbanRouteChildren,
+const DashboardPRouteWithChildren = DashboardPRoute._addFileChildren(
+  DashboardPRouteChildren,
 )
 
 interface DashboardRouteChildren {
-  DashboardKanbanRoute: typeof DashboardKanbanRouteWithChildren
+  DashboardPRoute: typeof DashboardPRouteWithChildren
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardKanbanRoute: DashboardKanbanRouteWithChildren,
+  DashboardPRoute: DashboardPRouteWithChildren,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 

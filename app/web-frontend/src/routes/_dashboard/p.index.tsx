@@ -1,5 +1,5 @@
 /**
- * /kanban Route (index — sans slug)
+ * /p Route (index — sans slug)
  *
  * Redirige vers le premier projet par slug.
  * Si aucun projet, ouvre le dialog de création automatiquement.
@@ -9,12 +9,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FolderPlusIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useProjects } from "@/src/features/board/hooks/useProjects";
 import { KanbanSkeleton } from "@/src/features/board/components/KanbanSkeleton";
+import { useProjects } from "@/src/features/board/hooks/useProjects";
 import { useWorkspaceSelection } from "@/src/features/board/WorkspaceSelectionProvider";
 import { NewProjectDialog } from "@/src/layout/sidebar/new-project-dialog";
 
-export const Route = createFileRoute("/_dashboard/kanban/")({
+export const Route = createFileRoute("/_dashboard/p/")({
 	component: KanbanIndex,
 });
 
@@ -37,7 +37,7 @@ function KanbanIndex() {
 		hasNavigated.current = true;
 		const first = workspaceProjects[0];
 		navigate({
-			to: "/kanban/$projectSlug",
+			to: "/p/$projectSlug",
 			params: { projectSlug: first.slug },
 			replace: true,
 		});
@@ -67,7 +67,7 @@ function KanbanIndex() {
 						workspaceId={currentWorkspace?.id}
 						onCreated={(project) => {
 							navigate({
-								to: "/kanban/$projectSlug",
+								to: "/p/$projectSlug",
 								params: { projectSlug: project.slug },
 							});
 						}}

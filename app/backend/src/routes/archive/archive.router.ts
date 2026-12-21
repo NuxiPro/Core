@@ -35,6 +35,7 @@ export const archiveTaskRoute = createRoute({
 	request: {
 		params: ProjectIdParam,
 		body: {
+			required: true,
 			content: jsonContent(ArchiveTaskBody),
 		},
 	},
@@ -141,6 +142,7 @@ export const updateArchiveRoute = createRoute({
 	request: {
 		params: ArchiveIdParam,
 		body: {
+			required: true,
 			content: jsonContent(UpdateArchiveBody),
 		},
 	},

@@ -1,13 +1,13 @@
 /**
- * /kanban Route (layout)
+ * /p Route (layout)
  *
  * Route parente — rend le child route via <Outlet />.
- * Le redirect /kanban → /kanban/{slug} est dans kanban.index.tsx.
+ * Le redirect /p → /p/{slug} est dans p.index.tsx.
  */
 
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_dashboard/kanban")({
+export const Route = createFileRoute("/_dashboard/p")({
 	component: KanbanLayout,
 });
 

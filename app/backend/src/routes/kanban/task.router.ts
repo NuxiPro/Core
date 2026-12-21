@@ -38,6 +38,7 @@ export const createTaskRoute = createRoute({
 			projectId: z.uuid({ version: "v7" }),
 		}),
 		body: {
+			required: true,
 			content: jsonContent(CreateTaskInput),
 		},
 	},
@@ -175,6 +176,7 @@ export const updateTaskRoute = createRoute({
 	request: {
 		params: TaskIdParam,
 		body: {
+			required: true,
 			content: jsonContent(UpdateTaskBody),
 		},
 	},
@@ -231,6 +233,7 @@ export const updateTaskPositionRoute = createRoute({
 	request: {
 		params: TaskPositionParam,
 		body: {
+			required: true,
 			content: jsonContent(UpdatePositionBody),
 		},
 	},

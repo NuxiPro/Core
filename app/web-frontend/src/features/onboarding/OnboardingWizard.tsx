@@ -59,7 +59,7 @@ export function OnboardingWizard() {
 			const workspace = workspaces[0];
 			if (!workspace) throw new Error("No workspace available");
 
-			// Seed the cache: /kanban would otherwise skeleton on arrival.
+			// Seed the cache: /p would otherwise skeleton on arrival.
 			queryClient.setQueryData<Workspace[]>(["workspaces"], workspaces);
 
 			const project = await createProject({
@@ -73,7 +73,7 @@ export function OnboardingWizard() {
 			]);
 
 			cancelAnimationFrame(animFrameRef.current);
-			navigate({ to: "/kanban" });
+			navigate({ to: "/p" });
 		} catch {
 			cancelAnimationFrame(animFrameRef.current);
 			setProgress(0);

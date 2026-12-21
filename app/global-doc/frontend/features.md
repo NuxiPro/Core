@@ -6,9 +6,10 @@
 - Session from `authClient.useSession`. Protected layout `_dashboard.tsx` loader calls `resolveSession()`, redirects to `/login` if null.
 - After sign-in/out, UI waits with `waitForSession()` before navigating.
 
-## Board / Kanban (`features/board/`, `routes/_dashboard/kanban*`)
+## Board / Kanban (`features/board/`, `routes/_dashboard/p*`)
 
-- Board is per project: `/kanban` -> first project, `/kanban/:projectSlug` -> one board, `/kanban/:projectSlug/archive` -> archived tasks, `/kanban/:projectSlug/settings` -> project settings.
+- Board is per project: `/p` -> first project, `/p/:projectSlug` -> one board, `/p/:projectSlug/archive` -> archived tasks, `/p/:projectSlug/settings` -> project settings.
+- The URL segment is `p`, not `kanban`: the board word stays out of the address bar. `app-sidebar.tsx` reads the slug back with `/\/p\/([^/]+)/`.
 - Move = `moveTask(id, { colId, overTaskId, insertBefore })`. Client validates `colId`/`overTaskId` format, server computes position (contract in backend `task-position-security.md`).
 - List uses light task summaries; the detail modal lazy-loads the full task (`useTaskDetail`).
 - Task descriptions are markdown, edited with a lazy-loaded Tiptap editor; rendered HTML is sanitized with DOMPurify (`shared/utils/sanitize.ts`).
@@ -16,23 +17,23 @@
 
 ## Workspaces & Projects (`board/api/workspaces.ts`, `board/api/projects.ts`)
 
-- `/` loader gate: **no project -> `/onboarding`, else -> `/kanban`**. Derived from the API only (`getProjects()`), never from localStorage — identical on every browser and impossible to clear by accident.
+- `/` loader gate: **no project -> `/onboarding`, else -> `/p`**. Derived from the API only (`getProjects()`), never from localStorage — identical on every browser and impossible to clear by accident.
 - Sidebar lists projects (`nav-projects.tsx`), create via `new-project-dialog.tsx`; `new-workspace-dialog.tsx` creates extra workspaces on demand.
 
 ## Archive (`features/archive/`)
 
-- One sheet per project (`/kanban/:projectSlug/archive`), cache key `["archived", projectId]`.
+- One sheet per project (`/p/:projectSlug/archive`), cache key `["archived", projectId]`.
 - Files: `ArchiveSheet` (orchestration), `ArchiveRow` (rows + restore feedback), `GroupHeader`, `ArchiveListSkeleton`, `archive-dates.ts` (grouping/filter helpers), `ArchiveTaskDialog`, `api/ArchiveApi.ts`. Details in `features/archive/README.md`.
 - Restore contract: `onRestore(id)` returns a promise (row shows the board's task skeleton, then a ✓ beat), `onRestoreSettled()` invalidates `["archived", projectId]` + `["board", projectId]` **after** the confirmation beat — never move the invalidation into `onRestore`.
 
 ## Onboarding (`features/onboarding/`, `routes/onboarding.tsx`)
 
 - Gate: the route loaders send users with **0 projects** to `/onboarding` and skip it once a project exists (see Workspaces & Projects above).
-- `OnboardingWizard` + `steps/ProjectStep`: name the first project → fetches the seeded default workspace → `createProject` → caches `["projects"]` → patches `archiveMode: "instant"` (non-blocking) → `/kanban`.
+- `OnboardingWizard` + `steps/ProjectStep`: name the first project → fetches the seeded default workspace → `createProject` → caches `["projects"]` → patches `archiveMode: "instant"` (non-blocking) → `/p`.
 
 ## Project settings (`features/project-settings/`)
 
-- `/kanban/:projectSlug/settings`: rename the project (`updateProject`) and the danger zone (`DeleteProjectDialog`). Updates flow through the `["projects"]` cache.
+- `/p/:projectSlug/settings`: rename the project (`updateProject`) and the danger zone (`DeleteProjectDialog`). Updates flow through the `["projects"]` cache.
 
 ## Settings (`features/settings/`)
 

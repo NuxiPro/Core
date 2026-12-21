@@ -37,7 +37,7 @@ type Item =
 	| { type: "task"; key: string; task: ArchivedTaskSummary; meta: string };
 
 /**
- * Archive page (`/kanban/$projectSlug/archive`).
+ * Archive page (`/p/$projectSlug/archive`).
  *
  * Layout (calm by design): a quiet header (title + counter), one search
  * field, then the framed list. The whole page is bounded and centered

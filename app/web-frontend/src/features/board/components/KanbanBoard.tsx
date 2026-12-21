@@ -12,7 +12,7 @@ import TaskCardView from "@/src/features/board/components/task/card/TaskCardView
 import { useProjects } from "@/src/features/board/hooks/useProjects";
 import { useReorderTask } from "@/src/features/board/hooks/useReorderTask";
 import { useTasks } from "@/src/features/board/hooks/useTasks";
-import { Route } from "@/src/routes/_dashboard/kanban.$projectSlug";
+import { Route } from "@/src/routes/_dashboard/p.$projectSlug";
 import { findProjectBySlug } from "@/src/shared/utils/utils";
 import { useKanbanDnd } from "../hooks/useKanbanDnd";
 
@@ -29,7 +29,7 @@ export function KanbanBoard() {
 	// board on screen until the chunk is ready.
 	const preloadArchive = () => {
 		void router.preloadRoute({
-			to: "/kanban/$projectSlug/archive",
+			to: "/p/$projectSlug/archive",
 			params: { projectSlug: slug },
 		});
 	};
@@ -82,7 +82,7 @@ export function KanbanBoard() {
 		if (isLoadingProjects || projects.length === 0 || matchedProject) return;
 		const first = projects[0];
 		navigate({
-			to: "/kanban/$projectSlug",
+			to: "/p/$projectSlug",
 			params: { projectSlug: first.slug },
 			replace: true,
 		});
@@ -124,7 +124,7 @@ export function KanbanBoard() {
 								archivePulse={isArchivePulsing}
 								onArchiveOpen={() =>
 									navigate({
-										to: "/kanban/$projectSlug/archive",
+										to: "/p/$projectSlug/archive",
 										params: { projectSlug: slug },
 									})
 								}

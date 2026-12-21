@@ -32,10 +32,11 @@ if (!allowedOrigin) {
 const frontendUrl = allowedOrigin.split(",")[0];
 
 // Post-auth landing redirects (paths mirror the frontend router).
-const authRedirect = (path: string, withError: boolean) => (c: Context) => {
-	const error = withError ? c.req.query("error") : undefined;
-	const target = `${frontendUrl}${path}`;
-	return c.redirect(error ? `${target}?error=${error}` : target);
+const authRedirect = (path: string) => (c: Context) => {
+	const url = new URL(path, frontendUrl);
+	const error = c.req.query("error");
+	if (error) url.searchParams.set("error", error);
+	return c.redirect(url.toString());
 };
 
 export const authGuard = defineMiddleware<AppEnv>(async (c, next) => {
@@ -71,9 +72,9 @@ const app = new OpenAPIHono<AppEnv>({
 	 */
 	// Redirects after Better Auth email verification → frontend.
 	// Single handler factory: paths mirror the frontend router.
-	.get("/login", authRedirect("/login", true))
-	.get("/onboarding", authRedirect("/onboarding", true))
-	.get("/", authRedirect("/", false))
+	.get("/login", authRedirect("/login"))
+	.get("/onboarding", authRedirect("/onboarding"))
+	.get("/", authRedirect("/"))
 	.basePath("/api/v1")
 	.use("*", httpLogger())
 	.use("*", securityAlert())
@@ -141,23 +142,6 @@ const app = new OpenAPIHono<AppEnv>({
 	.use("/projects/*", apiRateLimit())
 	.use("/workspaces/*", apiRateLimit())
 	.use("/archive/*", apiRateLimit())
-	.use("*", async (c, next) => {
-		const method = c.req.method;
-		// PATCH endpoints that are pure actions carry no payload at all
-		// (e.g. archive restore) — they must be allowed through without a body.
-		const isBodylessAction = c.req.path.includes("/restoreArchive/");
-		if (["POST", "PATCH"].includes(method) && !isBodylessAction) {
-			const contentLength = Number(c.req.header("content-length") || 0);
-			if (contentLength === 0) {
-				return c.json({ error: "Body requis" }, 400);
-			}
-			const contentType = c.req.header("content-type");
-			if (!contentType?.includes("application/json")) {
-				return c.json({ error: "Content-Type must be application/json" }, 415);
-			}
-		}
-		await next();
-	})
 	// Better Auth handler
 	.all("/auth/*", (c) => auth.handler(c.req.raw))
 

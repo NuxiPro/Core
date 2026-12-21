@@ -41,7 +41,7 @@ export const Route = createFileRoute("/onboarding")({
 		// would redirect every new account straight to the board.
 		const projects = await getProjects();
 		if (projects.length > 0) {
-			throw redirect({ to: "/kanban" });
+			throw redirect({ to: "/p" });
 		}
 
 		return { session };

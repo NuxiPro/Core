@@ -8,6 +8,7 @@ export const createWorkspaceRoute = createRoute({
 	middleware: [requirePermission({ workspace: ["create"] })],
 	request: {
 		body: {
+			required: true,
 			content: {
 				"application/json": {
 					schema: createWorkspaceSchema,

@@ -15,8 +15,8 @@ export const Route = createFileRoute("/_dashboard/")({
 			});
 		}
 
-		// Redirige vers /kanban → KanbanIndex utilise useProjects() (cache React Query)
-		throw redirect({ to: "/kanban" });
+		// Redirige vers /p → l'index utilise useProjects() (cache React Query)
+		throw redirect({ to: "/p" });
 	},
 	component: () => null,
 });

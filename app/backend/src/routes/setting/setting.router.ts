@@ -30,6 +30,7 @@ export const updateSettingRoute = createRoute({
 	middleware: [requirePermission({ setting: ["update"] })],
 	request: {
 		body: {
+			required: true,
 			content: {
 				"application/json": {
 					schema: patchSetting,

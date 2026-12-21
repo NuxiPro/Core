@@ -17,6 +17,7 @@ export const createProjetRoute = createRoute({
 	middleware: [requirePermission({ project: ["create"] })],
 	request: {
 		body: {
+			required: true,
 			content: {
 				"application/json": {
 					schema: createProjetInput,
@@ -88,6 +89,7 @@ export const updateProjectRoute = createRoute({
 	request: {
 		params: projectIdParams,
 		body: {
+			required: true,
 			content: { "application/json": { schema: updateProjectInput } },
 		},
 	},

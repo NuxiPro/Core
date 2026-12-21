@@ -8,8 +8,8 @@ src/
     __root.tsx           # theme + Tooltip + ErrorBoundary + Outlet
     _auth/               # login, register, verify-email, link-expired
     _dashboard.tsx       # protected layout: resolveSession, sidebar + breadcrumb
-    _dashboard/index.tsx # gate: no project -> /onboarding, else -> /kanban
-    _dashboard/kanban*   # board, archive sheet, project settings (per project slug)
+    _dashboard/index.tsx # gate: no project -> /onboarding, else -> /p
+    _dashboard/p*        # board, archive sheet, project settings (per project slug)
     onboarding.tsx       # first-run wizard (skipped once a project exists)
   features/              # business areas — new business code goes here
     auth/                # LoginForm, MagicLinkSent, session API (register form lives in its route)

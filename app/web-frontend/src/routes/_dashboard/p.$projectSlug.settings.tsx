@@ -9,9 +9,7 @@ const ProjectSettingsPage = lazy(() =>
 	),
 );
 
-export const Route = createFileRoute(
-	"/_dashboard/kanban/$projectSlug/settings",
-)({
+export const Route = createFileRoute("/_dashboard/p/$projectSlug/settings")({
 	component: ProjectSettingsRoute,
 });
 

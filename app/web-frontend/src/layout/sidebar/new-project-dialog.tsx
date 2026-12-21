@@ -94,7 +94,7 @@ export function NewProjectDialog({
 				onCreated(project);
 			} else {
 				navigate({
-					to: "/kanban/$projectSlug",
+					to: "/p/$projectSlug",
 					params: { projectSlug: project.slug },
 				});
 			}

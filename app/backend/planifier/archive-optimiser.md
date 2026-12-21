@@ -81,7 +81,7 @@ Ce design réalise en une fois : la **Q1=A** (jour exact), la **Q3** (clear « T
 
 > Principe directeur : **on vend le confort et la simplicité**. Tout choix qui n'apporte ni l'un ni l'autre ne rentre pas.
 
-**Décision : l'archive devient une page (`/kanban/$projectSlug/archive`), plus un Sheet.** La route existe déjà — on change la coque, pas le fond : toute l'analyse ci-dessus (pagination, recherche, calendrier) s'applique tel quel.
+**Décision : l'archive devient une page (`/p/$projectSlug/archive`), plus un Sheet.** La route existe déjà — on change la coque, pas le fond : toute l'analyse ci-dessus (pagination, recherche, calendrier) s'applique tel quel.
 
 ```
 Kanban > building NuxiPro > archive          ← breadcrumb (existant)
@@ -237,7 +237,7 @@ Le serveur envoie une **métadonnée de tâches**, pas les tâches elles-mêmes 
 | 2 | `archive.router.ts` | doc OpenAPI des nouveaux params |
 | 3 | `controler/get-archives.ts` | `.limit().offset()` + WHERE q/date + count en parallèle (motif = `get-task.ts`) + helper `dayInTz` |
 | 4 | `web-frontend .../archive/api/ArchiveApi.ts` | params + lecture `{ total, items, days }` + envoi du fuseau `tz` |
-| 5 | `routes/_dashboard/kanban.$projectSlug.archive.tsx` | route → **page dédiée** (remplace le Sheet) ; `useQuery` → `useInfiniteQuery`, `tasks = pages.flat()` |
+| 5 | `routes/_dashboard/p.$projectSlug.archive.tsx` | route → **page dédiée** (remplace le Sheet) ; `useQuery` → `useInfiniteQuery`, `tasks = pages.flat()` |
 | 6 | `features/archive/ArchiveSheet.tsx` | **couche Sheet supprimée** (overlay, Esc, backdrop) — le contenu devient la page : `onLoadMore` déclenché par le virtualizer, recherche + calendrier branchés sur les params serveur, suppression des chips (Q4) |
 | 7 | **tests** | ⚠️ `useReorderTask.test.tsx` écrit `setQueryData(["archived", projectId], [])` comme **tableau** → le cache devient `{pages, pageParams}` → **3 assertions à migrer** |
 | 8 | `features/archive/README.md` | mettre à jour le flux documenté |

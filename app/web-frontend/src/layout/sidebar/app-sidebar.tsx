@@ -46,7 +46,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 	const location = useLocation();
 	const navigate = useNavigate();
 
-	const slugMatch = location.pathname.match(/\/kanban\/([^/]+)/);
+	const slugMatch = location.pathname.match(/\/p\/([^/]+)/);
 	const slug = slugMatch?.[1] ?? "";
 	const matchedProject = findProjectBySlug(projects, slug);
 	const activeProjectId = matchedProject?.id;
@@ -65,12 +65,12 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
 		);
 		if (firstProject) {
 			navigate({
-				to: "/kanban/$projectSlug",
+				to: "/p/$projectSlug",
 				params: { projectSlug: firstProject.slug },
 				replace: true,
 			});
 		} else {
-			navigate({ to: "/kanban", replace: true });
+			navigate({ to: "/p", replace: true });
 		}
 	};
 

@@ -22,11 +22,9 @@ const ArchiveTaskDialog = lazy(() =>
 	})),
 );
 
-export const Route = createFileRoute("/_dashboard/kanban/$projectSlug/archive")(
-	{
-		component: ArchiveRoute,
-	},
-);
+export const Route = createFileRoute("/_dashboard/p/$projectSlug/archive")({
+	component: ArchiveRoute,
+});
 
 function ArchiveRoute() {
 	const { projectSlug } = Route.useParams();
@@ -79,7 +77,7 @@ function ArchiveRoute() {
 	const selectedTask = detail ?? summary;
 
 	const close = () =>
-		navigate({ to: "/kanban/$projectSlug", params: { projectSlug } });
+		navigate({ to: "/p/$projectSlug", params: { projectSlug } });
 
 	return (
 		<>
