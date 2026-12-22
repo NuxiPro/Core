@@ -145,7 +145,7 @@ html.theme-transition *::after {
   --color-skeleton: var(--skeleton);
 }
 
-/* Light mode — Ryoku-inspired soft surfaces with high-contrast ink. */
+/* Light mode — soft surfaces with high-contrast ink. */
 :root {
   /* Cool, tinted paper surfaces avoid broad pure-white areas. */
   --background: #eef3f5;
@@ -154,7 +154,7 @@ html.theme-transition *::after {
   --foreground: #1b2529;
   --popover: #f4f7f8;
   --popover-foreground: #1b2529;
-  /* Ryoku cyan, deepened for readable light-theme controls. */
+  /* Cyan, deepened for readable light-theme controls. */
   --primary: #00677f;
   --primary-hover: #00576c;
   --primary-active: #00495c;
@@ -172,7 +172,7 @@ html.theme-transition *::after {
   --border: #b3c1c7;
   --input: #758990;
   --ring: #00677f;
-  /* Ryoku cyan / blue-grey / lavender data palette. */
+  /* Cyan / blue-grey / lavender data palette. */
   --chart-1: #00677f;
   --chart-2: #4b636b;
   --chart-3: #5a5680;
@@ -216,14 +216,14 @@ html.theme-transition *::after {
   --skeleton: #b8c6cc;
 }
 
-/* Dark mode — Ryoku palette: this desktop's colours, verbatim.
-   Source: ~/.cache/ryoku/colors.json (matugen "mono" scheme).
+/* Dark mode — palette: this desktop's colours, verbatim.
+   Source: matugen "mono" scheme.
    Unique identity: cyan primary + salmon error + lavender tertiary on a
    blue-tinted near-black — not the usual blue/purple dark theme.
    The ladder follows Material You containers for real depth, and every
    surface below sits one precise step apart (no flat "all #111" look). */
 .dark {
-  /* Canvas: ryoku surface — near-black with a faint blue-teal tint */
+  /* Canvas: surface — near-black with a faint blue-teal tint */
   --background: #0f1417;
   /* Surface ladder: cards, panels, elevated elements */
   --card: #171c1f;
@@ -231,7 +231,7 @@ html.theme-transition *::after {
   --foreground: #dee3e6;
   --popover: #1b2023;
   --popover-foreground: #dee3e6;
-  /* Primary: ryoku cyan — a LIGHT accent, so text on it is deep navy
+  /* Primary: cyan — a LIGHT accent, so text on it is deep navy
      (onPrimary): the signature "unique" move, dark-on-cyan buttons */
   --primary: #8ad0ee;
   --primary-hover: #7fbfdb;
@@ -245,15 +245,15 @@ html.theme-transition *::after {
   /* Accent: hover level, one step above card */
   --accent: #1b2023;
   --accent-foreground: #dee3e6;
-  /* Destructive: ryoku error — light salmon reads cleanly on the canvas,
+  /* Destructive: error — light salmon reads cleanly on the canvas,
      dark red text on the salmon button keeps the contrast premium */
   --destructive: #ffb4ab;
   --destructive-foreground: #690005;
-  /* Hairline borders: ryoku outline scale — visible at 1px, never a box */
+  /* Hairline borders: outline scale — visible at 1px, never a box */
   --border: #2c3134;
   --input: #171c1f;
   --ring: #8ad0ee;
-  /* Charts: the ryoku palette itself (cyan / lavender / blue-grey) */
+  /* Charts: the palette itself (cyan / lavender / blue-grey) */
   --chart-1: #8ad0ee;
   --chart-2: #c5c3ea;
   --chart-3: #b4cad5;
@@ -281,7 +281,7 @@ html.theme-transition *::after {
   --dialog-overlay: rgba(0, 0, 0, 0.7);
   /* CTA shadow: cyan glow under primary actions */
   --shadow-cta: rgba(138, 208, 238, 0.15);
-  /* Surface tokens: the canonical Ryoku ladder */
+  /* Surface tokens: the canonical ladder */
   --surface-root: #0f1417;
   --surface-workspace: #0f1417;
   --surface-card: #171c1f;
@@ -301,7 +301,7 @@ html.theme-transition *::after {
   --skeleton: #40484c;
 }
 
-/* Selection tint — a soft Ryoku cyan wash instead of the browser's default blue. */
+/* Selection tint — a soft cyan wash instead of the browser's default blue. */
 ::selection {
   background: color-mix(in srgb, var(--primary) 20%, transparent);
   color: var(--foreground);
