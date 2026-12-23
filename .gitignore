@@ -33,5 +33,6 @@ local/
 .vscode
 cert/
 Caddyfile.local
-site
+/site
+app/caddy/site/
 allowed-emails.txt

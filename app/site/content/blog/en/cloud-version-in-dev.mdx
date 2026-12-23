@@ -1,0 +1,90 @@
+---
+title: "Building NuxiPro Cloud: what's new"
+description: "After planning NuxiPro Cloud, here is what I have built so far."
+date: "2026-09-15"
+category: tech
+---
+
+I decided to make the Cloud version of NuxiPro secure and minimalist for daily use, without having to worry about the tool itself, especially since it will store my own personal and professional data.
+
+<img
+  src="/blog/Cloud-NuxiPro-picture.png"
+  alt="Cloud NuxiPro"
+  width="600"
+  loading="lazy"
+/>
+
+For now, this version of my project is not yet ready nor functional enough to handle real data.
+
+---
+
+### My backend technical stack
+
+Here are the technologies I added to Cloud NuxiPro:
+
+- **Better Auth**: for authentication
+- **Drizzle**: ORM for PostgreSQL
+- **Hono**: for APIs and backend routes
+- **Fractional indexing**: to manage task positions on the Kanban board
+- **Caddy**: reverse proxy that automatically manages HTTPS certificates
+- **TypeScript**: main language for the backend
+- **Bun**: runtime to execute the backend
+- **date-fns**: for date handling
+- **Zod / Hono validator**: to validate incoming and outgoing data
+- **NetData**: for system monitoring
+- **Bugsink**: for crash alerts
+
+<img
+  src="/blog/diagram.png"
+  alt="Infra diagram"
+  width="600"
+  loading="lazy"
+/>
+
+#### Why this choice for the backend?
+
+I chose this stack to make NuxiPro efficient, predictable, and to guarantee resilient security. Since I will store my own data there, and I regularly see SaaS products getting hacked, I refused to be the next one on that list. My goal is to build a system where users are safe thanks to a sovereign tool, hosted in Finland by **UpCloud** (sovereign, performant, and very attractive in terms of price).
+
+I opted for **Hono** and **Better Auth** because they are simple to use, very efficient, and help me build solid security.
+
+I also integrated **Fractional indexing** to manage card positions on the Kanban board in the most efficient way possible. It allows dragging and dropping a task between two columns or above another without rewriting the value of all other tasks. In short, it avoids collisions while keeping the daily experience smooth.
+
+To centralize logs and handle errors, I use **NetData** and **Bugsink**. The goal is to spot and fix crashes quickly. Even before releasing the Cloud version, I will run intensive tests with the explicit goal of trying to crash my system.
+
+This will confirm whether it is truly robust. Of course, it will not eliminate 100% of future bugs, but these crash tests will prove the tool's solidity.
+
+---
+
+### My frontend technical stack
+
+- **TypeScript** (for simplicity and type safety)
+- **TanStack Router / Query** (to manage dynamic pages and state)
+- **React** (to build the user interface)
+- **Zod & React Hook Form** (to validate form data)
+- **shadcn/ui** (to avoid rebuilding the interface from scratch and wasting time on useless UI bugs)
+- **Tiptap** (to build the Markdown editor)
+- **dnd kit** (for smooth drag and drop on the Kanban board)
+- **Bun, Vite & Hono Client** (for build, bundling, and API communication)
+
+<img
+  src="/blog/moving-action.png"
+  alt="Dragging action"
+  width="600"
+  loading="lazy"
+/>
+
+---
+
+#### Why this choice for the frontend?
+
+I chose this stack because it is simple, maintainable over the long term, and designed to last several years without becoming obsolete immediately.
+
+---
+
+### Why did I choose this overall stack?
+
+I designed this stack mainly to build an effective daily work tool, simple, without useless visual noise that wastes time.
+
+My priority remains a tool adapted to people who work alone. Today, most software keeps piling up features instead of simplifying, which creates daily friction.
+
+As someone very demanding about security and performance, I want my own work tool to be efficient and require no energy to manage. NuxiPro is there to help me every day, in my professional and personal projects.

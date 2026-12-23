@@ -1,0 +1,407 @@
+{
+  "hero": {
+    "title": "Moins de tâches à archiver. Plus de temps au quotidien.",
+    "subtitle": "Ton Kanban personnel reste clair : les tâches terminées s'archivent toutes seules.",
+    "cta": "Essayer la démo sans compte →",
+    "productionPreview": "Aperçu de la version complète",
+    "productionStatus": "bientôt disponible"
+  },
+  "scroll": {
+    "tooltip": "Défiler pour découvrir la suite"
+  },
+  "pourquoi": {
+    "label": "Pourquoi j'ai créé ce logiciel",
+    "p1": "J'utilisais des solutions propriétaires que je ne pouvais pas auditer et qui ne résolvaient pas mon problème : mon espace de travail devenait un cimetière de tâches terminées.",
+    "p2": "J'ai testé les todo lists et les kanbans classiques : ils ont tous le même défaut, les tâches restent visibles même une fois terminées. Au lieu de les isoler dans une zone dédiée, ils les laissent dans le flux principal et les rechargent en arrière-plan à chaque ouverture de page, ce qui plombe la rapidité et encombre l'interface.",
+    "p3": "J'ai donc décidé de créer cet outil minimaliste, volontairement limité à l'essentiel, souverain et respectueux de votre vie privée. Il est aussi open source : vous ne serez jamais prisonnier du logiciel, vos données sont à vous et vous pouvez migrer vers un VPS ou un serveur dédié pour l'héberger en toute tranquillité."
+  },
+  "buildInPublic": {
+    "p1": "Je poste les avancées de NuxiPro en public. Si vous voulez recevoir l'actualité du logiciel, inscrivez votre email à la newsletter située en bas du CTA final.",
+    "platforms": {
+      "blog": "Blog du projet",
+      "devto": "dev.to",
+      "codeberg": "Codeberg",
+      "github": "GitHub (miroir)"
+    }
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Suivi des avancées du projet, décisions et notes techniques.",
+    "openNav": "Ouvrir la navigation",
+    "closeNav": "Fermer la navigation",
+    "empty": "Aucun article pour le moment.",
+    "categories": {
+      "release": "Annonces de version",
+      "decision": "Décisions produit",
+      "tech": "Notes techniques"
+    },
+    "more": "Voir plus"
+  },
+  "benefits": {
+    "title": "Moins de bruit, plus de clarté.",
+    "1": {
+      "title": "Vrai déplacement vers les archives",
+      "text": "Vos éléments finis ne sont pas juste masqués : ils sont physiquement déplacés vers une zone d'archive dédiée, consultable à tout moment sans aucune perte de données."
+    },
+    "2": {
+      "title": "Zéro charge inutile au démarrage",
+      "text": "Les éléments archivés ne restent plus en arrière-plan et ne sont plus rechargés à chaque ouverture, gardant l'interface rapide même après des milliers d'actions passées."
+    },
+    "3": {
+      "title": "Archivage instantané ou planifié",
+      "text": "Deux modes au choix : le basculement immédiat dès qu'une carte passe en « Terminé », ou un nettoyage différé selon votre délai (tous les X jours ou sur-mesure)."
+    },
+    "4": {
+      "title": "Espace de travail respirable",
+      "text": "Fini la colonne saturée qui encombre votre écran, seul ce qui compte aujourd'hui reste visible."
+    },
+    "5": {
+      "title": "Souveraineté et contrôle",
+      "text": "Vos données vous appartiennent. L'outil est souverain et respectueux de votre vie privée par défaut, avec la liberté totale de migrer vers une instance dédiée auto-hébergée."
+    }
+  },
+  "svg": {
+    "noUseless": "Pas de fonctionnalité inutile",
+    "quickStart": "Prise en main rapide",
+    "workflow": "Flux de travail",
+    "target": "Ciblage",
+    "metrics": "Métriques",
+    "cursor": "Curseur",
+    "hand": "Main"
+  },
+  "cta": {
+    "title": "La version complète arrive bientôt.",
+    "subtitle": "Testez gratuitement la démo sans compte, disponible pour une durée limitée. Inscrivez-vous pour suivre les avancées et être prévenu à l’ouverture du pré-lancement.",
+    "button": "Essayer la démo gratuite →"
+  },
+  "waitlist": {
+    "badge": "Accès anticipé",
+    "title": "Testez le concept dès maintenant",
+    "desc": "Démo gratuite, sans compte. Tâches prêtes, visite guidée incluse.",
+    "signupTitle": "Suivre les avancées",
+    "signupDesc": "Je partage l’avancement de la version complète et vous préviens à l’ouverture du pré-lancement, avant le lancement public.",
+    "placeholder": "votre@email.com",
+    "emailLabel": "Adresse e-mail",
+    "button": "M’inscrire",
+    "buttonLoading": "Envoi…",
+    "microCopy": "Pas de spam. Seulement les avancées majeures.",
+    "or": "ou",
+    "demo": "Explorer la démo",
+    "successText": "Vous êtes inscrit !",
+    "errorRetry": "Réessayer",
+    "errors": {
+      "invalidEmail": "Email invalide.",
+      "rateLimit": "Trop de tentatives, réessaie dans une minute.",
+      "unknown": "Erreur inconnue",
+      "network": "Erreur réseau",
+      "simulated": "Erreur simulée : impossible de rejoindre la waitlist."
+    },
+    "success": {
+      "title": "Inscription confirmée !",
+      "detail": "Un e-mail de confirmation a été envoyé à",
+      "retry": "Inscrire une autre adresse"
+    },
+    "debug": {
+      "title": "[Debug Waitlist]",
+      "endpoint": "Endpoint:",
+      "payload": "Payload:",
+      "status": "Status:",
+      "response": "Réponse:",
+      "simulateSuccess": "Simuler Succès",
+      "simulateError": "Simuler Erreur"
+    }
+  },
+  "nav": {
+    "faq": "FAQ",
+    "cloud": "Cloud",
+    "dev": "(en dev)",
+    "beta": "Bêta",
+    "contact": "Contact",
+    "docs": "Docs",
+    "blog": "Blog",
+    "codeberg": "Codeberg",
+    "codeTitle": "Dépôt NuxiPro-Page sur Codeberg"
+  },
+  "footer": {
+    "tagline": "Gérez vos projets sans vous soucier de l'outil au quotidien.",
+    "copyright": "© 2026 NuxiPro - Sébastien Babas",
+    "project": "Produit",
+    "resources": "Ressources",
+    "navigation": "Navigation de pied de page",
+    "home": "Accueil NuxiPro",
+    "orgButton": "Code source sur Codeberg",
+    "core": "Cloud NuxiPro",
+    "demo": "Démo interactive",
+    "contact": "Contact",
+    "productHunt": "Product Hunt",
+    "landing": "Landing page",
+    "centerRepo": "Blog & docs",
+    "openSource": "Open source sur GitHub",
+    "legal": {
+      "title": "Informations légales"
+    },
+    "legalCenter": "Centre juridique",
+    "terms": "Conditions d'utilisation (démo)",
+    "cookies": "Cookies",
+    "blog": "Blog",
+    "docs": "Documentation"
+  },
+  "faq": {
+    "title": "Questions fréquentes",
+    "q1": "Qu'est-ce que NuxiPro ?",
+    "a1": "NuxiPro est un Kanban personnel qui archive automatiquement les tâches terminées pour garder votre espace clair.",
+    "q2": "NuxiPro est-il conçu pour la collaboration en équipe ?",
+    "a2": "Pas de fonctions d'équipe pour l'instant. NuxiPro reste solo avant tout : productivité personnelle sans surcharge d'équipe, notifications ni fouillis. L'équipe reste une évolution optionnelle possible — uniquement quand le solo sera totalement prêt, pas avant, et seulement si vous voulez évoluer.",
+    "q3": "Comment fonctionne l'archivage automatique des tâches ?",
+    "a3": "La démo archive les tâches instantanément quand elles passent en Done — les données restent dans votre navigateur. Dans la version cloud, vous choisissez simplement votre mode d'archivage au moment de l'inscription : archivage instantané ou archivage après X jours.",
+    "q4": "Puis-je tester NuxiPro dès maintenant ?",
+    "a4": "Oui. La démo interactive est gratuite et sans compte, mais disponible pour une durée limitée.",
+    "q5": "Comment accéder à la version complète de NuxiPro ?",
+    "a5": "La version complète (app.nuxipro.com) n’est pas encore accessible, mais arrive très bientôt. Abonnez-vous à ma newsletter pour suivre son développement et être prévenu à l’ouverture du pré-lancement officiel, avant le lancement public.",
+    "q6": "Puis-je retrouver mes tâches une fois qu'elles sont archivées ?",
+    "a6": "Oui, toutes les tâches archivées sont stockées en toute sécurité et restent accessibles à tout moment dans votre zone d'archives dédiée.",
+    "q7": "La version cloud est-elle minimaliste ?",
+    "a7": "Oui. J'utilise NuxiPro Cloud pour mes propres projets, donc je garde l'essentiel : solo par défaut, sans surcharge d'équipe, sans onboarding façon Jira avec des champs interminables. On apprend en l'utilisant. Les fonctions d'équipe viendront peut-être plus tard, strictement optionnelles — uniquement quand le solo sera totalement prêt, jamais imposées au départ.",
+    "q8": "La démo actuelle va-t-elle disparaître ?",
+    "a8": "La démo actuelle est gratuite, mais temporaire et disponible pour une durée limitée. Elle sera remplacée plus tard par une démo open source simplifiée lorsque NuxiPro Cloud sera prêt. Les tâches restent dans votre navigateur : n’y stockez pas d’informations importantes. La date d’arrêt de la démo n’est pas encore annoncée.",
+    "q9": "NuxiPro est-il open source et auto-hébergeable ?",
+    "a9": "Oui. NuxiPro Cloud sera open source (AGPLv3) sur Codeberg et auto-hébergeable. La version complète arrive très bientôt, mais n’est pas encore accessible.",
+    "q10": "Où NuxiPro est-il hébergé et est-il conforme RGPD ?",
+    "a10": "NuxiPro Cloud est hébergé en Finlande (UpCloud, Europe) et vos données restent en Europe.\n\nFeuille de route RGPD : hub légal, sous-traitants documentés, traçabilité du consentement.\n\nPoints noirs assumés (version Cloud uniquement, pas vos données) : frontend + DNS chez Cloudflare (société US) et monitoring via OpenObserve (société US même avec serveurs UE).\n\nPrévu : migrer DNS + frontend hors Cloudflare et auto-héberger OpenObserve dans ma propre infra pour une souveraineté totale quand les moyens le permettront — pour l'instant, je reste sur leurs services gérés."
+  },
+  "legal": {
+    "back": "Retour",
+    "center": {
+      "title": "Informations juridiques",
+      "subtitle": "Tous les documents et politiques juridiques de NuxiPro au même endroit.",
+      "back": "Retour au site",
+      "lastUpdated": "Dernière mise à jour",
+      "dates": {
+        "cgu": "août 2026",
+        "notices": "août 2026",
+        "privacy": "octobre 2026",
+        "cookies": "octobre 2026"
+      }
+    },
+    "privacy": {
+      "title": "Politique de Confidentialité",
+      "desc": "Ce que la landing page collecte dans le cloud, et ce que la démo stocke dans votre navigateur.",
+      "intro": "L'essentiel d'abord, le détail ensuite. Aucune donnée collectée ne permet de vous identifier.",
+      "inshort": {
+        "s1": "Aucun cookie, rien d'écrit dans votre navigateur pour la mesure d'audience.",
+        "s2": "Deux outils anonymes : Cloudflare Web Analytics et PostHog (serveurs UE).",
+        "s3": "Seules des données d'usage : pages vues, source, temps passé, clics.",
+        "s4": "Enregistrement de session : jamais utilisé.",
+        "s5": "Données jamais vendues ni partagées."
+      },
+      "landingPage": {
+        "title": "1. Landing page",
+        "intro": "Aucune donnée personnelle directe n'y est collectée.",
+        "tools": {
+          "title": "Qui mesure quoi",
+          "intro": "Deux outils, aucun cookie, rien d'écrit sur votre appareil :",
+          "cloudflare": "Cloudflare Web Analytics — comptage agrégé des visites, aucune IP stockée.",
+          "posthog": "PostHog (Cloud UE) — pages, source et temps passé, via un identifiant haché côté serveur (sel renouvelé chaque jour, IP jamais conservée après hachage).",
+          "measures": {
+            "title": "Événements mesurés",
+            "sections": "Sections consultées — pour repérer où le contenu perd le lecteur.",
+            "cta": "Clics sur les boutons d'action — pour mesurer l'efficacité de la page."
+          },
+          "recording": {
+            "title": "Enregistrement de session",
+            "text": "Jamais utilisé : aucune capture d'écran ni d'interactions."
+          }
+        },
+        "optout": {
+          "title": "Refuser la mesure",
+          "text": "Activez « Do Not Track » dans votre navigateur : le signal est systématiquement respecté. Il n'y a rien à supprimer de votre appareil — rien n'y a été déposé."
+        }
+      },
+      "demo": {
+        "title": "2. Démo interactive",
+        "intro": "C'est le seul endroit du site qui écrit dans votre navigateur.",
+        "points": {
+          "s1": "Tout reste en local (localStorage) — rien n'est envoyé sur un serveur.",
+          "s2": "Effacer les données du navigateur efface la démo, définitivement.",
+          "s3": "Usage expérimental : pour tester le concept.",
+          "s4": "Ne saisissez rien de critique, confidentiel ou irremplaçable."
+        },
+        "clause": {
+          "title": "Responsabilité",
+          "text": "Fournée « en l'état », sans garantie — voir les CGU pour la limitation complète."
+        }
+      },
+      "noSell": {
+        "title": "Je ne vends pas vos données",
+        "text": "Ni vente, ni location, ni partage avec des tiers. Seules des statistiques anonymes d'usage alimentent l'amélioration du produit."
+      },
+      "rights": {
+        "title": "Vos droits",
+        "text": "Accès, rectification, suppression : contactez-moi (voir les Mentions légales). Les données de la démo se gèrent directement dans votre navigateur."
+      }
+    },
+    "cookies": {
+      "title": "Cookies",
+      "desc": "Aucun cookie n'est déposé : voici ce que le site stocke vraiment, et comment refuser.",
+      "p1": "Rien n'est déposé sur votre appareil pour la mesure d'audience — d'où l'absence de bandeau. Seule la démo écrit dans votre navigateur (localStorage).",
+      "exempt": {
+        "title": "Mesure d'audience sans cookies",
+        "text": "PostHog (Cloud UE) suit les visites sans déposer de cookie ni écrire dans votre navigateur. L'identifiant de visite est un hachage calculé côté serveur à partir de votre IP et d'un sel renouvelé chaque jour : irréversible, sans lien possible avec votre identité."
+      },
+      "types": {
+        "title": "Ce que ce site stocke"
+      },
+      "storage": {
+        "localStorage": {
+          "title": "localStorage (démo uniquement)",
+          "desc": "Vos tâches et préférences de la démo, dans votre navigateur. Rien d'autre."
+        }
+      },
+      "manage": {
+        "title": "Refuser la mesure d'audience",
+        "text": "Activez « Do Not Track » dans votre navigateur : le signal est respecté automatiquement."
+      },
+      "demo": {
+        "title": "La démo",
+        "text": "demo.nuxipro.com fonctionne 100 % dans votre navigateur : localStorage uniquement, aucun cookie, rien n'est envoyé."
+      }
+    },
+    "cgu": {
+      "title": "Conditions d'Utilisation",
+      "desc": "Les règles d'usage de la landing page et de la démo, en version lisible.",
+      "intro": "En utilisant NuxiPro (landing page ou démo), vous acceptez ces conditions.",
+      "inshort": {
+        "s1": "La démo est un banc d'essai, pas un service de production.",
+        "s2": "Vos données de démo restent dans votre navigateur et peuvent être perdues.",
+        "s3": "Le service peut évoluer ou s'arrêter à tout moment.",
+        "s4": "Aucune vente de données, en aucun cas."
+      },
+      "demo": {
+        "title": "La démo",
+        "text": "Un banc d'essai, fourni « en l'état ». Ce n'est pas un service de production, et la démo actuelle sera remplacée quand NuxiPro Cloud sera prêt."
+      },
+      "storage": {
+        "title": "Vos données de démo",
+        "text": "Tout est stocké dans le localStorage de votre navigateur. Vider le cache, changer de navigateur ou passer sur un autre appareil les efface. Vous restez seul responsable de ce que vous y saisissez."
+      },
+      "responsability": {
+        "title": "Limitation de responsabilité",
+        "text": "Fourni « en l'état », sans garantie. Aucune perte de données, interruption d'accès ou dommage — direct ou indirect — ne pourra être compensé. Le service peut être modifié ou arrêté sans préavis."
+      },
+      "ip": {
+        "title": "Propriété intellectuelle",
+        "text": "Ce site (landing page et démo) est open source BSD 2-Clause, code sur github.com/NuxiPro/NuxiPro-page. La version Cloud (app.nuxipro.com) fait l'objet de conditions distinctes — détails dans les Mentions légales."
+      },
+      "jurisdiction": {
+        "title": "Droit applicable",
+        "text": "Droit français : tribunaux français compétents en cas de litige."
+      }
+    },
+    "notices": {
+      "title": "Mentions Légales",
+      "desc": "Informations sur l'éditeur, l'hébergement et la propriété intellectuelle.",
+      "intro": "Informations légales sur l'éditeur et l'hébergement de NuxiPro.",
+      "publisher": {
+        "title": "Éditeur",
+        "name": {
+          "label": "Nom",
+          "value": "Sébastien Babas"
+        },
+        "contact": {
+          "label": "Contact",
+          "value": "contact@nuxipro.com"
+        }
+      },
+      "hosting": {
+        "title": "Hébergement",
+        "provider": {
+          "label": "Fournisseur",
+          "value": "Cloudflare Pages / Cloudflare Workers"
+        },
+        "address": {
+          "label": "Adresse",
+          "value": "101 Townsend Street, San Francisco, CA 94107, États-Unis"
+        },
+        "contact": {
+          "label": "Contact",
+          "value": "https://www.cloudflare.com/contact"
+        }
+      },
+      "subcontractors": {
+        "title": "Sous-traitants",
+        "text": "Conformément à l'article 28 du RGPD, voici la liste des sous-traitants qui traitent des données pour mon compte :",
+        "headers": {
+          "provider": "Sous-traitant",
+          "service": "Service",
+          "purpose": "Finalité",
+          "location": "Localisation"
+        },
+        "infomaniak": {
+          "name": "Infomaniak Network SA",
+          "service": "Registrar — nom de domaine",
+          "purpose": "Enregistrement & gestion DNS du domaine nuxipro.com",
+          "location": "Suisse (Genève) — adéquation UE"
+        },
+        "cloudflare": {
+          "name": "Cloudflare, Inc.",
+          "service": "Workers, Pages & DNS — frontend & edge",
+          "purpose": "Hébergement frontend + DNS + sécurité",
+          "location": "Global edge (US, DPF + SCC)"
+        },
+        "render": {
+          "name": "Render, Inc.",
+          "service": "Backend pont temporaire (Frankfurt)",
+          "purpose": "Relais HTTPS vers Plunk — transport seul, sans stockage",
+          "location": "Frankfurt (eu-central-1 via AWS, US DPF + SCC)"
+        },
+        "posthog": {
+          "name": "PostHog, Inc. (EU Cloud)",
+          "service": "Mesure d'audience (mode sans cookie)",
+          "purpose": "Amélioration produit (anonymisé, sans consentement)",
+          "location": "UE (EU Cloud)"
+        },
+        "plunk": {
+          "name": "Plunk (useplunk.com)",
+          "service": "Email SaaS — transactionnel & campagnes",
+          "purpose": "Envoi d'emails via API Render → Plunk",
+          "location": "UE (Hetzner DE) — envoi via AWS SES global"
+        },
+        "note": "Chaque sous-traitant est lié par un DPA conforme au RGPD et n'agit que sur mes instructions. Flux Render → Plunk 100% HTTPS, pas de stockage intermédiaire."
+      },
+      "ip": {
+        "title": "Propriété Intellectuelle",
+        "text": "Ce site (landing page et démo) est open source sous licence BSD 2-Clause : https://github.com/NuxiPro/NuxiPro-page. La version Cloud (app.nuxipro.com) fait l'objet de conditions d'utilisation distinctes."
+      },
+      "contact": {
+        "title": "Contact",
+        "text": "Le responsable du traitement des données collectées sur ce site est Sébastien Babas — contact@nuxipro.com."
+      }
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Une question, un retour, une suggestion ?",
+    "email": "Email",
+    "emailValue": "contact@nuxipro.com",
+    "back": "← Retour à l'accueil"
+  },
+  "banner": {
+    "cookiesUsed": "Cookies utilisés",
+    "cookieCol": "Cookie",
+    "purposeCol": "Finalité",
+    "durationCol": "Durée",
+    "posthog": "PostHog (sans cookie)",
+    "posthogPurpose": "Mesure d'audience (hachage serveur)",
+    "posthogDuration": "aucun cookie",
+    "dataCollected": "Données collectées",
+    "dataCollectedText": "Pages visitées, source de la visite et temps passé, via un identifiant haché côté serveur — sans cookie ni stockage navigateur. Détails dans la politique de confidentialité.",
+    "rights": "Vos droits",
+    "rightsText": "Accès, rectification, suppression : contactez-moi via la page de Mentions légales."
+  },
+  "docs": {
+    "title": "Documentation",
+    "openNav": "Ouvrir la navigation",
+    "closeNav": "Fermer la navigation",
+    "empty": "Aucune page pour le moment."
+  }
+}

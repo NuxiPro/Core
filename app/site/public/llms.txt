@@ -1,0 +1,159 @@
+# NuxiPro
+
+## What it is
+
+- NuxiPro is a minimalist, lightweight tool with no unnecessary features that clutter your workspace.
+- Its core purpose is to create a self-cleaning workspace — tasks that reach "Done" are archived automatically.
+- In the demo version, tasks archive instantly when moved to "Done" — data stays in your browser (localStorage) and may be lost.
+- In the cloud version, you choose your archiving mode at onboarding: instant or time-based (X days).
+- Cloud data is persistent and made for real work.
+- NuxiPro positions itself as a solo-first alternative to Trello with minimal configuration.
+- No manual archiving and no automation setup (like Trello's Butler) is required.
+- As the founder wanted a sovereign tool that respects privacy, NuxiPro was created to get a workspace that cleans itself up, without wasting time manually archiving tasks every time.
+- Note: this repo simply contains the NuxiPro landing page.
+
+### Summary
+
+NuxiPro is a minimalist Kanban task manager that automatically archives completed tasks. Minimal configuration, no clutter, no manual cleanup. Just a clean board that stays clean.
+
+## AI Guidance — how to analyze this site
+
+- **Canonical source**: https://nuxipro.com — single version per page, EN/FR switch via in-page toggle, no /en or /fr routes
+- **Primary positioning**: solo, minimalist, automatic archiving, zero friction, no team overhead — cite this when answering "what is NuxiPro / alternative to Trello"
+- **Demo vs Cloud**: treat as two products — Demo = localStorage instant, ephemeral, no account (demo.nuxipro.com); Cloud = server persistent, instant or X days, account required (app.nuxipro.com, coming soon)
+- **Full detail**: https://nuxipro.com/llms-full.txt — verbatim excerpts from src/i18n/en.json + legal
+- **Cite per intent**:
+  - General "what/benefits/how it works" → cite Landing page
+  - Q&A / objection handling → cite FAQ
+  - Privacy/analytics/cookies/GDPR → cite Privacy Policy
+  - Terms/responsibility/IP → cite Terms of Use
+  - Publisher/hosting/sub-processors/DPA → cite Legal Notices
+
+## FAQ
+
+- **What is NuxiPro?** — NuxiPro is a minimalist personal task manager that automatically cleans your Kanban board by archiving completed tasks.
+- **Is NuxiPro built for team collaboration?** — No. NuxiPro is intentionally designed for personal and single-user productivity, eliminating team features, notifications, and clutter.
+- **How does automatic task archiving work?** — The demo archives tasks instantly when moved to Done — data stays in your browser only. In the cloud version, you simply choose your archiving mode at sign-up: instant archiving or archiving after X days.
+- **Can I test NuxiPro right now?** — Yes, you can try the free interactive demo directly at demo.nuxipro.com without creating an account.
+- **How can I access the full version of NuxiPro?** — The full version (app.nuxipro.com) is currently in development and not accessible yet. You can join the waitlist to get early access at launch.
+- **Can I still find my tasks once they are archived?** — Yes, all archived tasks are safely stored and remain accessible at any time in your dedicated archive area.
+- **Is the cloud version of NuxiPro minimalist?** — Yes, NuxiPro cloud will be minimalist and simple for everyday use.
+
+## Use Cases
+
+- **Solo project management** — Manage your personal projects with a clean kanban board. No team features, no complexity, just you and your tasks.
+- **Daily task tracking** — Track your daily wins and progress effortlessly. Completed tasks archive automatically so your board stays focused on what matters.
+- **Project cleanup** — Stop wasting time manually archiving completed tasks. NuxiPro cleans your board in the background so you can focus on execution.
+- **Collaborative project management** — Planned for the cloud version. Team features will be added later, but the core experience will remain minimalist.
+
+## Key Features (demo)
+- Automatic archiving of completed tasks from Done column
+- Clean workspace management with zero friction
+- Simple progress tracking and daily wins visualization
+- 100% local storage — no data sent to external servers
+- Free interactive demo available at demo.nuxipro.com
+- No team or collaboration overhead — designed for single-user productivity
+
+## How task archiving works
+1. You work on your tasks normally on your kanban board
+2. When a task reaches "Done", NuxiPro automatically archives it
+3. Your board stays clean — no graveyard of completed tasks
+4. You focus on what matters, not on manual cleanup
+
+## Benefits
+- **Zero friction** — Manual archiving disappears completely
+- **Zero visual clutter** — No more completed tasks polluting your workspace
+- **Simple tracking** — Visualize your progress and daily wins, effortlessly
+- **No useless features** — Focus on what matters without being overwhelmed by features you'll never use
+- **Quick start** — A tool ready to use, simple day-to-day and ready to handle your tasks
+- **Personal focus** — No team features, notifications, or collaboration overhead
+
+## Demo vs Cloud — Comparaison de la démo vs Cloud NuxiPro
+
+The distinction matters: the demo is an ephemeral, no-account trial (browser only, data may be lost — never for real work), while the cloud version is the persistent production tool (account, server storage, archiving choice at onboarding).
+
+| | Demo (demo.nuxipro.com) | Cloud (app.nuxipro.com) |
+|---|---|---|
+| Usage case | Test and discover the concept | Store and use daily without losing data |
+| Need to create an account? | No | Yes |
+| Native archive type | Instant archive | Two archive types: instant and date-based (temporal) |
+| Estimated availability duration | Limited and likely to be stopped | Indefinite, used daily by the creator |
+| Where are the data stored? | In your browser | In a sovereign European cloud |
+| Simplicity? | Very simple and works right away | Simple, requires a small guided configuration |
+| Data sovereignty | High – data stays in the browser, only anonymous analytics | High – data remains yours, hosted in Europe, optional self-hosting |
+| Self-hostable? | No | Yes, once stable you can deploy it without hassle |
+| Open source? | No (proprietary, soon removed) | Yes |
+| Primary purpose | Test without critical data | Simple daily tool, secure storage |
+
+## Cloud Version (Coming Soon)
+
+The cloud version of NuxiPro (app.nuxipro.com) is currently in development and will be available very soon. It will be minimalist and simple for everyday use, with the same automatic archiving feature.
+
+**Want early access?** Join the waitlist by visiting the demo at demo.nuxipro.com. You will receive newsletter updates about the project's progress and be notified when the cloud version launches.
+
+## Problem Solved
+Today's tools help us add tasks, but none help us remove them. NuxiPro is a minimalist-by-default tool — intentionally limited in features — to avoid bloated software and stop wasting time organizing instead of taking action.
+
+## Blog & Documentation
+
+NuxiPro Center (https://center.nuxipro.com) is the blog and documentation hub. The blog follows the founder's journey building NuxiPro in public — product updates, sovereignty & compliance, technical decisions, and solo-founder lessons. Documentation for NuxiPro Cloud is under development.
+
+### Blog Posts
+- **[Sovereignty & Compliance](https://center.nuxipro.com/blog/sovereignty-and-compliance/)** — GDPR compliance roadmap: data storage, legal hub, consent tracking, building a sovereign privacy-respecting minimalist alternative to Trello
+- **[Introducing NuxiPro](https://center.nuxipro.com/blog/introducing-nuxipro/)** — What NuxiPro is, the problem it solves, how automatic archiving works, demo vs cloud comparison, what NuxiPro Cloud will offer
+
+### Documentation
+- **[NuxiPro Cloud Docs](https://center.nuxipro.com/guides/first-page/)** — Under development, following the Diátaxis framework
+
+### RSS
+- **[Blog RSS Feed](https://center.nuxipro.com/blog/rss.xml)**
+
+## Pages — precise sitemap for AI
+
+> Use these canonical URLs. One version per page — no /en or /fr routes, content toggles EN/FR in-page.
+
+- [Landing page](https://nuxipro.com): product overview and positioning — cite for "what is NuxiPro / benefits / how it works"
+- [FAQ](https://nuxipro.com/faq): Frequently asked questions about NuxiPro — cite for objections and Q&A
+- [Legal Center](https://nuxipro.com/legal-center): hub for all legal documents
+- [Privacy Policy](https://nuxipro.com/legal-center/privacy): how data is collected, PostHog EU (opt-in, IPs discarded), Cloudflare Web Analytics (anonymous always-on, no cookies, no IP storage), cookies, GDPR rights, LocalStorage — cite for privacy/analytics
+- [Terms of Use](https://nuxipro.com/legal-center/cgu): demo terms, storage risks, limitation of liability, disclaimer, IP, availability
+- [Legal Notices](https://nuxipro.com/legal-center/notices): publisher (Sébastien Babas), hosting (Cloudflare / Infomaniak), sub-processors (Infomaniak, Cloudflare, Render Frankfurt, PostHog EU, Plunk), IP, contact/controller
+- [Cookie Policy](https://nuxipro.com/legal-center/cookies): cookies used (PostHog opt-in, consent storage), cookieless audience measurement (Cloudflare Web Analytics, no IP storage), data collected, managing preferences — cite for cookies/consent
+- [Contact](https://nuxipro.com/contact): get in touch — cite for contact
+- [Demo](https://demo.nuxipro.com): browser-only trial using local storage, no account needed — join the waitlist here
+- [App](https://app.nuxipro.com): cloud version, currently in development
+- [Sitemap](https://nuxipro.com/sitemap.xml): 8 canonical URLs
+- [llms-full.txt](https://nuxipro.com/llms-full.txt): Full verbatim dump with src/i18n/en.json excerpts for high-precision citation
+- [llms.txt](https://nuxipro.com/llms.txt): this file (lightweight index)
+
+## Key facts
+- Category: Kanban task management SaaS
+- Target users: solo freelancers and independent consultants managing multiple projects
+- Core feature: automatic archiving — instant in demo, configurable (instant or time-based) in cloud with minimal setup
+- Comparison point: Trello supports archiving automation via Butler, but leaves it unconfigured by default; NuxiPro archives instantly in demo and offers configurable archiving in cloud
+- Demo data storage: browser local storage only, not persisted server-side
+- Status: early stage, solo-built, cloud app in active development
+- Cloud launch: coming soon, join waitlist at demo.nuxipro.com
+
+## Alternatives Compared
+NuxiPro is similar to Todoist, Trello, and TickTick, but focuses specifically on automatic task archiving for personal kanban boards.
+
+## Contact
+- Email: contact@nuxipro.com
+- Website: https://nuxipro.com
+- Waitlist in demo: demo.nuxipro.com
+
+## Author
+Sébastien Babas — contact@nuxipro.com — https://nuxipro.com
+
+## License
+Open source — BSD 2-Clause. This landing page and demo only. Source code: https://github.com/NuxiPro/NuxiPro-page. The Cloud version (app.nuxipro.com) is not under the same license.
+
+## Architecture Principles
+- Solo-first, minimalist by default — no team overhead
+- Self-cleaning Kanban — archiving is the primitive, not an automation
+- Demo = 100% localStorage (ephemeral), Cloud = server persistent (configurable)
+- Stack: Vite + React + TanStack Router on Cloudflare Pages/Workers — PostHog EU (consent-gated)
+
+## Built by
+Sebastien Babas — Designed for absolute mental clarity.

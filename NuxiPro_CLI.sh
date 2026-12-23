@@ -153,7 +153,7 @@ for arg in "$@"; do
         echo "  --local      local dev: PostgreSQL + backend + frontend, hot reload"
         echo "  --prod       build the frontend, run backend + Caddy in Docker"
         echo
-        echo "Documentation: app/global-doc/infra/NuxiPro_CLI.md"
+        echo "Documentation: app/site/content/docs/en/reference/infra/NuxiPro_CLI.md"
         exit 0
       fi
       ;;

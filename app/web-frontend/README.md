@@ -1,6 +1,6 @@
 # Web Frontend
 
-React + Vite+ + TanStack Router + TanStack Query + Hono RPC client. Details in `../global-doc/frontend/`.
+React + Vite+ + TanStack Router + TanStack Query + Hono RPC client. Details in `../site/content/docs/en/reference/frontend/`.
 
 ## Run
 

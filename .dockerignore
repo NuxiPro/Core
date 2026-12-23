@@ -4,7 +4,7 @@
 first-view.png
 NuxiPro_CLI.sh
 site
-app/global-doc
+app/site
 app/caddy
 local
 app/web-frontend

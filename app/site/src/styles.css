@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "./styles/docs-blog.css";
+
+/* ─────────────────────────────────────────────────────────────
+   Design tokens — source unique de vérité (landing + docs + blog).
+   Light theme only.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* Backgrounds */
+  --color-canvas: #eef3f5;
+  --color-surface-card: #f4f7f8;
+  --color-surface-hover: #e1e9ec;
+  --color-surface-elevated: #f7f9fa;
+  --color-surface-soft: #dce6ea;
+
+  /* Borders */
+  --color-border: #b3c1c7;
+  --color-border-subtle: #82949b;
+
+  /* Text */
+  --color-ink: #1b2529;
+  --color-body: #43545b;
+  --color-text-label: #43545b;
+  --color-muted: #43545b;
+
+  /* Accent */
+  --color-primary: #00677f;
+  --color-primary-hover: #00576c;
+  --color-primary-active: #00495c;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #dce6ea;
+  --color-accent-foreground: #1b2529;
+
+  /* Effects */
+  --color-shadow-cta: rgba(0, 103, 127, 0.12);
+
+  /* Typography */
+  --font-heading: "Geist Variable", sans-serif;
+  --font-body: "Geist Variable", sans-serif;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+}
+
+/* ── Primary CTA ── */
+.cta-primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  box-shadow: 0 8px 24px var(--color-shadow-cta);
+  border: 1px solid var(--color-primary);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.cta-primary:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+.cta-primary:active {
+  background-color: var(--color-primary-active);
+  border-color: var(--color-primary-active);
+  transform: scale(0.98);
+}
+
+/* ── Landing animations ── */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+.fade-in-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-indicator {
+  animation: bounce-down 1.8s var(--ease-in-out) infinite;
+}
+.scroll-indicator-pressed {
+  transform: scale(0.97);
+  transition: transform 100ms var(--ease-out);
+}
+
+@keyframes bounce-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-scale { transition: transform 150ms var(--ease-out); }
+  .hover-scale:hover { transform: scale(1.03); }
+}
+
+.benefit-progress {
+  animation-name: benefit-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.benefit-progress.paused {
+  animation-play-state: paused;
+}
+@keyframes benefit-fill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-section { opacity: 1; transform: none; transition: none; }
+  .benefit-progress { animation: none; }
+  .scroll-indicator { animation: none; }
+  .scroll-indicator-pressed { transform: none; }
+}

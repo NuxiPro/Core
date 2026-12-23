@@ -55,7 +55,7 @@ The script first asks what to run — **choose with the keyboard only** (`↑`/`
 - **Production deployment** — to deploy the project: lists the steps, waits for `Enter`, then builds the frontend and starts the backend + Caddy containers.
 - **System setup** — to install the missing system tools: same as `./NuxiPro_CLI.sh --setup`.
 
-Open **http://localhost:8787** and create an account. **No email is sent locally:** copy the magic-link URL from the backend terminal (`[dev] magic link for <email>: <url>`) and open it.
+Open **http://localhost:8787** and create an account. **No email is sent locally:** copy the magic-link URL from the backend terminal (`[Magic Link] <url>`) and open it.
 
 Stuck? Terminals are detected from the installed `.desktop` files (category `TerminalEmulator`); if no window can be opened, both services run in the current terminal.
 

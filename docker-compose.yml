@@ -53,9 +53,6 @@ services:
     mem_limit: 256m
     pids_limit: 200
     logging: *logs
-    labels:
-      caddy.forward_auth.uri: /api/auth/caddy
-      caddy.forward_auth.copy_headers: Remote-User Remote-Name Remote-Email Remote-Groups
     networks:
       - internal-net
       - auth_net
