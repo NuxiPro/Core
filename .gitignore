@@ -36,3 +36,5 @@ Caddyfile.local
 /site
 app/caddy/site/
 allowed-emails.txt
+.wrangler
+.content-collections

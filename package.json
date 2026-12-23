@@ -1,25 +1,30 @@
 {
+  "name": "center",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/web-frontend",
+    "apps/site",
+    "packages/*"
+  ],
   "scripts": {
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
-    "test": "cd app/web-frontend && bun run test",
-    "test:run": "cd app/web-frontend && bun run test:run",
-    "test:backend": "cd app/backend && bun test",
-    "deploy:frontend": "cd app/web-frontend && bun run build && bunx wrangler pages deploy dist/ --project-name=nuxipro-cloud --branch=main"
+    "test": "cd apps/web-frontend && bun run test",
+    "test:run": "cd apps/web-frontend && bun run test:run",
+    "test:backend": "cd apps/backend && bun test",
+    "dev:site": "cd apps/site && bun dev",
+    "build:site": "cd apps/site && bun run build",
+    "dev:frontend": "cd apps/web-frontend && bun dev",
+    "dev:backend": "cd apps/backend && bun dev",
+    "deploy:frontend": "cd apps/web-frontend && bun run build && bunx wrangler pages deploy dist/ --project-name=nuxipro-cloud --branch=main"
   },
-  "name": "center",
-  "private": true,
-  "workspaces": [
-    "app/backend",
-    "app/web-frontend",
-    "packages/*"
-  ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "^26.6.12",
-    "knip": "^6.56.2",
-    "typescript": "^7.0.2",
+    "knip": "^6.57.0",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

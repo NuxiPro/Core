@@ -74,7 +74,7 @@ Installs anything missing from the requirements above, shows the plan and waits 
 > system (including Arch — pacman comes later), the launcher reports exactly
 > which tools are missing so you can install them by hand, then run it again.
 
-Everything it touches system-wide, its security model and how to extend it are documented in [`app/global-doc/infra/setup.md`](./app/global-doc/infra/setup.md).
+Everything it touches system-wide, its security model and how to extend it are documented in [`setup.md`](./apps/site/content/docs/en/reference/infra/setup.md).
 
 ## Manual setup
 
@@ -82,11 +82,12 @@ Everything it touches system-wide, its security model and how to extend it are d
 bun install
 
 # env files (from templates)
-cp app/backend/.env.example app/backend/.env.development
-cp app/web-frontend/.env.exemple app/web-frontend/.env.development
+cp apps/backend/.env.example apps/backend/.env.development
+cp apps/web-frontend/.env.exemple apps/web-frontend/.env.development
 
 # local PostgreSQL 17 (localhost only)
-docker compose --env-file app/backend/.env.development -f docker-compose.dev.yml up -d
+docker compose --env-file apps/backend/.env.development -f docker-compose.dev.yml up -d
+docker compose --env-file apps/backend/.env.development -f docker-compose.dev.yml stop # for stop the container
 ```
 
 Minimum in `app/backend/.env.development`:
@@ -99,10 +100,10 @@ BETTER_AUTH_SECRET= # openssl rand -hex 32
 Then apply the migrations and run both servers:
 
 ```bash
-(cd app/backend && bun db:migrate)     # tables in the local database
+(cd apps/backend && bun db:migrate)     # tables in the local database
 
-cd app/backend && bun run dev          # terminal 1 — API on :8080
-cd app/web-frontend && bun run dev     # terminal 2 — app on :8787
+cd apps/backend && bun run dev          # terminal 1 — API on :8080
+cd apps/web-frontend && bun run dev     # terminal 2 — app on :8787
 ```
 
 Local dev runs backend and frontend directly on the host over HTTP; Docker only runs PostgreSQL. Production runs the backend container behind Caddy with its port unpublished — **keep `localhost` URLs out of production frontend builds.**
@@ -111,10 +112,10 @@ Local dev runs backend and frontend directly on the host over HTTP; Docker only 
 
 ```
 Core/
-├── app/
+├── apps/
 │   ├── backend/          # Bun + Hono API (/api/v1)
 │   ├── web-frontend/     # React + Vite app
-│   └── global-doc/       # docs (infra/ + frontend/ + backend/)
+│   └── site/             # Landing page (content site: presentation, docs, blog)
 ├── packages/shared/      # shared types, config, logger
 ├── NuxiPro_CLI.sh        # interactive dev/deploy launcher (only entry point)
 ├── scripts/              # auxiliary scripts run by the launcher (setup.sh)
@@ -129,17 +130,17 @@ Core/
 
 Everything lives in [`app/global-doc/`](./app/global-doc/README.md):
 
-- [`infra/NuxiPro_CLI.md`](./app/global-doc/infra/NuxiPro_CLI.md) — the launcher: menu, flags, prerequisite gate, security checks, exit codes.
-- [`infra/setup.md`](./app/global-doc/infra/setup.md) — `scripts/setup.sh` behind `--setup`: flow, the apt path (pacman comes later), what it writes system-wide, how to extend it.
-- [`infra/deployment.md`](./app/global-doc/infra/deployment.md) — production topology: Docker containers, Caddy reverse proxy, only Caddy exposes ports.
-- [`infra/env-files.md`](./app/global-doc/infra/env-files.md) — the five `.env` files: which program reads which, local vs production.
-- [`frontend/`](./app/global-doc/frontend/README.md) and [`backend/`](./app/global-doc/backend/README.md) — both sides of the app.
+- [`infra/NuxiPro_CLI.md`](./apps/site/content/docs/en/reference/infra/NuxiPro_CLI.md) — the launcher: menu, flags, prerequisite gate, security checks, exit codes.
+- [`infra/setup.md`](./apps/site/content/docs/en/reference/infra/setup.md) — `scripts/setup.sh` behind `--setup`: flow, the apt path (pacman comes later), what it writes system-wide, how to extend it.
+- [`infra/deployment.md`](./apps/site/content/docs/en/reference/infra/deployment.md) — production topology: Docker containers, Caddy reverse proxy, only Caddy exposes ports.
+- [`infra/env-files.md`](./apps/site/content/docs/en/reference/infra/env-files.md) — the five `.env` files: which program reads which, local vs production.
+- [`frontend/`](./apps/site/content/docs/en/reference/frontend/README.md) and [`backend/`](./apps/site/content/docs/en/reference/backend/README.md) — both sides of the app.
 
 ## Tests
 
 ```bash
-cd app/backend && bun test               # backend
-cd app/web-frontend && bun run test:run  # frontend (vitest, single pass)
+cd apps/backend && bun test               # backend
+cd apps/web-frontend && bun run test:run  # frontend (vitest, single pass)
 ```
 
 ## Security & Privacy

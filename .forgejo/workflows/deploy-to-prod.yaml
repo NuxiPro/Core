@@ -1,8 +1,13 @@
-name: deploy
+name: deploy to prod
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    paths:
+      - "apps/web-frontend/**"
+      - "apps/backend/**"
+      - "apps/caddy/**"
+      - "package.json"
+      - "bun.lock"
 
 jobs:
   build-and-deploy:
@@ -10,20 +15,14 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 26
-      - name: installing bun
-        run: curl -fsSL https://bun.sh/install | bash
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
       - name: install
         run: bun install
       - name: Check frontend
-        run: cd app/web-frontend && bun run typecheck && bun run test:run
+        run: cd apps/web-frontend && bun run typecheck && bun run test:run
       - name: Check backend
-        run: cd app/backend && bun run typecheck && bun test
+        run: cd apps/backend && bun run typecheck && bun test
       - name: Deploy to Cloudflare Pages
         run: bun run deploy:frontend
         env:

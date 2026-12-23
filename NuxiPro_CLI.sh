@@ -32,7 +32,7 @@
 #   1-2 as above
 #   3. Apply migrations to the deployment database (the local PostgreSQL
 #      container is started by local mode only)
-#   4. Build the frontend and publish it to app/caddy/site/
+#   4. Build the frontend and publish it to apps/caddy/site/
 #   5. Start the Docker stack (backend + Caddy); no dev terminal is opened
 #
 # The two modes are mutually exclusive on purpose. Local mode talks to
@@ -153,7 +153,7 @@ for arg in "$@"; do
         echo "  --local      local dev: PostgreSQL + backend + frontend, hot reload"
         echo "  --prod       build the frontend, run backend + Caddy in Docker"
         echo
-        echo "Documentation: app/site/content/docs/en/reference/infra/NuxiPro_CLI.md"
+        echo "Documentation: apps/site/content/docs/en/reference/infra/NuxiPro_CLI.md"
         exit 0
       fi
       ;;
@@ -181,9 +181,9 @@ fi
 
 # The script lives in Core/, next to docker-compose.dev.yml
 CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_DIR="$CORE_DIR/app"
-BACKEND_DIR="$CORE_DIR/app/backend"
-FRONTEND_DIR="$CORE_DIR/app/web-frontend"
+APP_DIR="$CORE_DIR/apps"
+BACKEND_DIR="$CORE_DIR/apps/backend"
+FRONTEND_DIR="$CORE_DIR/apps/web-frontend"
 BACKEND_DEV_ENV="$BACKEND_DIR/.env.development"
 FRONTEND_DEV_ENV="$FRONTEND_DIR/.env.development"
 # Deployment-mode files: these are the ones Docker Compose and `bun run build`
@@ -415,24 +415,24 @@ if [ "$STACK" -eq 1 ]; then
   cat <<'EOF'
 
 Before you start — the only thing to check yourself: the .env files.
-  app/caddy/.env              Caddy domains (APP_DOMAINE / API_DOMAINE)
-  app/backend/.env            DB + auth URLs (POSTGRES_*, BETTER_AUTH_URL)
-  app/web-frontend/.env       API URLs inlined into the bundle
-  app/backend/cert/ca.pem     database CA (required off localhost)
+  apps/caddy/.env              Caddy domains (APP_DOMAINE / API_DOMAINE)
+  apps/backend/.env            DB + auth URLs (POSTGRES_*, BETTER_AUTH_URL)
+  apps/web-frontend/.env       API URLs inlined into the bundle
+  apps/backend/cert/ca.pem     database CA (required off localhost)
 
 Everything else is done by the script.
-What every file is for: app/global-doc/infra/env-files.md
+What every file is for: apps/global-doc/infra/env-files.md
 
 EOF
 else
   cat <<'EOF'
 
 Before you start — the only thing to check yourself: the .env files.
-  app/backend/.env.development      local DB + auth URLs (created for you)
-  app/web-frontend/.env.development local API URLs (created for you)
+  apps/backend/.env.development      local DB + auth URLs (created for you)
+  apps/web-frontend/.env.development local API URLs (created for you)
 
 Everything else is done by the script.
-What every file is for: app/global-doc/infra/env-files.md
+What every file is for: apps/global-doc/infra/env-files.md
 
 EOF
 fi
@@ -528,7 +528,7 @@ set_env_val() {
   mv "$tmp" "$file"
 }
 
-# Backend development settings are separate from app/backend/.env, which the
+# Backend development settings are separate from apps/backend/.env, which the
 # Docker/Caddy deployment uses.
 if [ ! -f "$BACKEND_DEV_ENV" ]; then
   require_file "$BACKEND_DIR/.env.example" "backend env template"
@@ -615,7 +615,7 @@ FRONT_URL="http://localhost:8787"
 
 # --- Reverse proxy (Caddy) ----------------------------------------------------
 # The Caddyfile reads {$APP_DOMAINE} / {$API_DOMAINE} straight from
-# app/caddy/.env, and docker-compose.yml loads that file as the caddy service's
+# apps/caddy/.env, and docker-compose.yml loads that file as the caddy service's
 # env_file. Without it the stack cannot start.
 if [ ! -f "$CADDY_ENV_EXEMPLE" ]; then
   cat > "$CADDY_ENV_EXEMPLE" <<'EOF'
@@ -708,7 +708,7 @@ chmod 600 "$FRONTEND_ENV"
 # --- 3. Database (Docker) -----------------------------------------------------
 # Local mode starts its own PostgreSQL (docker-compose.dev.yml) and waits for
 # its healthcheck. Prod mode never touches that container: bun db:deploy reads
-# app/backend/.env and migrates the deployment database (often external), so
+# apps/backend/.env and migrates the deployment database (often external), so
 # starting the dev container there would only waste RAM and wait for nothing.
 if [ "$STACK" -eq 0 ]; then
   echo "[3/$TOTAL] Starting PostgreSQL (Docker) and applying migrations..."
@@ -771,7 +771,7 @@ if [ "$STACK" -eq 1 ]; then
     exit 1
   fi
 
-  # app/caddy/site is bind-mounted at /srv in the Caddy container. Purge and copy
+  # apps/caddy/site is bind-mounted at /srv in the Caddy container. Purge and copy
   # from the host: `docker cp` would make the directory root-owned, and the
   # container runs with cap_drop: ALL, so it could never delete it again.
   # Never purge a path outside this checkout: CADDY_SITE comes from this file,
@@ -786,13 +786,13 @@ if [ "$STACK" -eq 1 ]; then
   if ! rm -rf "$CADDY_SITE/dist" 2>/dev/null; then
     echo "ERROR: cannot purge $CADDY_SITE/dist — it is root-owned by an older 'docker cp'."
     echo "Fix it once (throwaway container, no cap_drop):"
-    echo "  docker run --rm --entrypoint sh -v \"\$PWD/app/caddy/site:/srv\" \\"
+    echo "  docker run --rm --entrypoint sh -v \"\$PWD/apps/caddy/site:/srv\" \\"
     echo "    \"\$(docker inspect caddy --format '{{.Image}}')\" -c 'rm -rf /srv/dist'"
     exit 1
   fi
   mkdir -p "$CADDY_SITE"
   cp -R "$FRONTEND_DIR/dist" "$CADDY_SITE/dist"
-  echo "  Published $(ls "$CADDY_SITE/dist/assets" | wc -l) assets to app/caddy/site/dist"
+  echo "  Published $(ls "$CADDY_SITE/dist/assets" | wc -l) assets to apps/caddy/site/dist"
   echo "  Bundle: $(ls "$CADDY_SITE/dist/assets" | grep -E '^index-.*\.js$' | head -1)"
 
   # --- 5. Docker stack -----------------------------------------------------------
