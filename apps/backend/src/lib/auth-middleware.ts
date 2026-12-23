@@ -1,9 +1,9 @@
 import type { AppEnv } from "@backend/src/types/app-env";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler"
 import { type Role, roles_center } from "../permissions";
 
 export const requirePermission = (permission: Record<string, string[]>) =>
-	createMiddleware<AppEnv>(async (c, next) => {
+	defineMiddleware<AppEnv>(async (c, next) => {
 		const sessionUser = c.get("user");
 		if (!sessionUser) {
 			return c.json({ error: "Unauthorized" }, 401);

@@ -20,10 +20,9 @@ import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as LegalCenterIndexRouteImport } from './routes/legal-center/index'
-import { Route as LegalCenterCguRouteImport } from './routes/legal-center/cgu'
-import { Route as LegalCenterCookiesRouteImport } from './routes/legal-center/cookies'
 import { Route as LegalCenterNoticesRouteImport } from './routes/legal-center/notices'
 import { Route as LegalCenterPrivacyRouteImport } from './routes/legal-center/privacy'
+import { Route as LegalCenterTermsRouteImport } from './routes/legal-center/terms'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -80,16 +79,6 @@ const LegalCenterIndexRoute = LegalCenterIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LegalCenterRoute,
 } as any)
-const LegalCenterCguRoute = LegalCenterCguRouteImport.update({
-  id: '/cgu',
-  path: '/cgu',
-  getParentRoute: () => LegalCenterRoute,
-} as any)
-const LegalCenterCookiesRoute = LegalCenterCookiesRouteImport.update({
-  id: '/cookies',
-  path: '/cookies',
-  getParentRoute: () => LegalCenterRoute,
-} as any)
 const LegalCenterNoticesRoute = LegalCenterNoticesRouteImport.update({
   id: '/notices',
   path: '/notices',
@@ -98,6 +87,11 @@ const LegalCenterNoticesRoute = LegalCenterNoticesRouteImport.update({
 const LegalCenterPrivacyRoute = LegalCenterPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => LegalCenterRoute,
+} as any)
+const LegalCenterTermsRoute = LegalCenterTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => LegalCenterRoute,
 } as any)
 
@@ -110,10 +104,9 @@ export interface FileRoutesByFullPath {
   '/legal-center': typeof LegalCenterRouteWithChildren
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
-  '/legal-center/cgu': typeof LegalCenterCguRoute
-  '/legal-center/cookies': typeof LegalCenterCookiesRoute
   '/legal-center/notices': typeof LegalCenterNoticesRoute
   '/legal-center/privacy': typeof LegalCenterPrivacyRoute
+  '/legal-center/terms': typeof LegalCenterTermsRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/legal-center/': typeof LegalCenterIndexRoute
@@ -124,10 +117,9 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
-  '/legal-center/cgu': typeof LegalCenterCguRoute
-  '/legal-center/cookies': typeof LegalCenterCookiesRoute
   '/legal-center/notices': typeof LegalCenterNoticesRoute
   '/legal-center/privacy': typeof LegalCenterPrivacyRoute
+  '/legal-center/terms': typeof LegalCenterTermsRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
   '/legal-center': typeof LegalCenterIndexRoute
@@ -142,10 +134,9 @@ export interface FileRoutesById {
   '/legal-center': typeof LegalCenterRouteWithChildren
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$': typeof DocsSplatRoute
-  '/legal-center/cgu': typeof LegalCenterCguRoute
-  '/legal-center/cookies': typeof LegalCenterCookiesRoute
   '/legal-center/notices': typeof LegalCenterNoticesRoute
   '/legal-center/privacy': typeof LegalCenterPrivacyRoute
+  '/legal-center/terms': typeof LegalCenterTermsRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/legal-center/': typeof LegalCenterIndexRoute
@@ -161,10 +152,9 @@ export interface FileRouteTypes {
     | '/legal-center'
     | '/blog/$slug'
     | '/docs/$'
-    | '/legal-center/cgu'
-    | '/legal-center/cookies'
     | '/legal-center/notices'
     | '/legal-center/privacy'
+    | '/legal-center/terms'
     | '/blog/'
     | '/docs/'
     | '/legal-center/'
@@ -175,10 +165,9 @@ export interface FileRouteTypes {
     | '/faq'
     | '/blog/$slug'
     | '/docs/$'
-    | '/legal-center/cgu'
-    | '/legal-center/cookies'
     | '/legal-center/notices'
     | '/legal-center/privacy'
+    | '/legal-center/terms'
     | '/blog'
     | '/docs'
     | '/legal-center'
@@ -192,10 +181,9 @@ export interface FileRouteTypes {
     | '/legal-center'
     | '/blog/$slug'
     | '/docs/$'
-    | '/legal-center/cgu'
-    | '/legal-center/cookies'
     | '/legal-center/notices'
     | '/legal-center/privacy'
+    | '/legal-center/terms'
     | '/blog/'
     | '/docs/'
     | '/legal-center/'
@@ -289,20 +277,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LegalCenterIndexRouteImport
       parentRoute: typeof LegalCenterRoute
     }
-    '/legal-center/cgu': {
-      id: '/legal-center/cgu'
-      path: '/cgu'
-      fullPath: '/legal-center/cgu'
-      preLoaderRoute: typeof LegalCenterCguRouteImport
-      parentRoute: typeof LegalCenterRoute
-    }
-    '/legal-center/cookies': {
-      id: '/legal-center/cookies'
-      path: '/cookies'
-      fullPath: '/legal-center/cookies'
-      preLoaderRoute: typeof LegalCenterCookiesRouteImport
-      parentRoute: typeof LegalCenterRoute
-    }
     '/legal-center/notices': {
       id: '/legal-center/notices'
       path: '/notices'
@@ -315,6 +289,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/legal-center/privacy'
       preLoaderRoute: typeof LegalCenterPrivacyRouteImport
+      parentRoute: typeof LegalCenterRoute
+    }
+    '/legal-center/terms': {
+      id: '/legal-center/terms'
+      path: '/terms'
+      fullPath: '/legal-center/terms'
+      preLoaderRoute: typeof LegalCenterTermsRouteImport
       parentRoute: typeof LegalCenterRoute
     }
   }
@@ -345,18 +326,16 @@ const DocsRouteChildren: DocsRouteChildren = {
 const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren)
 
 interface LegalCenterRouteChildren {
-  LegalCenterCguRoute: typeof LegalCenterCguRoute
-  LegalCenterCookiesRoute: typeof LegalCenterCookiesRoute
   LegalCenterNoticesRoute: typeof LegalCenterNoticesRoute
   LegalCenterPrivacyRoute: typeof LegalCenterPrivacyRoute
+  LegalCenterTermsRoute: typeof LegalCenterTermsRoute
   LegalCenterIndexRoute: typeof LegalCenterIndexRoute
 }
 
 const LegalCenterRouteChildren: LegalCenterRouteChildren = {
-  LegalCenterCguRoute: LegalCenterCguRoute,
-  LegalCenterCookiesRoute: LegalCenterCookiesRoute,
   LegalCenterNoticesRoute: LegalCenterNoticesRoute,
   LegalCenterPrivacyRoute: LegalCenterPrivacyRoute,
+  LegalCenterTermsRoute: LegalCenterTermsRoute,
   LegalCenterIndexRoute: LegalCenterIndexRoute,
 }
 

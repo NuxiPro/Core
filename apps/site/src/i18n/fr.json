@@ -138,11 +138,9 @@
     "centerRepo": "Blog & docs",
     "openSource": "Open source sur GitHub",
     "legal": {
-      "title": "Informations légales"
+      "title": "Juridique"
     },
-    "legalCenter": "Centre juridique",
-    "terms": "Conditions d'utilisation (démo)",
-    "cookies": "Cookies",
+    "legalCenter": "Tous les documents",
     "blog": "Blog",
     "docs": "Documentation"
   },
@@ -174,208 +172,7 @@
     "center": {
       "title": "Informations juridiques",
       "subtitle": "Tous les documents et politiques juridiques de NuxiPro au même endroit.",
-      "back": "Retour au site",
-      "lastUpdated": "Dernière mise à jour",
-      "dates": {
-        "cgu": "août 2026",
-        "notices": "août 2026",
-        "privacy": "octobre 2026",
-        "cookies": "octobre 2026"
-      }
-    },
-    "privacy": {
-      "title": "Politique de Confidentialité",
-      "desc": "Ce que la landing page collecte dans le cloud, et ce que la démo stocke dans votre navigateur.",
-      "intro": "L'essentiel d'abord, le détail ensuite. Aucune donnée collectée ne permet de vous identifier.",
-      "inshort": {
-        "s1": "Aucun cookie, rien d'écrit dans votre navigateur pour la mesure d'audience.",
-        "s2": "Deux outils anonymes : Cloudflare Web Analytics et PostHog (serveurs UE).",
-        "s3": "Seules des données d'usage : pages vues, source, temps passé, clics.",
-        "s4": "Enregistrement de session : jamais utilisé.",
-        "s5": "Données jamais vendues ni partagées."
-      },
-      "landingPage": {
-        "title": "1. Landing page",
-        "intro": "Aucune donnée personnelle directe n'y est collectée.",
-        "tools": {
-          "title": "Qui mesure quoi",
-          "intro": "Deux outils, aucun cookie, rien d'écrit sur votre appareil :",
-          "cloudflare": "Cloudflare Web Analytics — comptage agrégé des visites, aucune IP stockée.",
-          "posthog": "PostHog (Cloud UE) — pages, source et temps passé, via un identifiant haché côté serveur (sel renouvelé chaque jour, IP jamais conservée après hachage).",
-          "measures": {
-            "title": "Événements mesurés",
-            "sections": "Sections consultées — pour repérer où le contenu perd le lecteur.",
-            "cta": "Clics sur les boutons d'action — pour mesurer l'efficacité de la page."
-          },
-          "recording": {
-            "title": "Enregistrement de session",
-            "text": "Jamais utilisé : aucune capture d'écran ni d'interactions."
-          }
-        },
-        "optout": {
-          "title": "Refuser la mesure",
-          "text": "Activez « Do Not Track » dans votre navigateur : le signal est systématiquement respecté. Il n'y a rien à supprimer de votre appareil — rien n'y a été déposé."
-        }
-      },
-      "demo": {
-        "title": "2. Démo interactive",
-        "intro": "C'est le seul endroit du site qui écrit dans votre navigateur.",
-        "points": {
-          "s1": "Tout reste en local (localStorage) — rien n'est envoyé sur un serveur.",
-          "s2": "Effacer les données du navigateur efface la démo, définitivement.",
-          "s3": "Usage expérimental : pour tester le concept.",
-          "s4": "Ne saisissez rien de critique, confidentiel ou irremplaçable."
-        },
-        "clause": {
-          "title": "Responsabilité",
-          "text": "Fournée « en l'état », sans garantie — voir les CGU pour la limitation complète."
-        }
-      },
-      "noSell": {
-        "title": "Je ne vends pas vos données",
-        "text": "Ni vente, ni location, ni partage avec des tiers. Seules des statistiques anonymes d'usage alimentent l'amélioration du produit."
-      },
-      "rights": {
-        "title": "Vos droits",
-        "text": "Accès, rectification, suppression : contactez-moi (voir les Mentions légales). Les données de la démo se gèrent directement dans votre navigateur."
-      }
-    },
-    "cookies": {
-      "title": "Cookies",
-      "desc": "Aucun cookie n'est déposé : voici ce que le site stocke vraiment, et comment refuser.",
-      "p1": "Rien n'est déposé sur votre appareil pour la mesure d'audience — d'où l'absence de bandeau. Seule la démo écrit dans votre navigateur (localStorage).",
-      "exempt": {
-        "title": "Mesure d'audience sans cookies",
-        "text": "PostHog (Cloud UE) suit les visites sans déposer de cookie ni écrire dans votre navigateur. L'identifiant de visite est un hachage calculé côté serveur à partir de votre IP et d'un sel renouvelé chaque jour : irréversible, sans lien possible avec votre identité."
-      },
-      "types": {
-        "title": "Ce que ce site stocke"
-      },
-      "storage": {
-        "localStorage": {
-          "title": "localStorage (démo uniquement)",
-          "desc": "Vos tâches et préférences de la démo, dans votre navigateur. Rien d'autre."
-        }
-      },
-      "manage": {
-        "title": "Refuser la mesure d'audience",
-        "text": "Activez « Do Not Track » dans votre navigateur : le signal est respecté automatiquement."
-      },
-      "demo": {
-        "title": "La démo",
-        "text": "demo.nuxipro.com fonctionne 100 % dans votre navigateur : localStorage uniquement, aucun cookie, rien n'est envoyé."
-      }
-    },
-    "cgu": {
-      "title": "Conditions d'Utilisation",
-      "desc": "Les règles d'usage de la landing page et de la démo, en version lisible.",
-      "intro": "En utilisant NuxiPro (landing page ou démo), vous acceptez ces conditions.",
-      "inshort": {
-        "s1": "La démo est un banc d'essai, pas un service de production.",
-        "s2": "Vos données de démo restent dans votre navigateur et peuvent être perdues.",
-        "s3": "Le service peut évoluer ou s'arrêter à tout moment.",
-        "s4": "Aucune vente de données, en aucun cas."
-      },
-      "demo": {
-        "title": "La démo",
-        "text": "Un banc d'essai, fourni « en l'état ». Ce n'est pas un service de production, et la démo actuelle sera remplacée quand NuxiPro Cloud sera prêt."
-      },
-      "storage": {
-        "title": "Vos données de démo",
-        "text": "Tout est stocké dans le localStorage de votre navigateur. Vider le cache, changer de navigateur ou passer sur un autre appareil les efface. Vous restez seul responsable de ce que vous y saisissez."
-      },
-      "responsability": {
-        "title": "Limitation de responsabilité",
-        "text": "Fourni « en l'état », sans garantie. Aucune perte de données, interruption d'accès ou dommage — direct ou indirect — ne pourra être compensé. Le service peut être modifié ou arrêté sans préavis."
-      },
-      "ip": {
-        "title": "Propriété intellectuelle",
-        "text": "Ce site (landing page et démo) est open source BSD 2-Clause, code sur github.com/NuxiPro/NuxiPro-page. La version Cloud (app.nuxipro.com) fait l'objet de conditions distinctes — détails dans les Mentions légales."
-      },
-      "jurisdiction": {
-        "title": "Droit applicable",
-        "text": "Droit français : tribunaux français compétents en cas de litige."
-      }
-    },
-    "notices": {
-      "title": "Mentions Légales",
-      "desc": "Informations sur l'éditeur, l'hébergement et la propriété intellectuelle.",
-      "intro": "Informations légales sur l'éditeur et l'hébergement de NuxiPro.",
-      "publisher": {
-        "title": "Éditeur",
-        "name": {
-          "label": "Nom",
-          "value": "Sébastien Babas"
-        },
-        "contact": {
-          "label": "Contact",
-          "value": "contact@nuxipro.com"
-        }
-      },
-      "hosting": {
-        "title": "Hébergement",
-        "provider": {
-          "label": "Fournisseur",
-          "value": "Cloudflare Pages / Cloudflare Workers"
-        },
-        "address": {
-          "label": "Adresse",
-          "value": "101 Townsend Street, San Francisco, CA 94107, États-Unis"
-        },
-        "contact": {
-          "label": "Contact",
-          "value": "https://www.cloudflare.com/contact"
-        }
-      },
-      "subcontractors": {
-        "title": "Sous-traitants",
-        "text": "Conformément à l'article 28 du RGPD, voici la liste des sous-traitants qui traitent des données pour mon compte :",
-        "headers": {
-          "provider": "Sous-traitant",
-          "service": "Service",
-          "purpose": "Finalité",
-          "location": "Localisation"
-        },
-        "infomaniak": {
-          "name": "Infomaniak Network SA",
-          "service": "Registrar — nom de domaine",
-          "purpose": "Enregistrement & gestion DNS du domaine nuxipro.com",
-          "location": "Suisse (Genève) — adéquation UE"
-        },
-        "cloudflare": {
-          "name": "Cloudflare, Inc.",
-          "service": "Workers, Pages & DNS — frontend & edge",
-          "purpose": "Hébergement frontend + DNS + sécurité",
-          "location": "Global edge (US, DPF + SCC)"
-        },
-        "render": {
-          "name": "Render, Inc.",
-          "service": "Backend pont temporaire (Frankfurt)",
-          "purpose": "Relais HTTPS vers Plunk — transport seul, sans stockage",
-          "location": "Frankfurt (eu-central-1 via AWS, US DPF + SCC)"
-        },
-        "posthog": {
-          "name": "PostHog, Inc. (EU Cloud)",
-          "service": "Mesure d'audience (mode sans cookie)",
-          "purpose": "Amélioration produit (anonymisé, sans consentement)",
-          "location": "UE (EU Cloud)"
-        },
-        "plunk": {
-          "name": "Plunk (useplunk.com)",
-          "service": "Email SaaS — transactionnel & campagnes",
-          "purpose": "Envoi d'emails via API Render → Plunk",
-          "location": "UE (Hetzner DE) — envoi via AWS SES global"
-        },
-        "note": "Chaque sous-traitant est lié par un DPA conforme au RGPD et n'agit que sur mes instructions. Flux Render → Plunk 100% HTTPS, pas de stockage intermédiaire."
-      },
-      "ip": {
-        "title": "Propriété Intellectuelle",
-        "text": "Ce site (landing page et démo) est open source sous licence BSD 2-Clause : https://github.com/NuxiPro/NuxiPro-page. La version Cloud (app.nuxipro.com) fait l'objet de conditions d'utilisation distinctes."
-      },
-      "contact": {
-        "title": "Contact",
-        "text": "Le responsable du traitement des données collectées sur ce site est Sébastien Babas — contact@nuxipro.com."
-      }
+      "back": "Retour au site"
     }
   },
   "contact": {
@@ -384,19 +181,6 @@
     "email": "Email",
     "emailValue": "contact@nuxipro.com",
     "back": "← Retour à l'accueil"
-  },
-  "banner": {
-    "cookiesUsed": "Cookies utilisés",
-    "cookieCol": "Cookie",
-    "purposeCol": "Finalité",
-    "durationCol": "Durée",
-    "posthog": "PostHog (sans cookie)",
-    "posthogPurpose": "Mesure d'audience (hachage serveur)",
-    "posthogDuration": "aucun cookie",
-    "dataCollected": "Données collectées",
-    "dataCollectedText": "Pages visitées, source de la visite et temps passé, via un identifiant haché côté serveur — sans cookie ni stockage navigateur. Détails dans la politique de confidentialité.",
-    "rights": "Vos droits",
-    "rightsText": "Accès, rectification, suppression : contactez-moi via la page de Mentions légales."
   },
   "docs": {
     "title": "Documentation",

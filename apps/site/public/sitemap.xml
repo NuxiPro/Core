@@ -85,15 +85,12 @@
     <loc>https://nuxipro.com/legal-center/</loc>
   </url>
   <url>
-    <loc>https://nuxipro.com/legal-center/cgu/</loc>
-  </url>
-  <url>
-    <loc>https://nuxipro.com/legal-center/cookies/</loc>
-  </url>
-  <url>
     <loc>https://nuxipro.com/legal-center/notices/</loc>
   </url>
   <url>
     <loc>https://nuxipro.com/legal-center/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://nuxipro.com/legal-center/terms/</loc>
   </url>
 </urlset>

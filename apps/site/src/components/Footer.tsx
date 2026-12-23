@@ -7,12 +7,8 @@ interface FooterLink {
   href: string;
   event: string;
   external?: boolean;
-  /* Temporarily hidden links: kept in code so they can be re-enabled by flipping LEGAL_PDFS_ENABLED. */
   hidden?: boolean;
 }
-
-/* Toggle to re-enable the notices page + PDF links once legal docs are ready. */
-const LEGAL_PDFS_ENABLED = false;
 
 /* Three columns: Product, Resources, Legal.
    Legal shows the Legal Center hub while notices and PDFs are disabled. */
@@ -62,23 +58,6 @@ const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
         label: "footer.legalCenter",
         href: "/legal-center",
         event: "footer-legal-center",
-      },
-      {
-        label: "legal.notices.title",
-        href: "/legal-center/notices",
-        event: "footer-notices",
-      },
-      {
-        label: "legal.privacy.title",
-        href: "/legal/privacy.pdf",
-        event: "footer-privacy",
-        hidden: !LEGAL_PDFS_ENABLED,
-      },
-      {
-        label: "legal.cgu.title",
-        href: "/legal/terms.pdf",
-        event: "footer-terms",
-        hidden: !LEGAL_PDFS_ENABLED,
       },
     ],
   },

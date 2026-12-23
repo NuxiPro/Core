@@ -68,4 +68,30 @@ const docs = defineCollection({
   },
 });
 
-export default defineConfig({ content: [posts, docs] });
+const legal = defineCollection({
+  name: "legal",
+  directory: "content/legal",
+  include: "**/*.{md,mdx}",
+  schema: z.object({
+    content: z.string(),
+    title: z.string(),
+    description: z.string().optional(),
+    date: z.string().optional(),
+  }),
+  transform: async (document, context) => {
+    const mdx = await compileMDX(context, document, {
+      remarkPlugins: [remarkGfm],
+    });
+    const { locale, slug } = resolveLocaleAndSlug(document._meta.path);
+    return {
+      ...document,
+      mdx,
+      locale,
+      slug,
+      summary: document.description,
+      published: document.date,
+    };
+  },
+});
+
+export default defineConfig({ content: [posts, docs, legal] });
