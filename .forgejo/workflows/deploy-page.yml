@@ -21,8 +21,11 @@ jobs:
 
       - name: Build landing
         run: |
-          cd apps/site
+          cp -a "${{ forgejo.workspace }}" /tmp/build-workspace
+          cd /tmp/build-workspace/apps/site
           bun run build
+          mkdir -p "${{ forgejo.workspace }}/apps/site/dist"
+          cp -a /tmp/build-workspace/apps/site/dist/client "${{ forgejo.workspace }}/apps/site/dist/client"
 
       - name: Publish to Codeberg Pages
         uses: https://codeberg.org/git-pages/action@v2
