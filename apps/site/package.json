@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "sitemap": "bun scripts/generate-sitemap.ts",
-    "build": "bun run sitemap && bunx vite build",
+    "build": "bun run sitemap && bun vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "format": "biome format --write",
