@@ -16,12 +16,18 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
 
-      - name: Install dependencies
-        run: bun install
-
-      - name: Build landing
+      - name: Copy workspace to /tmp
         run: |
           cp -a "${{ forgejo.workspace }}" /tmp/build-workspace
+
+      - name: Install dependencies in /tmp
+        run: |
+          cd /tmp/build-workspace
+          rm -rf node_modules
+          bun install
+
+      - name: Build landing in /tmp
+        run: |
           cd /tmp/build-workspace/apps/site
           bun run build
           mkdir -p "${{ forgejo.workspace }}/apps/site/dist"

@@ -16,24 +16,24 @@
 		"typecheck": "bun tsc --noEmit -p tsconfig.json"
 	},
 	"dependencies": {
-		"@better-auth/drizzle-adapter": "^1.7.30",
-		"@hono/zod-openapi": "^1.6.4",
-		"@sentry/bun": "^11.27.0",
+		"@better-auth/drizzle-adapter": "^1.7.32",
+		"@hono/zod-openapi": "^1.6.5",
+		"@sentry/bun": "^11.29.0",
 		"@types/node": "^26.6.12",
-		"better-auth": "^1.7.30",
+		"better-auth": "^1.7.32",
 		"dotenv": "^18.0.10",
 		"drizzle-orm": "^0.45.4",
 		"fractional-indexing": "^4.0.0",
-		"hono": "^5.0.3",
+		"hono": "^5.0.5",
 		"pg": "^8.23.1",
 		"tslog": "^5.5.1",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"@types/pg": "^8.23.1",
-		"bun-types": "^1.4.5",
+		"bun-types": "^1.5.0",
 		"drizzle-kit": "^0.31.11",
-		"typescript": "^7.0.2"
+		"typescript": "^7.1.2"
 	}
 }
