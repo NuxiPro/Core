@@ -18,6 +18,7 @@ jobs:
 
       - name: Copy workspace to /tmp
         run: |
+          rm -rf /tmp/build-workspace
           cp -a "${{ forgejo.workspace }}" /tmp/build-workspace
 
       - name: Install dependencies in /tmp
@@ -30,8 +31,13 @@ jobs:
         run: |
           cd /tmp/build-workspace/apps/site
           bun run build
-          mkdir -p "${{ forgejo.workspace }}/apps/site/dist"
-          cp -a /tmp/build-workspace/apps/site/dist/client "${{ forgejo.workspace }}/apps/site/dist/client"
+          mkdir -p "${{ forgejo.workspace }}/apps/site/dist/client"
+          cp -a /tmp/build-workspace/apps/site/dist/client/. "${{ forgejo.workspace }}/apps/site/dist/client/"
+
+      - name: Debug dist
+        run: |
+          ls -la "${{ forgejo.workspace }}/apps/site/dist/client/"
+          test -f "${{ forgejo.workspace }}/apps/site/dist/client/index.html"
 
       - name: Publish to Codeberg Pages
         uses: https://codeberg.org/git-pages/action@v2
