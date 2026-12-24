@@ -5,6 +5,9 @@
   "imports": {
     "#/*": "./src/*"
   },
+  "trustedDependencies": [
+    "vite"
+  ],
   "scripts": {
     "dev": "vite dev --port 3000",
     "sitemap": "bun scripts/generate-sitemap.ts",
