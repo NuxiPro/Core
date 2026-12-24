@@ -5,14 +5,11 @@
   "imports": {
     "#/*": "./src/*"
   },
-  "trustedDependencies": [
-    "vite"
-  ],
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "vp dev --port 3000",
     "sitemap": "bun scripts/generate-sitemap.ts",
-    "build": "bun run sitemap && bunx --bun vite build",
-    "preview": "vite preview",
+    "build": "bun run sitemap && vp build",
+    "preview": "vp preview",
     "test": "vitest run",
     "format": "biome format --write",
     "lint": "biome lint",
@@ -54,7 +51,8 @@
     "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.2000",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0",
     "zod": "^4.6.7"

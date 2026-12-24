@@ -405,11 +405,11 @@ Scripts:
 
 | Script | Command | Desc |
 |---|---|---|
-| `dev` | `bun run build:legal && vite dev --port 3000` | dev (content-collections watch; legal PDFs updated if stale) |
+| `dev` | `vp dev --port 3000` | dev (content-collections watch; legal PDFs updated if stale) |
 | `build:legal` | `bun scripts/build-legal.mjs` | regenerate stale legal PDFs |
 | `prebuild` | `bun run build:legal` | ensures PDFs before build |
-| `build` | `vite build` | prod → `dist/client/` + `dist/server/` |
-| `preview` | `vite preview` | preview |
+| `build` | `bun run sitemap && vp build` | prod → `dist/client/` + `dist/server/` |
+| `preview` | `vp preview` | preview |
 | `test` | `vitest run` | once |
 | `format/lint/check` | `biome ...` | code quality |
 
