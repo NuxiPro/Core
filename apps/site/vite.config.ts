@@ -8,6 +8,7 @@ const config = defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     envPrefix: ["VITE_", "PUBLIC_"],
+    preview: { host: "127.0.0.1" },
     resolve: { tsconfigPaths: true },
     plugins: [
       contentCollections(),
