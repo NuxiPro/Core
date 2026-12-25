@@ -1,17 +1,21 @@
 name: Deploy Landing Page
 on:
+  workflow_dispatch:            # bouton de lancement manuel
   push:
     branches: [main]
     paths:
       - "apps/site/**"
       - "package.json"
       - "bun.lock*"
+      - ".forgejo/workflows/deploy-page.yml"
 
 jobs:
   deploy:
     runs-on: docker
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
@@ -21,23 +25,18 @@ jobs:
           rm -rf /tmp/build-workspace
           cp -a "${{ forgejo.workspace }}" /tmp/build-workspace
 
-      - name: Install dependencies in /tmp
+      - name: Install and build
         run: |
           cd /tmp/build-workspace
           rm -rf node_modules
-          bun install
-
-      - name: Build landing in /tmp
-        run: |
-          cd /tmp/build-workspace/apps/site
+          bun install --frozen-lockfile
+          cd apps/site
           bun run build
           mkdir -p "${{ forgejo.workspace }}/apps/site/dist/client"
-          cp -a /tmp/build-workspace/apps/site/dist/client/. "${{ forgejo.workspace }}/apps/site/dist/client/"
+          cp -a dist/client/. "${{ forgejo.workspace }}/apps/site/dist/client/"
 
-      - name: Debug dist
-        run: |
-          ls -la "${{ forgejo.workspace }}/apps/site/dist/client/"
-          test -f "${{ forgejo.workspace }}/apps/site/dist/client/index.html"
+      - name: Check dist
+        run: test -f "${{ forgejo.workspace }}/apps/site/dist/client/index.html"
 
       - name: Publish to Codeberg Pages
         uses: https://codeberg.org/git-pages/action@v2
