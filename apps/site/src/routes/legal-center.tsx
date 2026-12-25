@@ -1,8 +1,11 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { allLegals } from "content-collections";
+import { useRef } from "react";
 import { Navbar } from "../components/Navbar";
+import { useScrollTopOnNavigate } from "../hooks/useScrollTopOnNavigate";
 import { localize, useTranslation } from "../i18n";
-import "../styles/docs-blog.css";
+// docs-blog.css is already imported by styles.css, which the root route loads
+// on every page. Importing it here too would ship a second copy of it.
 
 export const Route = createFileRoute("/legal-center")({
   component: LegalCenterLayout,
@@ -20,10 +23,14 @@ function LegalCenterLayout() {
   const { t, locale } = useTranslation();
   const legals = localize(allLegals, locale);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollTopOnNavigate(scrollRef);
+
   return (
-    <>
+    <div className="app-shell">
       <Navbar />
-      <div className="docs-layout">
+
+      <div className="docs-layout app-layout">
         <aside className="docs-sidebar">
           <span className="docs-sidebar-title">{t("legal.center.title")}</span>
           {legals.map((doc) => {
@@ -42,10 +49,15 @@ function LegalCenterLayout() {
           })}
         </aside>
 
-        <main className="docs-content">
-          <Outlet />
-        </main>
+        {/* Scroll column: it fills the grid cell so the scrollbar runs along
+            the whole column. `.legal-content` turns it into a full-width card
+            whose prose stays capped at a readable measure. */}
+        <div className="app-scroll" ref={scrollRef}>
+          <main className="docs-content legal-content">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

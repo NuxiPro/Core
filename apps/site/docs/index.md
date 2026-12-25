@@ -136,8 +136,7 @@ src/
 │   ├── Footer.tsx            # brand + Product/Resources/Legal (LEGAL_PDFS_ENABLED flag)
 │   ├── KanbanDemo.tsx
 │   ├── FadeIn.tsx
-│   ├── legal-section.tsx     # USED
-│   ├── legal.tsx             # UNUSED dead code (to remove)
+│   ├── legal.tsx             # shared legal page blocks (no wording: text lives in content/legal/)
 │   └── svg-icon.tsx
 └── routes/
     ├── __root.tsx            # SSR shell + global @graph JSON-LD

@@ -5,7 +5,6 @@ export const SITE_TITLE = "NuxiPro — Personal Kanban with Automatic Task Archi
 export const SITE_DESCRIPTION =
   "A personal Kanban that automatically archives completed tasks. Try the free, no-account demo for a limited time. The full version is coming very soon.";
 export const SITE_IMAGE = `${SITE_URL}/og-image.png`;
-export const TWITTER_CREATOR = "@Tybass450";
 
 // Demo — single source of truth for JSON-LD (Offer/hasPart/sameAs/relatedLink)
 export const DEMO_URL = "https://demo.nuxipro.com/";
@@ -95,7 +94,6 @@ export function createPageHead({
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:creator", content: TWITTER_CREATOR },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: SITE_IMAGE },

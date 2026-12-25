@@ -1,38 +1,55 @@
 ---
-title: Mentions Légales
+title: Mentions légales
 description: Informations sur l'éditeur, l'hébergement et la propriété intellectuelle.
-date: 2026-12-23
+date: 2026-12-25
 ---
 
 ## Éditeur
-
+Le responsable du traitement des données collectées sur ce site 
 - **Nom** : Sébastien Babas
 - **Contact** : contact@nuxipro.com
 
-## Hébergement
+---
 
-- **Fournisseur** : Cloudflare Pages / Cloudflare Workers
-- **Adresse** : 101 Townsend Street, San Francisco, CA 94107, États-Unis
-- **Contact** : https://www.cloudflare.com/contact
+## Ce site est hébergé par :
+
+- **Nom** : Codeberg e.V. (service Codeberg Pages)
+- **Adresse** : Arminiusstraße 2-4, 10551 Berlin, Allemagne
+- **Contact** : contact@codeberg.org
+- **Site** : https://codeberg.org
+
+## La démo du projet est hébergée par :
+
+- **Nom** : Vercel Inc.
+- **Adresse** : 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis
+- **Téléphone** : +1 (951) 383-6898
+- **Contact** : privacy@vercel.com
+- **Site** : https://vercel.com
+
+## Le logiciel destiné à la production est hébergé par (app.nuxipro.com) :
+
+- **Nom** : UpCloud Oy
+- **Adresse** : Aleksanterinkatu 15 B, 7th floor, 00100 Helsinki, Finlande
+- **Téléphone** : +358-9-3158 4810
+- **Contact** : privacy@upcloud.com
+- **Site** : https://upcloud.com
+
+---
 
 ## Sous-traitants
 
-Conformément à l'article 28 du RGPD, voici la liste des sous-traitants qui traitent des données pour mon compte :
+Les prestataires suivants traitent des données personnelles pour mon compte :
 
-| Sous-traitant | Service | Finalité | Localisation |
-|---|---|---|---|
-| Infomaniak Network SA | Registrar — nom de domaine | Enregistrement & gestion DNS du domaine nuxipro.com | Suisse (Genève) — adéquation UE |
-| Cloudflare, Inc. | Workers, Pages & DNS — frontend & edge | Hébergement frontend + DNS + sécurité | Global edge (US, DPF + SCC) |
-| Render, Inc. | Backend pont temporaire (Frankfurt) | Relais HTTPS vers Plunk — transport seul, sans stockage | Frankfurt (eu-central-1 via AWS, US DPF + SCC) |
-| PostHog, Inc. (EU Cloud) | Mesure d'audience (mode sans cookie) | Amélioration produit (anonymisé, sans consentement) | UE (EU Cloud) |
-| Plunk (useplunk.com) | Email SaaS — transactionnel & campagnes | Envoi d'emails via API Render → Plunk | UE (Hetzner DE) — envoi via AWS SES global |
+| Sous-traitant | Finalité | Localisation et transferts |
+|---|---|---|
+| Render, Inc. | Hébergement du relais HTTPS temporaire entre l'application et Plunk | Francfort (UE) ; société américaine : Data Privacy Framework UE-États-Unis, clauses contractuelles types en complément |
+| PostHog, Inc. (EU Cloud) | Mesure d'audience pour améliorer le site et l'application | Francfort (UE) ; société américaine : Data Privacy Framework UE-États-Unis et clauses contractuelles types |
+| Plunk | Envoi des e-mails transactionnels et des campagnes | Stockage en Allemagne (Hetzner) ; envoi via AWS SES, transit possible hors UE (clauses contractuelles types) |
 
-Chaque sous-traitant est lié par un DPA conforme au RGPD et n'agit que sur mes instructions. Flux Render → Plunk 100% HTTPS, pas de stockage intermédiaire.
+## Propriété intellectuelle
 
-## Propriété Intellectuelle
+Le code source de ce site est distribué sous licence **BSD 2-Clause**.
 
-Ce site (landing page et démo) est open source sous licence BSD 2-Clause : https://github.com/NuxiPro/NuxiPro-page. La version Cloud (app.nuxipro.com) fait l'objet de conditions d'utilisation distinctes.
+Le code source de l'application proposée sur la version Cloud (app.nuxipro.com) est distribué sous licence **AGPLv3**. L'utilisation du service Cloud est par ailleurs soumise à des conditions générales d'utilisation distinctes.
 
-## Contact
-
-Le responsable du traitement des données collectées sur ce site est Sébastien Babas — contact@nuxipro.com.
+Sauf mention contraire, le nom Nuxipro, son logo et son identité visuelle ne sont pas couverts par ces licences et ne peuvent être utilisés sans autorisation préalable.

@@ -1,8 +1,8 @@
+import contentCollections from "@content-collections/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
-import contentCollections from "@content-collections/vite";
 
 const config = defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -51,7 +51,7 @@ const config = defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 700,
       modulePreload: {
         polyfill: false,
-        resolveDependencies(filename, deps) {
+        resolveDependencies(_filename, deps) {
           return deps.filter((dep) => !dep.includes("posthog"));
         },
       },
@@ -59,6 +59,10 @@ const config = defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes("posthog-js") || id.includes("@posthog")) return "posthog";
+            /* Content collections are big Markdown payloads. Give each one its
+               own chunk so a page only downloads the collection it uses. */
+            const content = id.match(/\.content-collections\/generated\/(\w+)\.js$/);
+            if (content) return `content-${content[1]}`;
           },
         },
       },

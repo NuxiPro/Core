@@ -696,3 +696,86 @@
 .blog-article-body tr:nth-child(even) td {
   background-color: var(--color-surface-card);
 }
+
+/* ── App shell — shared by Legal Center, Docs and Blog ────────────────────
+   The navbar and the sidebar column stay pinned; `.app-scroll` is the only
+   element that moves when the user scrolls.
+   Desktop only (>= 769px): below that width each page keeps its own stacked
+   layout and the document scrolls normally, so nothing can overflow on
+   small screens. */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 769px) {
+  /* The shell owns the viewport height, so nothing can push the page down. */
+  .app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Never let the document scroll on these pages, even when the dynamic
+     viewport height differs from the static one (mobile toolbars). */
+  html:has(.app-shell) {
+    overflow: hidden;
+  }
+
+  /* Fills the space left by the navbar. `min-height: 0` also overrides the
+     per-page `calc(100vh - 64px)` floor, which could otherwise make the
+     grid taller than the shell and clip its bottom. */
+  .app-layout {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The one scrolling area of the page. `min-height: 0` is what lets the
+     grid cell shrink and scroll instead of growing forever. */
+  .app-scroll {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Blog only: the sidebar already fills its grid cell here, so the sticky
+     behaviour used with page scrolling is pointless — and `align-self: start`
+     would stop the column from reaching the full height. */
+  .app-layout .blog-sidebar {
+    position: static;
+    align-self: stretch;
+    max-height: none;
+  }
+}
+
+/* ── Legal pages — content surface ────────────────────────────────────────
+   The legal column is drawn as one card that fills the whole scroll area, so
+   the space beside the text is never bare page background.
+
+   Inside the card the prose keeps a wide but bounded measure (90 characters)
+   and is centred: it fills narrow screens and simply stops growing on wide
+   ones. The measure is expressed in `ch` so it tracks the font rather than a
+   fixed pixel width, and no breakpoint is involved, so mobile is unchanged.
+
+   Scope: `.legal-content` is only on the Legal Center layout, Docs keeps the
+   plain `.docs-content` behaviour. */
+
+.legal-content {
+  /* `width: auto` replaces the `width: 100%` of `.docs-content`, which would
+     otherwise overflow the card once margins are added. */
+  width: auto;
+  max-width: none;
+  /* Card fills the scroll column minus the 20px gutter on each side. */
+  min-height: calc(100% - 40px);
+  margin: 20px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* MDX wraps the page in one <article>, so capping that element is enough to
+   bound every block inside it — headings, lists and tables included. */
+.legal-content article {
+  max-width: 90ch;
+  margin-inline: auto;
+}

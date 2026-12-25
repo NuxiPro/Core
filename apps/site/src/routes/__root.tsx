@@ -59,7 +59,6 @@ const SITE_GRAPH = {
       },
       address: { "@type": "PostalAddress", addressCountry: "FR" },
       sameAs: [
-        "https://twitter.com/Tybass450",
         "https://github.com/NuxiPro",
         "https://codeberg.org/NuxiPro",
         "https://www.producthunt.com/products/nuxipro",

@@ -1,7 +1,8 @@
-import { createFileRoute, Outlet, Link, useLocation } from "@tanstack/react-router";
-import { allPosts } from "content-collections";
-import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { allPosts, type Post } from "content-collections";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navbar } from "../components/Navbar";
+import { useScrollTopOnNavigate } from "../hooks/useScrollTopOnNavigate";
 import { localize, useTranslation } from "../i18n";
 import "@/styles.css";
 
@@ -11,6 +12,12 @@ export const Route = createFileRoute("/blog")({
 
 /* Fixed display order: release first, then decision, then tech. */
 const CATEGORY_KEYS = ["release", "decision", "tech"] as const;
+/* The same union as `Post["category"]`, derived here so the sidebar order and
+   the content schema can never drift apart silently. */
+type CategoryKey = (typeof CATEGORY_KEYS)[number];
+/* Sentinel stored in `openCategory` when the user closed every group: it has to
+   be distinguishable from "nothing chosen yet" (null). */
+const ALL_CLOSED = "_none";
 const MAX_SIDEBAR_POSTS = 5;
 
 function timeOf(post?: { published?: string }) {
@@ -26,7 +33,7 @@ function BlogLayout() {
     return window.matchMedia("(min-width: 769px)").matches;
   });
 
-  const [openCategory, setOpenCategory] = useState<string | null>(null);
+  const [openCategory, setOpenCategory] = useState<CategoryKey | typeof ALL_CLOSED | null>(null);
 
   const sortedPosts = useMemo(
     () => [...localize(allPosts, locale)].sort((a, b) => timeOf(b) - timeOf(a)),
@@ -38,15 +45,15 @@ function BlogLayout() {
     : null;
   const activePost = activeSlug ? sortedPosts.find((p) => p.slug === activeSlug) : null;
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollTopOnNavigate(scrollRef);
+
   /* Fixed category order, posts sorted newest -> oldest.
      Empty categories are hidden from the sidebar. */
   const categories = useMemo(() => {
-    const map: Record<string, typeof allPosts> = {};
-    for (const key of CATEGORY_KEYS) map[key] = [];
-    for (const post of sortedPosts) {
-      if (map[post.category]) map[post.category].push(post);
-    }
-    return CATEGORY_KEYS.map((key) => ({ key, posts: map[key] })).filter(
+    const map = new Map<CategoryKey, Post[]>(CATEGORY_KEYS.map((key) => [key, [] as Post[]]));
+    for (const post of sortedPosts) map.get(post.category)?.push(post);
+    return CATEGORY_KEYS.map((key) => ({ key, posts: map.get(key) ?? [] })).filter(
       (cat) => cat.posts.length > 0,
     );
   }, [sortedPosts]);
@@ -60,19 +67,24 @@ function BlogLayout() {
   /* Default open: first non-empty category in fixed order (release > decision > tech). */
   const defaultCategory = categories[0]?.key ?? null;
   const effectiveOpenCategory =
-    openCategory === "_none" ? null : (openCategory ?? activePost?.category ?? defaultCategory);
+    openCategory === ALL_CLOSED ? null : (openCategory ?? activePost?.category ?? defaultCategory);
 
   return (
-    <>
+    <div className="app-shell">
       <Navbar />
-      <div className={`blog-layout ${sidebarOpen ? "" : "blog-layout--closed"}`}>
-        <main className="blog-content">
-          <Outlet />
-        </main>
+
+      <div className={`blog-layout app-layout${sidebarOpen ? "" : " blog-layout--closed"}`}>
+        {/* Scroll column: it comes first in the DOM because the sidebar sits on the right. */}
+        <div className="app-scroll" ref={scrollRef}>
+          <main className="blog-content">
+            <Outlet />
+          </main>
+        </div>
 
         <aside className="blog-sidebar" data-open={sidebarOpen}>
           <div className="blog-sidebar-header">
             <button
+              type="button"
               className="blog-sidebar-toggle"
               onClick={() => setSidebarOpen((v) => !v)}
               aria-label={sidebarOpen ? t("blog.closeNav") : t("blog.openNav")}
@@ -104,7 +116,7 @@ function BlogLayout() {
                     type="button"
                     className="blog-category-toggle"
                     aria-expanded={isOpen}
-                    onClick={() => setOpenCategory(isOpen ? "_none" : key)}
+                    onClick={() => setOpenCategory(isOpen ? ALL_CLOSED : key)}
                   >
                     <span className="blog-category-label">{t(`blog.categories.${key}`)}</span>
                     <span className="blog-category-chevron" data-open={isOpen}>
@@ -129,7 +141,7 @@ function BlogLayout() {
                           to="/blog/$slug"
                           params={{ slug: post.slug }}
                           className="blog-sidebar-item"
-                          activeProps={{ "data-active": "true" } as any}
+                          activeProps={{ "data-active": "true" }}
                         >
                           <span className="blog-sidebar-item-title">{post.title}</span>
                           {post.published && (
@@ -153,6 +165,7 @@ function BlogLayout() {
 
       {!sidebarOpen && (
         <button
+          type="button"
           className="blog-sidebar-reopen"
           onClick={() => setSidebarOpen(true)}
           aria-label={t("blog.openNav")}
@@ -171,6 +184,7 @@ function BlogLayout() {
       )}
 
       <button
+        type="button"
         className="blog-drawer-trigger"
         onClick={() => setSidebarOpen(true)}
         aria-label={t("blog.openNav")}
@@ -188,6 +202,6 @@ function BlogLayout() {
           <line x1="3" y1="18" x2="21" y2="18" />
         </svg>
       </button>
-    </>
+    </div>
   );
 }

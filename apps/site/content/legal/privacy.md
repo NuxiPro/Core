@@ -1,8 +1,11 @@
 ---
 title: Politique de Confidentialité
-description: Ce que la landing page collecte dans le cloud, et ce que la démo stocke dans votre navigateur.
-date: 2026-12-23
+description: Respectuese de la vie privé et qu'est que la projet collect
+date: 2026-12-25
 ---
+
+
+
 
 ## L'essentiel d'abord, le détail ensuite
 

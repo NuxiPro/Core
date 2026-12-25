@@ -1,10 +1,12 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
 import { MDXContent } from "@content-collections/mdx/react";
-import { allPosts } from "content-collections";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { pickLocalized, useTranslation } from "../../i18n";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
+  /* Dynamic on purpose: `content-collections` bundles every post as Markdown
+     and must stay out of the entry chunk loaded on every page. */
+  loader: async ({ params }) => {
+    const { allPosts } = await import("content-collections");
     const versions = allPosts.filter((p) => p.slug === params.slug);
     if (versions.length === 0) throw notFound();
     return versions;

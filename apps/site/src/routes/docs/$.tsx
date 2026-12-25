@@ -1,10 +1,13 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { MDXContent } from "@content-collections/mdx/react";
-import { allDocs } from "content-collections";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { pickLocalized, useTranslation } from "../../i18n";
 
 export const Route = createFileRoute("/docs/$")({
-  loader: ({ params }) => {
+  /* The import is dynamic on purpose: `content-collections` holds every
+     document as Markdown, and a static import would drag all of it into the
+     entry chunk that every page of the site downloads. */
+  loader: async ({ params }) => {
+    const { allDocs } = await import("content-collections");
     const path = params._splat ?? "";
     const versions = allDocs.filter((d) => d.slug === path);
     if (versions.length === 0) throw notFound();

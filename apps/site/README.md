@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://codeberg.org/NuxiPro/NuxiPro-page/src/branch/main/LICENSE">
+  <a href="https://codeberg.org/NuxiPro/Core/src/branch/main/apps/site/LICENSE">
     <img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="BSD 2-Clause License" />
   </a>
   <a href="https://demo.nuxipro.com">
@@ -33,7 +33,8 @@ This repo simply contains the NuxiPro landing page.
 | Demo | [demo.nuxipro.com](https://demo.nuxipro.com) |
 | Docs | [center.nuxipro.com](https://nuxipro.com/docs) |
 | Blog | [center.nuxipro.com](https://nuxipro.com/blog) |
-| GitHub | [github.com/NuxiPro](https://github.com/NuxiPro) |
+| GitHub (for mirror repo) | [github.com/NuxiPro](https://github.com/NuxiPro) |
+| Codeberg (principal repo)| [codeberg.com/NuxiPro](https://codeberg.org/NuxiPro/)|
 | Product Hunt | [Page](https://www.producthunt.com/products/nuxipro) |
 
 ## Tech Stack
@@ -48,7 +49,7 @@ This repo simply contains the NuxiPro landing page.
 | [Biome](https://biomejs.dev) | Linting & formatting |
 | [Vitest](https://vitest.dev) | Testing |
 | [Bun](https://bun.sh) | Package manager |
-| [Cloudflare Pages](https://pages.cloudflare.com) | Deployment |
+| [Codeberg Pages](https://codeberg.page/) | Deployment |
 | [PostHog](https://posthog.com) | Analytics |
 
 ## Getting Started
@@ -57,17 +58,11 @@ This repo simply contains the NuxiPro landing page.
 
 - [Bun](https://bun.sh) >= 1.4.2
 
-### Installation
+### Installation and start
 
 ```bash
-git clone https://github.com/NuxiPro/NuxiPro-page.git
-cd NuxiPro-page
+cd apps/site
 bun install
-```
-
-### Development
-
-```bash
 bun dev
 ```
 
@@ -102,7 +97,7 @@ NuxiPro-page/
 │  │   ├── Footer.tsx           # Dark footer (GitHub, PostHog, Blog, Docs, Legal)
 │  │   ├── KanbanDemo.tsx       # Animated Kanban board demo
 │  │   ├── FadeIn.tsx           # Scroll-triggered fade-in animation
-│  │   ├── legal-section.tsx    # Shared legal page section
+│  │   ├── legal.tsx            # Shared legal page blocks (heading, text, list, section)
 │  │   └── svg-icon.tsx         # Centralized SVG icons
 │  ├── config/
 │  │   └── seo.ts               # SEO constants + createPageHead()

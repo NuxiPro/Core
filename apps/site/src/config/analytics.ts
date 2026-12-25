@@ -13,24 +13,11 @@ export function initAnalytics() {
   if (typeof window === "undefined" || started) return;
   started = true;
 
-  const token = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN as string | undefined;
-  const host = import.meta.env.VITE_PUBLIC_POSTHOG_HOST as string | undefined;
-
-  if (!token) {
-    failed = true;
-    if (import.meta.env.DEV) {
-      console.error(
-        "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured.",
-      );
-    }
-    return;
-  }
-
   import("posthog-js")
     .then(({ default: posthog }) => {
-      posthog.init(token, {
+      posthog.init("phc_zkTpHxU8yMvoJmguBfc6xyn7SVjatLRr5M9isfchhPqf", {
         api_host: "/nuxi-data/x",
-        ui_host: host || "https://eu.posthog.com",
+        ui_host: "https://eu.posthog.com",
         defaults: "2026-06-25",
         // Cookieless server hash mode: identity = server-side hash of IP +
         // daily salt. Zero cookies, zero browser storage → no consent banner

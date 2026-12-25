@@ -1,7 +1,8 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { allDocs } from "content-collections";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { Navbar } from "../components/Navbar";
+import { useScrollTopOnNavigate } from "../hooks/useScrollTopOnNavigate";
 import { localize, useTranslation } from "../i18n";
 import "@/styles.css";
 
@@ -65,7 +66,7 @@ function DocsLayout() {
       return next;
     });
 
-  const renderNodes = (nodes: TreeNode[], depth: number): React.ReactNode =>
+  const renderNodes = (nodes: TreeNode[], depth: number): ReactNode =>
     nodes.map((node) => {
       if (node.kind === "doc") {
         return (
@@ -74,7 +75,7 @@ function DocsLayout() {
             to="/docs/$"
             params={{ _splat: node.doc.slug }}
             className="docs-tree-child"
-            activeProps={{ "data-active": "true" } as any}
+            activeProps={{ "data-active": "true" }}
           >
             {node.doc.title || node.doc.slug}
           </Link>
@@ -86,6 +87,7 @@ function DocsLayout() {
       return (
         <div key={node.path} className="docs-tree-folder">
           <button
+            type="button"
             className="docs-tree-parent"
             data-active={isOpen}
             onClick={() =>
@@ -114,19 +116,26 @@ function DocsLayout() {
       );
     });
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useScrollTopOnNavigate(scrollRef);
+
   return (
-    <>
+    <div className="app-shell">
       <Navbar />
-      <div className="docs-layout">
+
+      <div className="docs-layout app-layout">
         <aside className="docs-sidebar">
           <span className="docs-sidebar-title">{t("docs.title")}</span>
           {renderNodes(tree, 0)}
         </aside>
 
-        <main className="docs-content">
-          <Outlet />
-        </main>
+        {/* Scroll column: the page content moves, the sidebar next to it does not. */}
+        <div className="app-scroll" ref={scrollRef}>
+          <main className="docs-content">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
