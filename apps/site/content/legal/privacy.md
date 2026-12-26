@@ -4,18 +4,11 @@ description: Respectuese de la vie privé et qu'est que la projet collect
 date: 2026-12-25
 ---
 
+## Information générale
+Je ne vend pas vos données et en aucun cas vos données seront utiliser à votre insu, tous ce que vous mettez comme donnés dans le service vous appartient principalement.
+Comme j'utilise le services pour mon quotidien, je veut qu'il soit respectuese de ma vie privés et aussi cel des utilisateurs.
 
-
-
-## L'essentiel d'abord, le détail ensuite
-
-Aucune donnée collectée ne permet de vous identifier.
-
-- Aucun cookie, rien d'écrit dans votre navigateur pour la mesure d'audience.
-- Deux outils anonymes : PostHog (serveurs UE).
-- Seules des données d'usage : pages vues, source, temps passé, clics.
-- Enregistrement de session : jamais utilisé.
-- Données jamais vendues ni partagées.
+Aucun donnés personnel n'est collecter les page du projet, Les outils d'analytics permettent de messurer la rétention, l'engagement et le taux de conversion des utilisateurs.
 
 ## 1. Landing page
 
@@ -32,10 +25,6 @@ Deux outils, aucun cookie, rien d'écrit sur votre appareil :
 - **Sections consultées** — pour repérer où le contenu perd le lecteur.
 - **Clics sur les boutons d'action** — pour mesurer l'efficacité de la page.
 
-### Enregistrement de session
-
-Jamais utilisé : aucune capture d'écran ni d'interactions.
-
 ### Refuser la mesure
 
 Activez « Do Not Track » dans votre navigateur : le signal est systématiquement respecté. Il n'y a rien à supprimer de votre appareil — rien n'est collecter par défaut sans votre concentement.
@@ -51,9 +40,6 @@ C'est le seul endroit du site qui écrit dans votre navigateur.
 - Usage expérimental : pour tester le concept.
 - Ne saisissez rien de critique, confidentiel ou irremplaçable.
 
-### Responsabilité
-
-Fournée « en l'état », sans garantie — voir les CGU pour la limitation complète.
 
 ## Cookies
 
@@ -65,17 +51,11 @@ PostHog (Cloud UE) suit les visites sans déposer de cookie ni écrire dans votr
 
 **localStorage (démo uniquement)** — Vos tâches et préférences de la démo, dans votre navigateur. Rien d'autre.
 
-### Refuser la mesure d'audience
-
-Activez « Do Not Track » dans votre navigateur : le signal est respecté automatiquement.
-
 ### La démo
 
 demo.nuxipro.com fonctionne 100 % dans votre navigateur : localStorage uniquement, aucun cookie, rien n'est envoyé.
 
-## Je ne vends pas vos données
-
-Ni vente, ni location, ni partage avec des tiers. Seules des statistiques anonymes d'usage alimentent l'amélioration du produit.
+---
 
 ## Vos droits
 
