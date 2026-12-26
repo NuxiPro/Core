@@ -8,22 +8,18 @@ date: 2026-12-25
 Je ne vend pas vos données et en aucun cas vos données seront utiliser à votre insu, tous ce que vous mettez comme donnés dans le service vous appartient principalement.
 Comme j'utilise le services pour mon quotidien, je veut qu'il soit respectuese de ma vie privés et aussi cel des utilisateurs.
 
-Aucun donnés personnel n'est collecter les page du projet, Les outils d'analytics permettent de messurer la rétention, l'engagement et le taux de conversion des utilisateurs.
+Aucun donnés personnel n'est collecter les page du projet, Les outils d'analytics (Posthog) permettent de messurer la rétention, l'engagement et le taux de conversion des utilisateurs.
+
+---
 
 ## 1. Landing page
 
-Aucune donnée personnelle directe n'y est collectée.
+Aucune donnée personnelle n'est collecter seulement 
 
-### Qui mesure quoi
-
-Deux outils, aucun cookie, rien d'écrit sur votre appareil :
-
-- **PostHog (Cloud UE)** — pages, source et temps passé, via un identifiant temporaire annonyme qui est générer aléatoirement côté serveur.
-
-### Événements mesurés
-
-- **Sections consultées** — pour repérer où le contenu perd le lecteur.
-- **Clics sur les boutons d'action** — pour mesurer l'efficacité de la page.
+- Les page visité
+- Statistique sur le nombre de visiteurs qui ont passer sur le site 
+- Le temps passé
+Et tous sa via un pseudo générer aléatoirement temporaire annonyme côté serveur.
 
 ### Refuser la mesure
 
@@ -39,7 +35,6 @@ C'est le seul endroit du site qui écrit dans votre navigateur.
 - Effacer les données du navigateur efface la démo, définitivement.
 - Usage expérimental : pour tester le concept.
 - Ne saisissez rien de critique, confidentiel ou irremplaçable.
-
 
 ## Cookies
 

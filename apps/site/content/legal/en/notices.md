@@ -6,7 +6,9 @@ date: 2026-12-25
 
 ## Publisher
 
-- **Name**: Sébastien Babas
+This site is published **on a non-professional basis**. Under Article 1-1 II of the LCEN (Law No. 2004-575 of 21 June 2004), the publisher preserves their anonymity: only the host's identity and address are made available to the public, the publisher's identity having been communicated to the host.
+
+The controller of the data collected on this site can be contacted at:
 - **Contact**: contact@nuxipro.com
 
 ---
@@ -56,4 +58,4 @@ Unless otherwise stated, the Nuxipro name, its logo and its visual identity are 
 
 ## Contact
 
-The controller of the data collected on this site is Sébastien Babas : contact@nuxipro.com.
+The controller of the data collected on this site can be contacted at contact@nuxipro.com.

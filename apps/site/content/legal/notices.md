@@ -5,8 +5,9 @@ date: 2026-12-25
 ---
 
 ## Éditeur
-Le responsable du traitement des données collectées sur ce site 
-- **Nom** : Sébastien Babas
+Ce site est édité **à titre non professionnel**. Conformément à l'article 1-1 II de la loi LCEN (loi n° 2004-575 du 21 juin 2004), l'éditeur préserve son anonymat : seuls l'identité et l'adresse de l'hébergeur sont tenus à la disposition du public, les éléments d'identité de l'éditeur ayant été communiqués à l'hébergeur.
+
+Le responsable du traitement des données collectées sur ce site est joignable à :
 - **Contact** : contact@nuxipro.com
 
 ---

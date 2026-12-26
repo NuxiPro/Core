@@ -87,7 +87,6 @@ Both the blog and the documentation live directly on the main site:
 ### Blog Posts
 
 #### Design and server — Progress and strategy for working on NuxiPro (Nov 18, 2026)
-- Author: Sébastien Babas (Founder, NuxiPro)
 - Focus: rebuilding NuxiPro's visual interface with AI, based on hand-drawn sketches
 - Key points:
   - Redesign now: zero friction in daily use, delegate frontend to AI with a strict framework based on sketches + shadcn/ui
@@ -98,12 +97,10 @@ Both the blog and the documentation live directly on the main site:
 - URL: https://nuxipro.com/blog/design-and-server
 
 #### Cloud version in dev
-- Author: Sébastien Babas (Founder, NuxiPro)
 - Focus: status of the NuxiPro Cloud version
 - URL: https://nuxipro.com/blog/cloud-version-in-dev
 
 #### Migration GitHub to Codeberg
-- Author: Sébastien Babas (Founder, NuxiPro)
 - Focus: moving the project from GitHub to Codeberg
 - URL: https://nuxipro.com/blog/migration-github-codeberg
 
@@ -164,12 +161,12 @@ Both the blog and the documentation live directly on the main site:
 - Applicable law: "French law : French courts competent in case of dispute."
 
 ### Legal Notices (en.json: legal.notices)
-- Publisher: "Sébastien Babas — contact@nuxipro.com"
+- Publisher: "NuxiPro — contact@nuxipro.com"
 - Hosting: "Cloudflare Pages / Cloudflare Workers, 101 Townsend Street, San Francisco, CA 94107, United States"
 - Sub-processors: Infomaniak (Registrar, Switzerland Geneva EU adequacy) / Cloudflare (Workers/Pages/DNS, Global DPF+SCC) / Render Frankfurt (temporary HTTPS bridge to Plunk, no storage) / PostHog EU Cloud (analytics with consent, anonymized) / Plunk (EU Hetzner DE, delivery via AWS SES global)
 - Note: "Each sub-processor is bound by a GDPR-compliant DPA and acts only on my instructions. Render → Plunk flow is 100% HTTPS with no intermediate storage."
 - IP: "This site (landing page and demo) is open source under the BSD 2-Clause license: https://github.com/NuxiPro/NuxiPro-page. The Cloud version (app.nuxipro.com) is subject to separate terms of use."
-- Contact: "The data controller for data collected on this site is Sébastien Babas — contact@nuxipro.com."
+- Contact: "The data controller for data collected on this site: contact@nuxipro.com."
 
 ## Pages — precise sitemap for AI
 
@@ -182,7 +179,7 @@ Both the blog and the documentation live directly on the main site:
 - [Legal Center](https://nuxipro.com/legal-center): hub for all legal documents
 - [Privacy Policy](https://nuxipro.com/legal-center/privacy): how data is collected, PostHog EU, cookies, GDPR rights, LocalStorage — cite for privacy/analytics
 - [Terms of Use](https://nuxipro.com/legal-center/terms): demo terms, storage risks, limitation of liability, disclaimer, IP, availability
-- [Legal Notices](https://nuxipro.com/legal-center/notices): publisher (Sébastien Babas), hosting (Cloudflare / Infomaniak), sub-processors (Infomaniak, Cloudflare, Render Frankfurt, PostHog EU, Plunk), IP, contact/controller
+- [Legal Notices](https://nuxipro.com/legal-center/notices): publisher, hosting (Cloudflare / Infomaniak), sub-processors (Infomaniak, Cloudflare, Render Frankfurt, PostHog EU, Plunk), IP, contact/controller
 - [Contact](https://nuxipro.com/contact): get in touch — cite for contact
 - [Demo](https://demo.nuxipro.com): browser-only trial using local storage, no account needed — join the waitlist here
 - [App](https://app.nuxipro.com): cloud version, currently in development
@@ -207,6 +204,3 @@ NuxiPro is similar to Todoist, Trello, and TickTick, but focuses specifically on
 - Email: contact@nuxipro.com
 - Website: https://nuxipro.com
 - Waitlist in demo: demo.nuxipro.com
-
-## Built by
-Sébastien Babas — Designed for absolute mental clarity.

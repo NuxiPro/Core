@@ -23,7 +23,6 @@ import { I18nProvider, useTranslation } from "../i18n";
 import appCss from "../styles.css?url";
 
 const CENTER_URL = "https://center.nuxipro.com";
-const FOUNDER = { "@type": "Person", name: "Sébastien Babas" } as const;
 
 // Global site/product entities only; keep availability facts aligned with visible copy.
 const SITE_GRAPH = {
@@ -50,7 +49,6 @@ const SITE_GRAPH = {
       email: ORG_EMAIL,
       description:
         "NuxiPro is a software company building minimalist productivity tools for personal Kanban task management.",
-      founder: FOUNDER,
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer service",
@@ -80,7 +78,6 @@ const SITE_GRAPH = {
       screenshot: SITE_IMAGE,
       datePublished: "2026-01-01",
       relatedLink: [DEMO_URL, CENTER_URL],
-      author: FOUNDER,
       publisher: { "@id": ORG_ID },
       audience: {
         "@type": "Audience",

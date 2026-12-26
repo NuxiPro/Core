@@ -7,9 +7,10 @@
 
 ## 1. Éditeur du Site
 
-- **Nom :** Sébastien Babas
+- **Statut :** édition à titre non professionnel (landing page et démo gratuite).
 - **Contact :** contact@nuxipro.com
-- **Conformément à l'article 6-III-2 de la loi LCEN**, l'éditeur a choisi de ne pas divulguer son adresse personnelle, celle-ci ayant été transmise de manière sécurisée à l'hébergeur.
+- **Anonymat — article 1-1 II de la loi LCEN (n° 2004-575 du 21 juin 2004) :** l'éditeur préserve son anonymat en ne tenant à la disposition du public que l'identité et l'adresse de l'hébergeur ; les éléments d'identité de l'éditeur ont été communiqués à ce fournisseur d'hébergement.
+- **Adresse personnelle — article 6-III-2 de la loi LCEN :** l'éditeur a choisi de ne pas divulguer son adresse personnelle, celle-ci ayant été transmise de manière sécurisée à l'hébergeur.
 
 ---
 
