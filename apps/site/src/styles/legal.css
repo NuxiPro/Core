@@ -1,0 +1,40 @@
+/**
+ * Legal domain — turns the docs column into a reading card.
+ * Markup pairs `.legal-content` with `.docs-content` (see routes/
+ * legal-center.tsx), so it inherits the shared prose from ./index.css and
+ * the column layout from ./docs.css; this file only restyles the surface.
+ * Uses the global tokens plus the `--legal-*` constants declared below.
+ */
+
+/** Legal layout constants — the only place these values are written. */
+:root {
+  /** Gutter between the card and the scroll column (also used by min-height). */
+  --legal-gutter: 20px;
+  /** Card corner radius. */
+  --legal-radius: 12px;
+  /** Reading measure inside the card, in `ch` so it tracks the font. */
+  --legal-measure: 90ch;
+}
+
+/**
+ * The column becomes one card filling the scroll area, so the space beside
+ * the text is never bare page background. The measure is capped on the
+ * inner <article>: MDX wraps the whole page in it, so that bounds every
+ * block inside — headings, lists and tables included.
+ */
+.legal-content {
+  /* `width: auto` replaces `.docs-content`'s `width: 100%`, which would
+     overflow the card once the margins are added. */
+  width: auto;
+  max-width: none;
+  min-height: calc(100% - 2 * var(--legal-gutter));
+  margin: var(--legal-gutter);
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--legal-radius);
+}
+
+.legal-content article {
+  max-width: var(--legal-measure);
+  margin-inline: auto;
+}

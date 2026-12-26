@@ -1,0 +1,209 @@
+/**
+ * Domain layer — imports the three page domains (docs, blog, legal) and
+ * holds only what they share: the app shell and the MDX prose.
+ *
+ * Site/landing styles (tokens, base, CTA, animations) stay in
+ * `src/styles.css`, which imports this file first. CSS requires `@import`
+ * before any rule, so the domain files load before the shared rules below —
+ * the shell therefore relies on `.app-shell .app-layout` (extra
+ * specificity) rather than on source order to win over the per-page
+ * `min-height` floors.
+ *
+ * Constants shared by several domains live here (`--shell-navbar-height`);
+ * constants used by a single domain stay in that domain's own file.
+ */
+
+@import "./docs.css";
+@import "./blog.css";
+@import "./legal.css";
+
+/* ── App shell ────────────────────────────────────────────────────────────
+ * Shared frame for the Legal Center, Docs and Blog: the navbar and the
+ * sidebar column stay pinned, `.app-scroll` is the only moving part.
+ * Desktop only (>= 769px); below that width each page scrolls normally.
+ */
+
+/** Height of the fixed navbar — used by the shell and by docs/blog layouts. */
+:root {
+  --shell-navbar-height: 64px;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 769px) {
+  /** The shell owns the viewport height, so nothing can push the page down. */
+  .app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /** Keeps the document from scrolling behind the shell on mobile. */
+  html:has(.app-shell) {
+    overflow: hidden;
+  }
+
+  /**
+   * Fills the space left by the navbar. `.app-shell` is part of the selector
+   * on purpose: it must outrank the per-page `min-height` floors (e.g.
+   * `.docs-layout`) whatever the import order, otherwise the grid grows
+   * taller than the shell and clips its bottom.
+   */
+  .app-shell .app-layout {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /** The one scrolling area of the page. */
+  .app-scroll {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+/* ── Shared MDX prose ─────────────────────────────────────────────────────
+ * Every article surface styles its content through these paired selectors:
+ * `.docs-content` (docs + legal), `.blog-article-body` (blog posts) and
+ * `.legal-content` for the `---` rule. Add new prose rules here so all
+ * surfaces stay in sync — domain files hold layout only.
+ */
+
+.docs-content ul,
+.blog-article-body ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 16px 0;
+}
+
+.docs-content ol,
+.blog-article-body ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 16px 0;
+}
+
+.docs-content li,
+.blog-article-body li {
+  margin-bottom: 6px;
+  line-height: 1.6;
+}
+
+.docs-content img,
+.blog-article-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 24px 0;
+  display: block;
+}
+
+/**
+ * `code` must come before `pre code`: same selectors, ascending specificity,
+ * so a code block inside a <pre> keeps the transparent override.
+ */
+.docs-content code,
+.blog-article-body code {
+  background-color: var(--color-surface-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.875em;
+  color: var(--color-ink);
+}
+
+.docs-content pre,
+.blog-article-body pre {
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.docs-content pre code,
+.blog-article-body pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.85em;
+}
+
+.docs-content h2,
+.blog-article-body h2 {
+  font-size: 1.375rem;
+  color: var(--color-ink);
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+
+.docs-content h3,
+.blog-article-body h3 {
+  font-size: 1.125rem;
+  color: var(--color-ink);
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.docs-content a,
+.blog-article-body a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/**
+ * `---` separator (MDX hr). Tailwind preflight draws it in the inherited
+ * text colour (near-black `--color-ink`), which reads as a hard bar across
+ * the article — so it is redrawn as a faint, edge-faded rule instead.
+ */
+.docs-content hr,
+.blog-article-body hr,
+.legal-content hr {
+  border: 0;
+  height: 1px;
+  margin: 32px 0;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--color-body) 25%, transparent) 15%,
+    color-mix(in srgb, var(--color-body) 25%, transparent) 85%,
+    transparent
+  );
+}
+
+/** Tables in MDX content (docs + blog + legal). */
+.docs-content table,
+.blog-article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  display: block;
+  overflow-x: auto;
+}
+
+.docs-content th,
+.docs-content td,
+.blog-article-body th,
+.blog-article-body td {
+  border: 1px solid var(--color-border);
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-content th,
+.blog-article-body th {
+  background-color: var(--color-surface-soft);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.docs-content tr:nth-child(even) td,
+.blog-article-body tr:nth-child(even) td {
+  background-color: var(--color-surface-card);
+}

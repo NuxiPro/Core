@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { Navbar } from "../components/Navbar";
 import { useScrollTopOnNavigate } from "../hooks/useScrollTopOnNavigate";
 import { localize, useTranslation } from "../i18n";
-// docs-blog.css is already imported by styles.css, which the root route loads
-// on every page. Importing it here too would ship a second copy of it.
+// The style domains are already imported by styles.css, which the root route
+// loads on every page. Importing them here too would ship a second copy.
 
 export const Route = createFileRoute("/legal-center")({
   component: LegalCenterLayout,

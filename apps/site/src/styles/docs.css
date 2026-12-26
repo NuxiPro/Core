@@ -1,0 +1,180 @@
+/**
+ * Docs domain — sidebar tree, article column and its mobile stack.
+ * Layout only: shared prose (lists, code, tables, `---`) lives in ./index.css.
+ * Uses the global tokens (`--color-*`, `--font-*`, `--ease-*`) plus the
+ * `--docs-*` constants declared below.
+ */
+
+/** Docs layout constants — the only place these values are written. */
+:root {
+  /** Sidebar column width. */
+  --docs-sidebar-width: 280px;
+  /** Reading column max width. */
+  --docs-content-max: 820px;
+  /** Article padding: desktop first, mobile overrides it below. */
+  --docs-content-padding: 40px 48px;
+}
+
+/** Mobile: the reading column goes full width with tighter gutters. */
+@media (max-width: 768px) {
+  :root {
+    --docs-content-padding: 24px 16px;
+  }
+}
+
+/* ── Layout & sidebar tree ─────────────────────────────────────────────── */
+.docs-layout {
+  display: grid;
+  grid-template-columns: var(--docs-sidebar-width) 1fr;
+  min-height: calc(100vh - var(--shell-navbar-height));
+  background-color: var(--color-canvas);
+}
+
+.docs-sidebar {
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-canvas);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.docs-sidebar-title {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-label);
+  margin-bottom: 12px;
+}
+
+.docs-tree-folder {
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-tree-parent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-body);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+.docs-tree-parent:hover {
+  background-color: var(--color-surface-soft);
+}
+.docs-tree-parent[data-active="true"] {
+  background-color: var(--color-surface-card);
+  border-color: var(--color-border);
+  color: var(--color-ink);
+}
+
+.docs-tree-chevron {
+  color: var(--color-text-label);
+  transition: transform 150ms var(--ease-out);
+}
+.docs-tree-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.docs-tree-children {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border);
+  gap: 2px;
+}
+
+.docs-tree-child {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--color-body);
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.docs-tree-child:hover {
+  background-color: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+.docs-tree-child[data-active="true"] {
+  background-color: var(--color-surface-card);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ── Article column ────────────────────────────────────────────────────── */
+.docs-content {
+  padding: var(--docs-content-padding);
+  max-width: var(--docs-content-max);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.docs-content h1 {
+  font-size: 1.875rem;
+  color: var(--color-ink);
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+
+.docs-content p {
+  color: var(--color-body);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.docs-content-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.docs-action-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  color: var(--color-body);
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+.docs-action-btn:hover {
+  background-color: var(--color-surface-card);
+  border-color: var(--color-border-subtle);
+}
+
+/* ── Responsive: sidebar stacks above the content ──────────────────────── */
+@media (max-width: 768px) {
+  .docs-layout {
+    grid-template-columns: 1fr;
+  }
+  .docs-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+}

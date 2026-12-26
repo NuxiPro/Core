@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./styles/docs-blog.css";
+@import "./styles/index.css";
 
 /* ─────────────────────────────────────────────────────────────
    Design tokens — source unique de vérité (landing + docs + blog).

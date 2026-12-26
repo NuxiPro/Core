@@ -121,9 +121,12 @@ src/
 ├── router.tsx                # createTanStackRouter
 ├── routeTree.gen.ts          # AUTO-GENERATED — DO NOT EDIT
 ├── server.ts                 # SSR + PostHog proxy + subscribe endpoint
-├── styles.css                # tokens (@theme) + landing; imports ./styles/docs-blog.css
+├── styles.css                # entry + site/landing styles (tokens @theme, base, CTA, animations)
 ├── styles/
-│   └── docs-blog.css         # docs + blog layout/components (deduplicated)
+│   ├── index.css             # domain layer: imports docs/blog/legal; shared shell + MDX prose
+│   ├── docs.css              # docs domain: sidebar tree + article column (--docs-*)
+│   ├── blog.css              # blog domain: layout, sidebars, index, article (--blog-*)
+│   └── legal.css             # legal domain: reading card (--legal-*)
 ├── config/seo.ts             # SITE_URL, SITE_TITLE, createPageHead()
 ├── hooks/useSectionTracking.ts
 ├── i18n/
@@ -243,7 +246,7 @@ Categories: `release` (annonces de version), `decision` (décisions produit/stra
 
 ### MDX prose CSS
 
-Restored in `src/styles/docs-blog.css`: `ul/ol/li` list styles, images, `pre`/`pre code` blocks, docs and blog typography.
+Lives in `src/styles/index.css` (shared prose layer): `ul/ol/li` list styles, images, `pre`/`pre code` blocks, docs and blog typography.
 
 ---
 
@@ -361,13 +364,12 @@ Rendered server-side on all pages: `WebSite`, `Organization`, `SoftwareApplicati
 
 ## CSS & Design Tokens
 
-- `src/styles.css` — source of truth tokens (`@theme`), reset, base typography, landing animations/CTA, **imports `./styles/docs-blog.css`**.
-- `src/styles/docs-blog.css` — all docs + blog styles, deduplicated:
-  - shared MDX prose (lists, images, pre/code);
-  - docs layout + tree sidebar;
-  - blog layout (grid `minmax(0,1fr) 260px`), right sidebar sticky (`top:64px`, `max-height: calc(100vh - 64px)`) + accordion + post items;
-  - blog index cards + article page;
-  - responsive: docs stack, blog content padding, mobile sidebar as fixed drawer (closed by default; `sidebarOpen` initialized via `matchMedia("(min-width: 769px)")`).
+- `src/styles.css` — entry point: Tailwind + `./styles/index.css`, then the site/landing styles, unchanged (tokens `@theme`, reset, base typography, CTA, landing animations). No MDX/page-domain rule lives here.
+- `src/styles/index.css` — domain layer: imports `./docs.css`, `./blog.css`, `./legal.css`, then the app shell shared by the three pages (`.app-shell` / `.app-layout` / `.app-scroll`, `--shell-navbar-height`) and the shared MDX prose (lists, images, pre/code, tables, `---` rule).
+- `src/styles/docs.css` — docs domain: layout + tree sidebar + article column; constants `--docs-*` (sidebar `280px`, content `820px`, padding).
+- `src/styles/blog.css` — blog domain: layout (grid `minmax(0,1fr) var(--blog-sidebar-width)`), right sidebar sticky (`top: var(--shell-navbar-height)`) + accordion + post items, index cards + article page; constants `--blog-*`.
+- `src/styles/legal.css` — legal domain: reading card (gutter, radius, `90ch` measure); constants `--legal-*`.
+- Responsive: docs stack, blog content padding, mobile sidebar as fixed drawer (closed by default; `sidebarOpen` initialized via `matchMedia("(min-width: 769px)")`).
 - Palette (light only): canvas `#eef3f5`, surface-card `#f4f7f8`, border `#b3c1c7`, ink `#1b2529`, body `#43545b`, primary `#00677f`, accent `#dce6ea`.
 - Navbar/Footer use CSS vars (no hardcoded hex in components).
 
@@ -477,8 +479,8 @@ bun run test
 | Re-enable footer legal links | `Footer.tsx`: `LEGAL_PDFS_ENABLED = true` |
 | Legal page (notices) | `routes/legal-center/notices.tsx` + i18n `legal.notices.*` |
 | Icons | `src/components/svg-icon.tsx` |
-| Styles docs/blog | `src/styles/docs-blog.css` |
-| Tokens/landing | `src/styles.css` |
+| Styles docs/blog/legal | `src/styles/docs.css`, `src/styles/blog.css`, `src/styles/legal.css` |
+| Entry/site + shared layer | `src/styles.css` (entry + landing tokens) + `src/styles/index.css` (shell, prose) |
 | Sitemap | auto (`scripts/generate-sitemap.ts` scans routes + content) |
 | Global JSON-LD | `__root.tsx` + `index.html` (keep in sync) |
 | Blog posts JSON-LD | update to `/blog` URLs (TODO) |
