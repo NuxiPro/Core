@@ -5,8 +5,7 @@ date: 2026-12-25
 ---
 
 ## Éditeur
-Le responsable du traitement des données collectées sur ce site 
-- **Nom** : Sébastien Babas
+Le responsable du traitement des données collectées sur ce site est joignable à :
 - **Contact** : contact@nuxipro.com
 
 ---

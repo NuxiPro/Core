@@ -13,8 +13,7 @@ import {
 import { useTranslation } from "../i18n";
 
 const TITLE = "Contact NuxiPro — Support & Feedback";
-const DESCRIPTION =
-  "Contact Sébastien Babas about NuxiPro, report a bug, or share feedback by email or X.";
+const DESCRIPTION = "Contact NuxiPro to report a bug or share feedback by email.";
 const PAGE_URL = `${SITE_URL}/contact/`;
 
 const CONTACT_EMAIL = ORG_EMAIL;

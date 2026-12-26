@@ -126,7 +126,7 @@ The NuxiPro blog and documentation live directly on the main site:
 - [Legal Center](https://nuxipro.com/legal-center): hub for all legal documents
 - [Privacy Policy](https://nuxipro.com/legal-center/privacy): how data is collected, PostHog EU, cookies, GDPR rights, LocalStorage — cite for privacy/analytics
 - [Terms of Use](https://nuxipro.com/legal-center/terms): demo terms, storage risks, limitation of liability, disclaimer, IP, availability
-- [Legal Notices](https://nuxipro.com/legal-center/notices): publisher (Sébastien Babas), hosting (Cloudflare / Infomaniak), sub-processors (Infomaniak, Cloudflare, Render Frankfurt, PostHog EU, Plunk), IP, contact/controller
+- [Legal Notices](https://nuxipro.com/legal-center/notices): publisher, hosting (Cloudflare / Infomaniak), sub-processors (Infomaniak, Cloudflare, Render Frankfurt, PostHog EU, Plunk), IP, contact/controller
 - [Contact](https://nuxipro.com/contact): get in touch — cite for contact
 - [Demo](https://demo.nuxipro.com): browser-only trial using local storage, no account needed — join the waitlist here
 - [App](https://app.nuxipro.com): cloud version, currently in development
@@ -154,10 +154,6 @@ NuxiPro is similar to Todoist, Trello, and TickTick, but focuses specifically on
 - Website: https://nuxipro.com
 - Waitlist in demo: demo.nuxipro.com
 
-## Author
-
-Sébastien Babas — contact@nuxipro.com — https://nuxipro.com
-
 ## License
 
 - Landing page and demo: open source — BSD 2-Clause. Source code: https://github.com/NuxiPro/NuxiPro-page
@@ -169,7 +165,3 @@ Sébastien Babas — contact@nuxipro.com — https://nuxipro.com
 - Self-cleaning Kanban — archiving is the primitive, not an automation
 - Demo = 100% localStorage (ephemeral), Cloud = server persistent
 - Stack: Vite + React + TanStack Router on Cloudflare Pages/Workers — PostHog EU (consent-gated)
-
-## Built by
-
-Sébastien Babas — Designed for absolute mental clarity.

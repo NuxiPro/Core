@@ -7,7 +7,6 @@
 
 ## 1. Éditeur du Site
 
-- **Nom :** Sébastien Babas
 - **Contact :** contact@nuxipro.com
 - **Conformément à l'article 6-III-2 de la loi LCEN**, l'éditeur a choisi de ne pas divulguer son adresse personnelle, celle-ci ayant été transmise de manière sécurisée à l'hébergeur.
 

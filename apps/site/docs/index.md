@@ -298,8 +298,8 @@ pdf_options:
 ### Config
 
 `src/config/seo.ts`:
-- `SITE_URL`, `SITE_TITLE`, `SITE_DESCRIPTION`, `SITE_IMAGE`, `TWITTER_CREATOR`
-- `createPageHead({title, description, url, links?, extraMeta?})` → canonical + og + twitter + author + robots
+- `SITE_URL`, `SITE_TITLE`, `SITE_DESCRIPTION`, `SITE_IMAGE`
+- `createPageHead({title, description, url, links?, extraMeta?})` → canonical + og + robots
 
 ### Global JSON-LD (`__root.tsx`)
 
@@ -317,8 +317,8 @@ Rendered server-side on all pages: `WebSite`, `Organization`, `SoftwareApplicati
 
 ### Meta tags
 
-- `<title>`, description, keywords, author
-- OpenGraph + Twitter card
+- `<title>`, description, keywords
+- OpenGraph
 - canonical + hreflang (fr, en, x-default)
 
 ### Sitemap
@@ -349,7 +349,7 @@ Rendered server-side on all pages: `WebSite`, `Organization`, `SoftwareApplicati
 - `useTranslation.ts`: `Locale = "en" | "fr"`; `I18nContextValue = { locale, t }`.
 - Keys: interface (`hero.*`, `nav.*`, `footer.*`, `blog.*`, `docs.*`, `faq.*`, `legal.*`, `contact.*`, etc.). Added `blog.categories.{release,decision,tech}`, `blog.more` (FR "Voir plus" / EN "See more"), `docs.*`.
 - Strict parity between `en.json` and `fr.json` (previously tested; the i18n test file was deleted — re-add if needed).
-- Footer copyright shortened: `© 2026 NuxiPro - Sébastien Babas`.
+- Footer copyright: `© 2026 NuxiPro`.
 
 ---
 
@@ -524,10 +524,6 @@ bun run test
 **Blog/Docs without CMS?** Yes — MDX files + content-collections + git. No database.
 
 ---
-
-## Author
-
-**Sebastien Babas** — [@Tybass450](https://twitter.com/Tybass450)
 
 ## License
 
