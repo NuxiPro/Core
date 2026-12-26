@@ -31,8 +31,8 @@ This repo simply contains the NuxiPro landing page.
 |---|----|
 | Website | [nuxipro.com](https://nuxipro.com) |
 | Demo | [demo.nuxipro.com](https://demo.nuxipro.com) |
-| Docs | [center.nuxipro.com](https://nuxipro.com/docs) |
-| Blog | [center.nuxipro.com](https://nuxipro.com/blog) |
+| Docs | [nuxipro.com/docs](https://nuxipro.com/docs) |
+| Blog | [nuxipro.com/blog](https://nuxipro.com/blog) |
 | GitHub (for mirror repo) | [github.com/NuxiPro](https://github.com/NuxiPro) |
 | Codeberg (principal repo)| [codeberg.com/NuxiPro](https://codeberg.org/NuxiPro/)|
 | Product Hunt | [Page](https://www.producthunt.com/products/nuxipro) |

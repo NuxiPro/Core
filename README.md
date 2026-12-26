@@ -15,6 +15,13 @@
   <img src="./first-view.png" alt="design cloud NuxiPro" width="880" />
 </p>
 
+<p align="center">
+  <b>This repo holds both:</b> the NuxiPro <b>app</b> (backend + web frontend) and the project <b>landing page</b> (<code>apps/site</code>).
+</p>
+
+- **The app** — the NuxiPro tool itself: `apps/backend` (API) and `apps/web-frontend` (UI) — [app.nuxipro.com](https://app.nuxipro.com).
+- **The landing page** — the project's website: `apps/site` (presentation, docs, blog) — [nuxipro.com](https://nuxipro.com).
+
 ---
 
 ## Why I Built NuxiPro
@@ -160,7 +167,3 @@ Open an [issue](https://codeberg.org/NuxiPro/Core/issues) for feature ideas, fee
 ## License
 
 AGPL-3.0 — see [LICENSE](./LICENSE).
-
----
-
-**Author:** Sébastien Babas
